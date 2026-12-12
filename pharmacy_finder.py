@@ -14,12 +14,11 @@ import math
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
-from zoneinfo import ZoneInfo
 
 import httpx
 
 import config
-from models import Pharmacy
+from models import Pharmacy, local_tz
 
 log = logging.getLogger("phoneround.finder")
 
@@ -58,7 +57,7 @@ def open_status(opening_times: list[dict[str, Any]], now: Optional[datetime] = N
     "ClosingTime": "13:00", "IsOpen": true, "OpeningTimeType": "General"}.
     A day can have several sessions (e.g. closed for lunch).
     """
-    now = now or datetime.now(ZoneInfo(config.TIMEZONE))
+    now = now or datetime.now(local_tz(config.TIMEZONE))
     today = WEEKDAYS[now.weekday()]
     hhmm = now.strftime("%H:%M")
     for slot in opening_times or []:

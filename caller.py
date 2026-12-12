@@ -20,11 +20,10 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Optional
-from zoneinfo import ZoneInfo
 
 import config
 import llm
-from models import CallResult, MedicineRequest, Pharmacy
+from models import CallResult, MedicineRequest, Pharmacy, local_tz
 
 log = logging.getLogger("phoneround.caller")
 
@@ -134,7 +133,7 @@ async def _mock_call(session: CallSession) -> CallResult:
     session.record_stock_answer(stock_reply)
     if session.wants_hold() and hold_reply:
         session.result.transcript.append(f"Agent: {hold_question(session.request)}")
-        later = (datetime.now(ZoneInfo(config.TIMEZONE)) + timedelta(hours=2)).strftime("%-I%p").lower()
+        later = (datetime.now(local_tz(config.TIMEZONE)) + timedelta(hours=2)).strftime("%-I%p").lower()
         session.record_hold_answer(hold_reply.format(later=later))
     session.finish("completed")
     return session.result

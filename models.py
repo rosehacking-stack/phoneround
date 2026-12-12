@@ -2,7 +2,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import timezone, tzinfo
 from typing import Optional
+
+
+def local_tz(name: str = "Europe/London") -> tzinfo:
+    """London time, or UTC if the machine has no time-zone database."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return ZoneInfo(name)
+    except Exception:
+        return timezone.utc
 
 
 @dataclass
