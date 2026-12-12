@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhoneRound</title>
-<meta name="claude:search" content="Landing page for PhoneRound, an AI agent on Fetch.ai's Agentverse that phones nearby UK pharmacies to find which one has a medicine in stock and asks one to hold it. Styled like a medicine box in white, emerald and pink, with a phone mock-up of the chat, how-it-works steps and links to try the agent in ASI:One or read the code.">
+<meta name="claude:search" content="PhoneRound web app: type a medicine, a UK postcode and your name, and watch an AI phone five nearby pharmacies at once, with live call transcripts, then get a ranked list and one pharmacy holding the medicine. Styled like a medicine box in white, emerald and pink, with a phone showing the calls. The demo uses fictional pharmacies and simulated pharmacists.">
 <meta name="description" content="PhoneRound phones nearby UK pharmacies for you, finds which one has your medicine in stock, and gets the first one that does to hold it under your name.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,22 +13,21 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eef7f2);--soft:light-dark(#3d4a44,#a9c4b6);
   --green:#00a86b;--greenInk:light-dark(#00754b,#3fd79c);--pink:light-dark(#ffd6e0,#4a2430);--pinkInk:light-dark(#0b0b0b,#ffe3ea);
-  --line:light-dark(#0b0b0b,#2b4a3c);--card:light-dark(#ffffff,#0b2419);--phone:light-dark(#0b0b0b,#000);--screen:light-dark(#f4faf7,#0a1d15)}
+  --line:light-dark(#0b0b0b,#2b4a3c);--card:light-dark(#ffffff,#0b2419);--phone:light-dark(#0b0b0b,#000);--screen:light-dark(#f4faf7,#0a1d15);
+  --field:light-dark(#ffffff,#0b2419)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-img{max-width:100%}
 a{color:inherit}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
-h1{font-size:clamp(36px,5.2vw,58px);letter-spacing:-.02em}
+h1{font-size:clamp(34px,4.6vw,52px);letter-spacing:-.02em}
 h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.01em}
 h3{font-size:19px;line-height:1.2}
 p{margin:0}
 
-/* top bar */
 nav{border-bottom:2px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:14px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
@@ -38,104 +37,115 @@ nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
 nav .links a{text-decoration:none;font-weight:500;padding:10px 0}
 nav .links a:hover{color:var(--greenInk)}
 
-/* hero: a medicine box cut into blocks */
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-bottom:2px solid var(--line)}
-.hero .copy{padding:clamp(28px,5vw,72px) max(5vw,16px);display:flex;flex-direction:column;gap:22px;justify-content:center}
-.hero .lead{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:34em}
-.label{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;border:2px solid var(--line);border-radius:6px;padding:14px 16px;font-size:15px;max-width:30em}
-.label b{font-weight:700}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--line)}
-.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
-.btn.primary:hover{background:#00915c}
-.btn:focus-visible,nav a:focus-visible{outline:3px solid var(--greenInk);outline-offset:3px}
+/* hero = the app */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:2px solid var(--line)}
+.hero .copy{padding:clamp(28px,4vw,60px) max(5vw,16px);display:flex;flex-direction:column;gap:20px;justify-content:center}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--soft);max-width:34em}
+form{border:2px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;background:var(--card)}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:5px;font-weight:700;font-size:14px}
+label small{font-weight:400;color:var(--soft)}
+input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--greenInk);outline-offset:2px}
+.go{font:inherit;font-weight:800;font-size:17px;min-height:52px;border:0;border-radius:999px;background:var(--green);color:#fff;cursor:pointer}
+.go:hover{background:#00915c}
+.go:disabled{opacity:.6;cursor:progress}
+.err{color:#d1242f;font-weight:700;font-size:14px}
+.err:empty{display:none}
+.examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
+.examples button{font:inherit;font-size:14px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.examples button:hover{background:var(--pink);color:#0b0b0b}
 .note{font-size:13px;color:var(--soft)}
 
 .art{background:var(--green);position:relative;display:grid;place-items:center;padding:clamp(24px,4vw,56px) 16px;overflow:hidden;border-left:2px solid var(--line)}
 .art::before{content:"";position:absolute;inset:auto -20% -35% 30%;height:70%;background:var(--pink);transform:rotate(-8deg);border-top:2px solid var(--line)}
-.phone{position:relative;width:min(340px,100%);background:var(--phone);border-radius:42px;padding:12px;box-shadow:18px 22px 0 rgba(0,0,0,.22)}
+.phone{position:relative;width:min(370px,100%);background:var(--phone);border-radius:44px;padding:12px;box-shadow:18px 22px 0 rgba(0,0,0,.22)}
 .phone::before{content:"";position:absolute;top:20px;left:50%;width:84px;height:22px;margin-left:-42px;border-radius:20px;background:#000;z-index:2}
-.screen{background:var(--screen);border-radius:32px;padding:46px 12px 14px;display:flex;flex-direction:column;gap:8px;min-height:540px}
-.chathead{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:0 4px 6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
-.chathead small{font-weight:400;color:var(--soft)}
-.msg{font-size:13.5px;line-height:1.4;padding:9px 12px;border-radius:16px;max-width:92%}
-.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
-.bot{align-self:flex-start;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-left-radius:4px}
-.calls{display:grid;gap:6px;align-self:stretch}
-.call{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:12px;padding:8px 10px;font-size:12.5px}
-.call .dot{width:10px;height:10px;border-radius:50%}
-.call b{font-weight:700}
-.call span{color:var(--soft);white-space:nowrap}
-.found{align-self:stretch;background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px}
-.found b{display:block;font-size:15px}
-.ring{position:absolute;right:max(4%,8px);top:12%;background:#fff;color:#0b0b0b;border:2px solid #0b0b0b;border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700;box-shadow:6px 6px 0 rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;z-index:3}
-.ring i{width:30px;height:30px;border-radius:50%;background:var(--green);display:grid;place-items:center}
-.ring i::after{content:"";width:12px;height:12px;border:3px solid #fff;border-radius:2px 2px 8px 8px;border-top:0}
-@media (prefers-reduced-motion:no-preference){.ring{animation:buzz 2.4s ease-in-out infinite}
-@keyframes buzz{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-4deg)}78%{transform:rotate(4deg)}82%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}}
+.screen{background:var(--screen);border-radius:34px;padding:48px 12px 14px;display:flex;flex-direction:column;gap:8px;height:600px;overflow-y:auto}
+.head{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;padding:0 4px 8px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.head small{font-weight:500;color:var(--soft);font-size:12.5px}
+.idle{margin:auto;text-align:center;color:var(--soft);font-size:14px;padding:20px;display:grid;gap:12px;justify-items:center}
+.idle i{width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--green) 18%,transparent);display:grid;place-items:center}
+.idle i::after{content:"";width:22px;height:22px;border:5px solid var(--green);border-radius:3px 3px 14px 14px;border-top:0}
+.status{font-size:13.5px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:9px 12px}
+.call{background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:9px 11px;font-size:12.5px;display:grid;gap:4px}
+.call .top{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center}
+.call b{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call .st{font-weight:700;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#9aa5a0}
+.ringing .dot{background:#f0b429}
+.talking .dot{background:#2f80ed}
+.good .dot{background:var(--green)}.good .st{color:var(--greenInk)}
+.part .dot{background:#f0b429}
+.bad .dot{background:#e5484d}
+.line{color:var(--soft);line-height:1.35}
+.line q{quotes:"“" "”"}
+@media (prefers-reduced-motion:no-preference){.ringing .dot{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}}
+.found{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:14px;padding:11px 12px;font-size:13.5px;display:grid;gap:4px}
+.found b{font-size:15.5px}
+.found a{font-weight:700}
 
-/* problem strip */
+/* results band */
+.results{border-bottom:2px solid var(--line)}
+.results[hidden]{display:none}
+.rlist{display:grid;gap:12px;margin-top:20px;padding:0;list-style:none}
+.rlist li{border:2px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.rlist li.top{background:var(--pink);color:var(--pinkInk)}
+.rlist .n{width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center;grid-row:span 2}
+.rlist .meta{color:var(--soft);font-size:14px}
+.rlist li.top .meta{color:inherit}
+.rlist .act{display:flex;gap:12px;flex-wrap:wrap;font-weight:700;font-size:14px;grid-row:span 2;align-self:center}
+.rlist details{grid-column:2/-1;font-size:14px}
+.rlist summary{cursor:pointer;color:var(--greenInk);font-weight:700;min-height:32px;display:flex;align-items:center}
+.rlist details p{margin-top:4px}
+.disc{margin-top:16px;font-size:14px;color:var(--soft);max-width:60em}
+
 .problem{background:var(--pink);color:var(--pinkInk);border-bottom:2px solid var(--line)}
 .problem .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:start}
 .problem p{font-size:18px;max-width:36em}
 .problem p+p{margin-top:12px}
-
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-top:28px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-top:28px}
 .step{padding:20px 18px;border-right:2px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .step:last-child{border-right:0}
 .step:nth-child(odd){background:color-mix(in srgb,var(--green) 9%,var(--bg))}
 .step .n{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center}
 .step p{color:var(--soft);font-size:15px}
 .sub{color:var(--soft);font-size:18px;max-width:40em;margin-top:12px}
-
-/* two blocks */
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
 .split>div{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .split>div+div{border-left:2px solid var(--line)}
 .stack-list{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
-.stack-list li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding-bottom:14px;border-bottom:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.stack-list li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding-bottom:14px;border-bottom:1px solid #2a2a2a}
 .stack-list li:last-child{border-bottom:0}
-.stack-list b{font-weight:700}
-.stack-list span{color:var(--soft)}
 .dark{background:#0b0b0b;color:#f2f7f4}
-.dark .stack-list span{color:#b9c9c0}
-.dark .stack-list li{border-color:#2a2a2a}
+.dark span{color:#b9c9c0}
 .promise{display:grid;gap:14px;margin-top:20px}
 .promise div{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
 .promise div::before{content:"";width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--green);box-shadow:inset 0 0 0 6px color-mix(in srgb,#fff 70%,var(--green))}
-
-/* versions */
-.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
-.ver{border:2px solid var(--line);border-radius:8px;padding:22px;display:flex;flex-direction:column;gap:10px}
-.ver.live{background:var(--green);color:#fff;border-color:var(--green)}
-.ver .tag{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--pink);color:#0b0b0b}
-.ver ul{margin:0;padding-left:18px;display:grid;gap:4px}
-.ver a{font-weight:700}
-
-/* try */
-.try{background:var(--green);color:#fff;border-top:2px solid var(--line)}
-.try .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
-.prompts{display:grid;gap:10px}
-.prompts code{display:block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:12px 14px;font:500 15px/1.4 "Schibsted Grotesk",system-ui,sans-serif;overflow-wrap:anywhere}
-.try .btn{background:#fff;color:#0b0b0b;border-color:#fff}
-.try .btn.ghost{background:transparent;color:#fff}
+.agent{background:var(--green);color:#fff}
+.agent .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.agent p{font-size:18px;margin-top:10px;max-width:38em}
+.agent .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid #fff;background:#fff;color:#0b0b0b}
+.btn.ghost{background:transparent;color:#fff}
 footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.split,.problem .wrap,.try .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero,.split,.problem .wrap,.agent .wrap{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
   .step{border-right:0;border-bottom:2px solid var(--line)}
   .step:last-child{border-bottom:0}
+  .agent .btns{justify-content:flex-start}
 }
 @media(max-width:600px){
-  .versions{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:minmax(0,1fr)}
   .stack-list li{grid-template-columns:minmax(0,1fr);gap:2px}
-  .ring{top:4%;right:8px}
-  .screen{min-height:0}
+  .screen{height:520px}
+  .rlist li{grid-template-columns:34px minmax(0,1fr)}
+  .rlist .act{grid-column:2;grid-row:auto}
 }
 </style>
 </head>
@@ -145,43 +155,52 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <a class="logo" href="#top"><i></i>PhoneRound</a>
     <div class="links">
+      <a href="#app">Find a medicine</a>
       <a href="#how">How it works</a>
       <a href="#inside">Under the hood</a>
-      <a href="#try">Try it</a>
       <a href="https://github.com/rosehacking-stack/phoneround">Code</a>
     </div>
   </div>
 </nav>
 
 <header class="hero" id="top">
-  <div class="copy">
-    <h1>Your prescription's ready. The pharmacy's out of stock. We'll phone round.</h1>
-    <p class="lead">PhoneRound is an AI agent that phones the nearest open pharmacies at the same time, finds which one has your medicine, and gets the first one that does to hold it under your name.</p>
-    <div class="label" aria-label="What it does, like a medicine label">
-      <b>For</b><span>Medicine shortages in the UK</span>
-      <b>Use</b><span>One message in ASI:One</span>
-      <b>Takes</b><span>About a minute, five calls at once</span>
+  <div class="copy" id="app">
+    <h1>Pharmacy out of stock? We'll phone round.</h1>
+    <p class="lead">Tell PhoneRound what you need. It phones the five nearest open pharmacies at once, finds who has it, and asks the first one that does to hold it under your name.</p>
+    <form id="f" novalidate>
+      <div class="row">
+        <label for="med">Medicine and strength<input id="med" name="med" autocomplete="off" placeholder="e.g. Elvanse 30mg" value="Elvanse 30mg"></label>
+        <label for="pc">Your postcode<input id="pc" name="pc" autocomplete="postal-code" placeholder="e.g. E8 1DY" value="E8 1DY"></label>
+      </div>
+      <label for="nm">Name to hold it under <small>so the pharmacy knows who's collecting</small><input id="nm" name="nm" autocomplete="name" placeholder="e.g. Sam Patel" value="Sam Patel"></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" id="go" type="submit">Phone round now</button>
+    </form>
+    <div class="examples">Try:
+      <button type="button" data-ex="Estradiol gel 0.06%|SW9 8HE|Jo Brown">Estradiol, SW9</button>
+      <button type="button" data-ex="Amoxicillin 500mg|M1 1AE|Priya Shah">Amoxicillin, Manchester</button>
+      <button type="button" data-ex="Concerta 36mg|LS1 4AP|Alex Smith">Concerta, Leeds</button>
     </div>
-    <div class="btns">
-      <a class="btn primary" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">Try PhoneRound</a>
-      <a class="btn" href="https://github.com/rosehacking-stack/phoneround">See the code</a>
-    </div>
-    <p class="note">Built for the Fetch.ai London hackathon. The live demo uses simulated pharmacists.</p>
+    <p class="note">Demo: the pharmacies are fictional and placed around your postcode, and the pharmacists are simulated. No real calls are made.</p>
   </div>
 
-  <div class="art" aria-label="A phone showing PhoneRound in a chat, with five pharmacy calls and their results">
-    <div class="ring"><i></i>Calling 5 pharmacies…</div>
+  <div class="art">
     <div class="phone">
-      <div class="screen">
-        <div class="chathead">ASI:One <small>· PhoneRound</small></div>
-        <div class="msg me">Find Elvanse 30mg near E8 1DY, my name is Sam Patel</div>
-        <div class="msg bot">Calling 5 open pharmacies near E8 1DY now…</div>
-        <div class="calls" id="calls"></div>
-        <div class="found"><b>Found it at Late Night Pharmacy</b>They're holding it under Sam Patel until 6pm. 0.4 mi away, open 24 hours.</div>
+      <div class="screen" id="screen" aria-live="polite">
+        <div class="head">PhoneRound <small id="clock">Ready</small></div>
+        <div class="idle"><i></i>Press <b>Phone round now</b> and you'll see each call here as it happens.</div>
       </div>
     </div>
   </div>
 </header>
+
+<section class="results band" id="results" hidden>
+  <div class="wrap">
+    <h2 id="rtitle">Results</h2>
+    <ol class="rlist" id="rlist"></ol>
+    <p class="disc">PhoneRound only checks stock. It isn't medical advice: if nobody has your medicine, ask your prescriber about alternatives. Take your prescription with you when you collect.</p>
+  </div>
+</section>
 
 <section class="problem band">
   <div class="wrap">
@@ -196,7 +215,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="band" id="how">
   <div class="wrap">
     <h2>How it works</h2>
-    <p class="sub">You send one message. PhoneRound plans and carries out the rest, and reports back live as each call ends.</p>
+    <p class="sub">You give it one request. PhoneRound plans and carries out the rest, and reports back live as each call ends.</p>
     <div class="steps" id="steps"></div>
   </div>
 </section>
@@ -218,45 +237,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap">
-    <h2>Two versions, one agent</h2>
-    <div class="versions">
-      <div class="ver live">
-        <span class="tag">Live now</span>
-        <h3>Hosted on Agentverse, 24/7</h3>
-        <ul>
-          <li>Works for any UK postcode, any time</li>
-          <li>Fictional pharmacies placed around your postcode</li>
-          <li>Simulated pharmacists, so you get answers in seconds</li>
-        </ul>
-        <a href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile" style="color:#fff">Open the live agent</a>
-      </div>
-      <div class="ver">
-        <span class="tag">Full version</span>
-        <h3>Real phone calls</h3>
-        <ul>
-          <li>Real calls through Twilio voice, with speech recognition</li>
-          <li>Real pharmacies and opening times from the NHS API</li>
-          <li>The ASI:One model understands what the pharmacist says</li>
-        </ul>
-        <a href="https://github.com/rosehacking-stack/phoneround#4-real-phone-calls-twilio">How to run it</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="try band" id="try">
+<section class="agent band">
   <div class="wrap">
     <div>
-      <h2>Try it now</h2>
-      <p style="margin-top:12px;font-size:18px">Open PhoneRound on Agentverse, click <b>Chat with Agent</b>, and send one of these. Any UK postcode works.</p>
-      <div class="btns" style="margin-top:20px">
-        <a class="btn" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">Open PhoneRound</a>
-        <a class="btn ghost" href="https://github.com/rosehacking-stack/phoneround">GitHub</a>
-      </div>
+      <h2>Also an AI agent in ASI:One</h2>
+      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. The full version places real calls through Twilio and reads real pharmacy details from the NHS.</p>
     </div>
-    <div class="prompts" id="prompts"></div>
+    <div class="btns">
+      <a class="btn" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">The agent</a>
+      <a class="btn ghost" href="https://github.com/rosehacking-stack/phoneround">The code</a>
+    </div>
   </div>
 </section>
 
@@ -269,44 +259,199 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <script>
 {
-  const calls = [
-    ["Mare Street Chemist", "Out until Thursday", "#e5484d"],
-    ["Late Night Pharmacy", "12 in stock · held", "#00a86b"],
-    ["Dalston Junction", "No answer", "#9aa5a0"],
-    ["Hackney Downs", "In stock", "#00a86b"],
-    ["London Fields", "Only 10 left", "#f0b429"],
-  ];
-  document.getElementById("calls").innerHTML = calls.map(([n, s, c]) =>
-    `<div class="call"><i class="dot" style="background:${c}"></i><b>${n}</b><span>${s}</span></div>`).join("");
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const slow = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---- static sections ----
   const steps = [
-    ["Understands you", "The ASI:One model picks out the medicine, strength, postcode and name from a normal message."],
-    ["Finds who's open", "It turns your postcode into a location and keeps only pharmacies open right now."],
+    ["Understands you", "Picks out the medicine, strength, postcode and name."],
+    ["Finds who's open", "Turns your postcode into a location and keeps only pharmacies open now."],
     ["Calls five at once", "An AI voice phones the nearest five at the same time and asks about stock."],
-    ["Reads the answers", "It works out what each pharmacist meant: in stock, some left, due Thursday, can order it."],
+    ["Reads the answers", "Works out what each pharmacist meant: in stock, some left, due Thursday, can order it."],
     ["Holds one for you", "The first pharmacy that has it is asked to hold it under your name. You get a ranked list with maps."],
   ];
-  document.getElementById("steps").innerHTML = steps.map(([t, d], i) =>
-    `<div class="step"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
-
+  $("steps").innerHTML = steps.map(([t, d], i) => `<div class="step"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
   const stack = [
     ["ASI:One", "Where people meet the agent. It speaks the Chat Protocol, so ASI:One can find and call it."],
-    ["Agentverse", "Hosts the agent 24/7 with a public profile, README and example prompts."],
+    ["Agentverse", "Hosts the agent 24/7 with a public profile and example prompts."],
     ["uAgents", "Fetch.ai's framework: the agent's identity, messages and handlers."],
-    ["ASI:One model", "Understands the request and the pharmacist's spoken answers."],
+    ["ASI:One model", "Understands requests and the pharmacist's spoken answers."],
     ["Twilio voice", "Places the real calls and turns speech into text (full version)."],
     ["NHS data", "Pharmacy names, phone numbers and opening times (full version)."],
   ];
-  document.getElementById("stack").innerHTML = stack.map(([t, d]) =>
-    `<li><b>${t}</b><span>${d}</span></li>`).join("");
+  $("stack").innerHTML = stack.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("");
 
-  const prompts = [
-    "Find Elvanse 30mg near E8 1DY, my name is Sam Patel",
-    "Which pharmacy near SW9 8HE has estradiol gel in stock?",
-    "I need amoxicillin 500mg, 21 capsules, I'm in M1 1AE",
-    "Call pharmacies near LS1 4AP for Concerta 36mg, name Alex Smith",
+  // ---- demo data: fictional pharmacies, positions relative to a centre ----
+  const CENTRE = [51.545, -0.062];
+  const PHARMACIES = [
+    ["High Street Pharmacy", "12 High Street", 51.539, -0.076, "020 7946 0100"],
+    ["Station Road Chemist", "3 Station Road", 51.544, -0.0555, "020 7946 0101"],
+    ["Market Square Pharmacy", "8 Market Square", 51.5465, -0.074, "020 7946 0102"],
+    ["Park View Pharmacy", "41 Park View", 51.5365, -0.0615, "020 7946 0103"],
+    ["Health Centre Pharmacy", "Health Centre, Church Lane", 51.55, -0.064, "020 7946 0104"],
+    ["Corner Chemist", "2 Mill Lane", 51.541, -0.044, "020 7946 0105"],
+    ["Late Night Pharmacy", "9 Victoria Road", 51.547, -0.067, "020 7946 0106"],
   ];
-  document.getElementById("prompts").innerHTML = prompts.map(p => `<code>${p}</code>`).join("");
+  // Simulated pharmacists: what they say, and what that means.
+  const SCRIPTS = [
+    {say: "Sorry, no, we're completely out of that. We're hoping for a delivery on Thursday.", stock: "no", expected: "Thursday"},
+    {say: "Let me check... yes, we've got 12 left.", stock: "yes", qty: 12, hold: "Yes no problem, we can hold it until {later}."},
+    {say: "No, we haven't had it for weeks. We could order it in but it might take a few days.", stock: "no", order: true},
+    {say: "We've only got 10, not the full amount.", stock: "partial", qty: 10},
+    {say: null, stock: "unknown"},
+    {say: "Yes, we have plenty in stock.", stock: "yes", hold: "Of course, we'll hold it until {later}."},
+  ];
+
+  const miles = (a, b, c, d) => {
+    const R = 3958.8, r = x => x * Math.PI / 180;
+    const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const PC = /^([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})?$/i;
+
+  async function locate(pc) {
+    const clean = pc.replace(/\s+/g, "");
+    const full = PC.exec(pc.trim());
+    const urls = full && full[2] ? [`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`] : [];
+    urls.push(`https://api.postcodes.io/outcodes/${encodeURIComponent(full ? full[1] : clean)}`);
+    for (const u of urls) {
+      try {
+        const r = await fetch(u);
+        if (!r.ok) continue;
+        const j = (await r.json()).result;
+        if (j && j.latitude != null) return [j.latitude, j.longitude];
+      } catch (e) { /* try next */ }
+    }
+    return null;
+  }
+
+  const laterTime = () => {
+    const d = new Date(Date.now() + 2 * 3600e3);
+    let h = d.getHours() % 12 || 12;
+    return h + (d.getHours() < 12 ? "am" : "pm");
+  };
+
+  // ---- the run ----
+  let running = false;
+  document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
+    const [m, p, n] = b.dataset.ex.split("|");
+    $("med").value = m; $("pc").value = p; $("nm").value = n;
+    $("f").requestSubmit();
+  }));
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (running) return;
+    const med = $("med").value.trim(), pc = $("pc").value.trim().toUpperCase(), name = $("nm").value.trim();
+    const missing = [!med && "the medicine", !pc && "your postcode", !name && "a name to hold it under"].filter(Boolean);
+    if (missing.length) return void ($("err").textContent = "Please add " + missing.join(" and ") + ".");
+    if (!PC.test(pc)) return void ($("err").textContent = "That doesn't look like a UK postcode, try something like E8 1DY.");
+    $("err").textContent = "";
+    running = true; $("go").disabled = true; $("go").textContent = "Phoning round…";
+    try { await run(med, pc, name); } finally { running = false; $("go").disabled = false; $("go").textContent = "Phone round again"; }
+  });
+
+  async function run(med, pc, name) {
+    const screen = $("screen");
+    $("results").hidden = true;
+    screen.innerHTML = `<div class="head">PhoneRound <small id="clock">Starting</small></div>
+      <div class="status">Looking up <b>${esc(pc)}</b> and finding pharmacies open now…</div>`;
+    if (innerWidth <= 900) $("screen").scrollIntoView({behavior: slow ? "smooth" : "auto", block: "center"});
+    const here = await locate(pc);
+    if (!here) {
+      screen.insertAdjacentHTML("beforeend", `<div class="status">I couldn't find <b>${esc(pc)}</b>. Please check the postcode and try again.</div>`);
+      $("clock").textContent = "Stopped";
+      return;
+    }
+    const district = PC.exec(pc)[1].toUpperCase();
+    const list = PHARMACIES.map(([n, a, la, lo, ph]) => {
+      const lat = here[0] + (la - CENTRE[0]), lng = here[1] + (lo - CENTRE[1]);
+      return {name: n, address: `${a}, ${district}`, lat, lng, phone: ph, dist: miles(here[0], here[1], lat, lng)};
+    }).sort((a, b) => a.dist - b.dist).slice(0, 5);
+
+    const seed = hash(med.toLowerCase() + pc);
+    list.forEach((p, i) => { p.script = SCRIPTS[(seed + i) % SCRIPTS.length]; p.delay = 900 + ((seed >> i) % 5) * 500 + i * 250; });
+
+    screen.insertAdjacentHTML("beforeend", `<div class="status">Calling the <b>5 nearest open pharmacies</b> for <b>${esc(med)}</b> at the same time.</div>`);
+    screen.insertAdjacentHTML("beforeend", list.map((p, i) => `<div class="call ringing" id="c${i}">
+      <div class="top"><i class="dot"></i><b>${esc(p.name)}</b><span class="st">Ringing</span></div>
+      <div class="line">${p.dist.toFixed(1)} mi · ${esc(p.phone)}</div></div>`).join(""));
+    $("clock").textContent = "Calling 5";
+
+    const holdLater = laterTime();
+    let holder = null, done = 0;
+    const t0 = Date.now();
+    const tick = setInterval(() => { const c = $("clock"); if (c && done < 5) c.textContent = `Calling · ${Math.round((Date.now() - t0) / 1000)}s`; }, 500);
+    const pace = ms => wait(slow ? ms : ms / 4);
+
+    await Promise.all(list.map(async (p, i) => {
+      const el = $("c" + i), st = el.querySelector(".st"), line = el.querySelector(".line");
+      const set = (cls, s, l) => { el.className = "call " + cls; st.textContent = s; if (l != null) line.innerHTML = l; };
+      await pace(p.delay);
+      const s = p.script;
+      p.result = {stock: s.stock, qty: s.qty, expected: s.expected, order: s.order, hold: null, transcript: []};
+      if (!s.say) { set("bad", "No answer", "Rang out, nobody picked up."); done++; return; }
+      const ask = `Hello, this is an automated AI assistant calling on behalf of a patient. I'm just checking stock. Do you have ${med} in stock today?`;
+      p.result.transcript.push(["PhoneRound", ask]);
+      set("talking", "Talking", `<q>Hello, this is an automated AI assistant… do you have ${esc(med)} in stock today?</q>`);
+      await pace(1800);
+      p.result.transcript.push(["Pharmacist", s.say]);
+      set("talking", "Listening", `Pharmacist: <q>${esc(s.say)}</q>`);
+      await pace(1500);
+      if (s.stock === "yes" && s.hold && !holder) {
+        holder = p;
+        const hq = `Thank you. Could you hold it for a patient called ${name}? They have a prescription and can come in today. How long could you hold it for?`;
+        p.result.transcript.push(["PhoneRound", hq]);
+        set("talking", "Asking to hold", `<q>Could you hold it for ${esc(name)}?</q>`);
+        await pace(1600);
+        const ans = s.hold.replace("{later}", holdLater);
+        p.result.transcript.push(["Pharmacist", ans]);
+        p.result.hold = holdLater;
+        set("good", "Held for you", `Pharmacist: <q>${esc(ans)}</q>`);
+      } else if (s.stock === "yes") set("good", "In stock", `Has it${s.qty ? `, ${s.qty} left` : ""}. Another pharmacy is already holding it for you.`);
+      else if (s.stock === "partial") set("part", `Only ${s.qty}`, "Has some, but not the full amount.");
+      else set("bad", s.expected ? `Due ${s.expected}` : "Out of stock", s.order ? "Out of stock, but could order it in." : `Out of stock${s.expected ? `, expecting a delivery on ${s.expected}` : ""}.`);
+      done++;
+    }));
+    clearInterval(tick);
+    $("clock").textContent = `Done in ${Math.round((Date.now() - t0) / 1000)}s`;
+
+    const tier = p => { const r = p.result; return r.hold ? 0 : r.stock === "yes" ? 1 : r.stock === "partial" ? 2 : (r.order || r.expected) ? 3 : r.transcript.length ? 4 : 5; };
+    const ranked = [...list].sort((a, b) => tier(a) - tier(b) || a.dist - b.dist);
+    const best = ranked[0];
+    const map = p => `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+
+    if (holder) {
+      screen.insertAdjacentHTML("beforeend", `<div class="found"><b>Found it at ${esc(holder.name)}</b>
+        They're holding it under ${esc(name)} until ${holder.result.hold}. ${holder.dist.toFixed(1)} mi away, open 24 hours.
+        <a href="#results">See all results</a></div>`);
+    } else {
+      screen.insertAdjacentHTML("beforeend", `<div class="found"><b>${best.result.stock === "partial" ? "Partly in stock nearby" : "Nobody has it right now"}</b>
+        ${best.result.stock === "partial" ? `${esc(best.name)} has ${best.result.qty}.` : "Some can order it in."} <a href="#results">See all results</a></div>`);
+    }
+    screen.scrollTop = screen.scrollHeight;
+
+    const what = p => {
+      const r = p.result;
+      if (r.hold) return `In stock${r.qty ? ` (${r.qty})` : ""} · <b>holding it for ${esc(name)} until ${r.hold}</b>`;
+      if (r.stock === "yes") return `In stock${r.qty ? ` (${r.qty})` : ""}`;
+      if (r.stock === "partial") return `Only ${r.qty}, not the full amount`;
+      if (!r.transcript.length) return "No answer";
+      return r.order ? "Out of stock · can order it in" : `Out of stock${r.expected ? ` · expecting it ${r.expected}` : ""}`;
+    };
+    $("rtitle").textContent = holder ? `${med}: held for you at ${holder.name}` : `${med}: results near ${pc}`;
+    $("rlist").innerHTML = ranked.map((p, i) => `<li class="${i === 0 && holder ? "top" : ""}">
+      <span class="n">${i + 1}</span>
+      <div><h3>${esc(p.name)}</h3><p class="meta">${esc(p.address)} · ${p.dist.toFixed(1)} mi · open 24 hours</p></div>
+      <div class="act"><a href="${map(p)}" target="_blank" rel="noopener">Map</a><span>${esc(p.phone)}</span></div>
+      <p style="grid-column:2/-1">${what(p)}</p>
+      ${p.result.transcript.length ? `<details><summary>Read the call</summary>${p.result.transcript.map(([w, t]) => `<p><b>${w}:</b> ${esc(t)}</p>`).join("")}</details>` : ""}
+    </li>`).join("");
+    $("results").hidden = false;
+  }
 }
 </script>
 </body>
