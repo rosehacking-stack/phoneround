@@ -41,7 +41,7 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 | `voice_server.py` | What the AI says and hears during a real call (Twilio webhooks) |
 | `llm.py` | ASI:One model for understanding, with simple fallbacks |
 | `try_local.py` | Test everything in the terminal without uAgents |
-| `data/demo_pharmacies.json` | Fictional Hackney pharmacies (Ofcom drama phone numbers) |
+| `data/demo_pharmacies.json` | Fictional Hackney pharmacies, open 24/7 so the demo works any time (Ofcom drama phone numbers) |
 
 ## Built for
 
@@ -68,10 +68,11 @@ https://asi1.ai/dashboard/api-keys.
 ## 2. Try it in the terminal (mock calls, demo pharmacies)
 
 ```bash
-python try_local.py "I need Elvanse 30mg, 30 capsules, I'm in E8 1DY, name Sam Patel" --daytime
+python try_local.py "I need Elvanse 30mg, 30 capsules, I'm in E8 1DY, name Sam Patel"
 ```
 
-`--daytime` pretends it's 2pm so the demo pharmacies are open.
+The demo pharmacies are open 24/7, so this works at any hour. Real NHS data
+uses each pharmacy's real opening times.
 
 ## 3. Put it on Agentverse and chat in ASI:One
 

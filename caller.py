@@ -18,7 +18,9 @@ import logging
 import threading
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 import config
 import llm
@@ -111,11 +113,11 @@ SESSIONS: dict[str, CallSession] = {}
 _MOCK_SCRIPTS = [
     # (answer to stock question, answer to hold question)
     ("Sorry, no, we're completely out of that. We're hoping for a delivery on Thursday.", None),
-    ("Let me check... yes, we've got 12 left.", "Yes no problem, we can hold it until 6pm."),
+    ("Let me check... yes, we've got 12 left.", "Yes no problem, we can hold it until {later}."),
     ("No, we haven't had it for weeks. We could order it in but it might take a few days.", None),
-    ("We've only got 10, not the full amount.", "Sure, I'll put it aside till end of day."),
+    ("We've only got 10, not the full amount.", "Sure, I'll put it aside until {later}."),
     ("No answer", None),  # simulates nobody picking up
-    ("Yes, we have plenty in stock.", "Of course, we'll hold it until close."),
+    ("Yes, we have plenty in stock.", "Of course, we'll hold it until {later}."),
 ]
 
 
@@ -132,7 +134,8 @@ async def _mock_call(session: CallSession) -> CallResult:
     session.record_stock_answer(stock_reply)
     if session.wants_hold() and hold_reply:
         session.result.transcript.append(f"Agent: {hold_question(session.request)}")
-        session.record_hold_answer(hold_reply)
+        later = (datetime.now(ZoneInfo(config.TIMEZONE)) + timedelta(hours=2)).strftime("%-I%p").lower()
+        session.record_hold_answer(hold_reply.format(later=later))
     session.finish("completed")
     return session.result
 

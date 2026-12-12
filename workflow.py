@@ -43,7 +43,10 @@ def rank(results: list[CallResult]) -> list[CallResult]:
 def describe(r: CallResult) -> str:
     p = r.pharmacy
     head = f"**{p.name}** ({p.distance_miles} mi"
-    head += f", open till {p.closes_at})" if p.closes_at else ")"
+    if p.closes_at == "24:00":
+        head += ", open 24 hours)"
+    else:
+        head += f", open till {p.closes_at})" if p.closes_at else ")"
     if r.status in {"no-answer", "busy"}:
         return f"📵 {head}: no answer"
     if r.status in {"failed", "timeout"}:

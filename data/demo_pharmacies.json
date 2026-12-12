@@ -16,50 +16,50 @@
   "OpeningTimes": [
    {
     "Weekday": "Monday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Tuesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Wednesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Thursday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Friday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Saturday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Sunday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "16:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    }
@@ -82,51 +82,51 @@
   "OpeningTimes": [
    {
     "Weekday": "Monday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Tuesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Wednesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Thursday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Friday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Saturday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Sunday",
-    "OpeningTime": null,
-    "ClosingTime": null,
-    "IsOpen": false,
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
+    "IsOpen": true,
     "OpeningTimeType": "General"
    }
   ]
@@ -148,50 +148,50 @@
   "OpeningTimes": [
    {
     "Weekday": "Monday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Tuesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Wednesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Thursday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Friday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Saturday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Sunday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "16:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    }
@@ -214,51 +214,51 @@
   "OpeningTimes": [
    {
     "Weekday": "Monday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Tuesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Wednesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Thursday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Friday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Saturday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Sunday",
-    "OpeningTime": null,
-    "ClosingTime": null,
-    "IsOpen": false,
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
+    "IsOpen": true,
     "OpeningTimeType": "General"
    }
   ]
@@ -280,50 +280,50 @@
   "OpeningTimes": [
    {
     "Weekday": "Monday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Tuesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Wednesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Thursday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Friday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Saturday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Sunday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "16:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    }
@@ -346,51 +346,51 @@
   "OpeningTimes": [
    {
     "Weekday": "Monday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Tuesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Wednesday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Thursday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Friday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Saturday",
-    "OpeningTime": "09:00",
-    "ClosingTime": "18:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Sunday",
-    "OpeningTime": null,
-    "ClosingTime": null,
-    "IsOpen": false,
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
+    "IsOpen": true,
     "OpeningTimeType": "General"
    }
   ]
@@ -412,50 +412,50 @@
   "OpeningTimes": [
    {
     "Weekday": "Monday",
-    "OpeningTime": "07:00",
-    "ClosingTime": "23:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Tuesday",
-    "OpeningTime": "07:00",
-    "ClosingTime": "23:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Wednesday",
-    "OpeningTime": "07:00",
-    "ClosingTime": "23:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Thursday",
-    "OpeningTime": "07:00",
-    "ClosingTime": "23:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Friday",
-    "OpeningTime": "07:00",
-    "ClosingTime": "23:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Saturday",
-    "OpeningTime": "07:00",
-    "ClosingTime": "23:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    },
    {
     "Weekday": "Sunday",
-    "OpeningTime": "07:00",
-    "ClosingTime": "23:00",
+    "OpeningTime": "00:00",
+    "ClosingTime": "24:00",
     "IsOpen": true,
     "OpeningTimeType": "General"
    }
