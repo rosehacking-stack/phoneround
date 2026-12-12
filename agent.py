@@ -26,6 +26,9 @@ import workflow
 from models import MedicineRequest
 
 logging.basicConfig(level=logging.INFO)
+logging.getLogger("twilio").setLevel(logging.WARNING)  # its request dumps are noisy
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 if not config.AGENT_SEED:
     raise SystemExit("Set AGENT_SEED in .env to a long random phrase (it is your agent's identity).")

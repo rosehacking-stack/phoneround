@@ -12,6 +12,7 @@ put the https URL in PUBLIC_BASE_URL.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import threading
 
@@ -28,22 +29,48 @@ app = FastAPI(title="PhoneRound voice webhooks")
 VOICE = {"voice": "Polly.Amy", "language": "en-GB"}
 
 
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    log.info("Twilio -> %s %s (arrived)", request.method, request.url.path)
+    response = await call_next(request)
+    log.info("Twilio -> %s %s -> %s", request.method, request.url.path, response.status_code)
+    return response
+
+
 def _twiml(vr: VoiceResponse) -> Response:
     return Response(content=str(vr), media_type="application/xml")
 
 
 async def _session(request: Request, call_id: str) -> tuple[CallSession, dict]:
-    form = dict(await request.form())
-    # Reject requests that don't really come from Twilio
-    if config.TWILIO_AUTH_TOKEN:
-        validator = RequestValidator(config.TWILIO_AUTH_TOKEN)
-        url = f"{config.PUBLIC_BASE_URL}{request.url.path}"
-        if not validator.validate(url, form, request.headers.get("X-Twilio-Signature", "")):
-            raise HTTPException(status_code=403, detail="Bad Twilio signature")
+    """Only accept webhook requests for a call we placed ourselves.
+
+    If Twilio's signature header is there, it must be valid. Some setups (we saw
+    it with a trial account behind a cloudflared quick tunnel) deliver the
+    request with no signature at all; then the request must name a live call:
+    its URL holds the call's unguessable id (192 random bits), and its CallSid
+    and AccountSid must match the call we created.
+    """
+    form = {k: str(v) for k, v in (await request.form()).items()}
     session = SESSIONS.get(call_id)
+    sig = request.headers.get("X-Twilio-Signature")
+    if sig is not None and config.TWILIO_AUTH_TOKEN:
+        url = f"{config.PUBLIC_BASE_URL}{request.url.path}"
+        if not RequestValidator(config.TWILIO_AUTH_TOKEN).validate(url, form, sig):
+            log.warning("Rejected: bad Twilio signature for %s", request.url.path)
+            raise HTTPException(status_code=403, detail="Bad Twilio signature")
+    elif session is None or not session.call_sid or form.get("CallSid") != session.call_sid \
+            or form.get("AccountSid") != config.TWILIO_ACCOUNT_SID:
+        log.warning("Rejected: unsigned request that doesn't match a live call (%s)", request.url.path)
+        raise HTTPException(status_code=403, detail="Unknown call")
     if session is None:
         raise HTTPException(status_code=404, detail="Unknown call")
     return session, form
+
+
+async def _in_time(record, said: str) -> None:
+    """Run the model call off the event loop. llm gives the model a short time
+    limit and falls back to quick rules, so Twilio (15s limit) never waits too long."""
+    await asyncio.to_thread(record, said)
 
 
 def _listen(vr: VoiceResponse, say: str, action: str, silence: str) -> None:
@@ -62,7 +89,7 @@ async def start(call_id: str, request: Request):
     session.result.transcript.append(f"Agent: {question}")
     vr = VoiceResponse()
     vr.pause(length=1)
-    _listen(vr, question, f"/voice/{call_id}/stock", f"/voice/{call_id}/silence")
+    _listen(vr, question, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/stock", f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence")
     return _twiml(vr)
 
 
@@ -78,7 +105,7 @@ async def silence(call_id: str, request: Request):
         session.finish("completed")
     else:
         _listen(vr, f"Sorry, I didn't catch that. Do you have {session.request.medicine_text} in stock?",
-                f"/voice/{call_id}/stock", f"/voice/{call_id}/silence")
+                f"{config.PUBLIC_BASE_URL}/voice/{call_id}/stock", f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence")
     return _twiml(vr)
 
 
@@ -86,12 +113,12 @@ async def silence(call_id: str, request: Request):
 async def stock(call_id: str, request: Request):
     session, form = await _session(request, call_id)
     said = form.get("SpeechResult", "")
-    session.record_stock_answer(said)
+    await _in_time(session.record_stock_answer, said)
     vr = VoiceResponse()
     if session.wants_hold():
         q = hold_question(session.request)
         session.result.transcript.append(f"Agent: {q}")
-        _listen(vr, q, f"/voice/{call_id}/hold", f"/voice/{call_id}/hold")
+        _listen(vr, q, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/hold", f"{config.PUBLIC_BASE_URL}/voice/{call_id}/hold")
     else:
         vr.say(GOODBYE, **VOICE)
         vr.hangup()
@@ -102,7 +129,7 @@ async def stock(call_id: str, request: Request):
 @app.post("/voice/{call_id}/hold")
 async def hold(call_id: str, request: Request):
     session, form = await _session(request, call_id)
-    session.record_hold_answer(form.get("SpeechResult", ""))
+    await _in_time(session.record_hold_answer, form.get("SpeechResult", ""))
     vr = VoiceResponse()
     vr.say(GOODBYE, **VOICE)
     vr.hangup()

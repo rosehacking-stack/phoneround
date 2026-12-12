@@ -23,7 +23,8 @@ def _get_client():
     if _client is None and config.ASI1_API_KEY:
         from openai import OpenAI
 
-        _client = OpenAI(base_url=config.ASI1_BASE_URL, api_key=config.ASI1_API_KEY)
+        _client = OpenAI(base_url=config.ASI1_BASE_URL, api_key=config.ASI1_API_KEY,
+                         timeout=8, max_retries=0)  # phone calls cannot wait long
     return _client
 
 

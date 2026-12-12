@@ -16,7 +16,7 @@ import asyncio
 import hashlib
 import logging
 import threading
-import uuid
+import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Optional
@@ -73,7 +73,9 @@ class CallSession:
     request: MedicineRequest
     result: CallResult
     hold_claim: HoldClaim = field(default_factory=HoldClaim)
-    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    # Unguessable: it is part of the webhook URL Twilio calls back.
+    id: str = field(default_factory=lambda: secrets.token_urlsafe(24))
+    call_sid: str = ""  # Twilio's id for the call, once placed
     attempts: int = 0
     done: threading.Event = field(default_factory=threading.Event)
 
@@ -168,17 +170,31 @@ async def _twilio_call(session: CallSession, index: int) -> CallResult:
     base = f"{config.PUBLIC_BASE_URL}/voice/{session.id}"
 
     def place():
-        return client.calls.create(
-            to=to_number,
-            from_=config.TWILIO_FROM_NUMBER,
-            url=f"{base}/start",
-            status_callback=f"{base}/status",
-            status_callback_event=["completed"],
-            timeout=25,                       # seconds to ring before giving up
-            time_limit=config.CALL_TIMEOUT_SECONDS,
-        )
+        from twilio.base.exceptions import TwilioRestException
+
+        basic = dict(to=to_number, from_=config.TWILIO_FROM_NUMBER, url=f"{base}/start")
+        try:
+            return client.calls.create(
+                **basic,
+                status_callback=f"{base}/status",
+                status_callback_event=["completed"],
+                timeout=25,                       # seconds to ring before giving up
+                time_limit=config.CALL_TIMEOUT_SECONDS,
+            )
+        except TwilioRestException as exc:
+            if "trial" not in str(exc).lower():
+                raise
+            # Trial accounts reject some optional settings: try with less.
+            log.warning("Twilio trial account: retrying call with fewer options")
+            try:
+                return client.calls.create(**basic, status_callback=f"{base}/status")
+            except TwilioRestException as exc2:
+                if "trial" not in str(exc2).lower():
+                    raise
+                return client.calls.create(**basic)
 
     call = await asyncio.to_thread(place)
+    session.call_sid = call.sid
     log.info("Calling %s (%s) as Twilio call %s", session.result.pharmacy.name, to_number, call.sid)
 
     waited = 0.0
