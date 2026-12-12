@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhoneRound</title>
-<meta name="claude:search" content="PhoneRound web app: type a medicine, a UK postcode and your name, and watch an AI phone five nearby pharmacies at once, with live call transcripts, then get a ranked list and one pharmacy holding the medicine. Styled like a medicine box in white, emerald and pink, with a phone showing the calls. The demo uses fictional pharmacies and simulated pharmacists.">
+<meta name="claude:search" content="PhoneRound web app: type a medicine, a UK postcode and your name, and watch an AI phone five nearby pharmacies at once, with live call transcripts, then get a ranked list and one pharmacy holding the medicine. Styled like a medicine box in white, emerald and pink, with a phone showing the calls. The demo uses fictional pharmacies and simulated pharmacists, and a screen recording shows a real phone call made by the full version.">
 <meta name="description" content="PhoneRound phones nearby UK pharmacies for you, finds which one has your medicine in stock, and gets the first one that does to hold it under your name.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,6 +85,11 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .found b{font-size:15.5px}
 .found a{font-weight:700}
 
+.video{background:#0b0b0b;color:#f2f7f4;border-bottom:2px solid var(--line)}
+.video .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);align-items:center}
+.video p{color:#b9c9c0;font-size:17px;margin-top:12px}
+.video ol{color:#b9c9c0;margin:14px 0 0;padding-left:20px;display:grid;gap:6px}
+.video video{width:100%;border-radius:12px;border:2px solid #2a2a2a;background:#000;display:block}
 /* results band */
 .results{border-bottom:2px solid var(--line)}
 .results[hidden]{display:none}
@@ -132,7 +137,7 @@ footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.split,.problem .wrap,.agent .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero,.split,.problem .wrap,.agent .wrap,.video .wrap{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
@@ -156,6 +161,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <a class="logo" href="#top"><i></i>PhoneRound</a>
     <div class="links">
       <a href="#app">Find a medicine</a>
+      <a href="#real">Real call</a>
       <a href="#how">How it works</a>
       <a href="#inside">Under the hood</a>
       <a href="https://github.com/rosehacking-stack/phoneround">Code</a>
@@ -199,6 +205,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <h2 id="rtitle">Results</h2>
     <ol class="rlist" id="rlist"></ol>
     <p class="disc">PhoneRound only checks stock. It isn't medical advice: if nobody has your medicine, ask your prescriber about alternatives. Take your prescription with you when you collect.</p>
+  </div>
+</section>
+
+<section class="video band" id="real">
+  <div class="wrap">
+    <div>
+      <h2>Watch a real call</h2>
+      <p>The demo above simulates the pharmacists. This recording is the full version: PhoneRound in ASI:One placing a real phone call through Twilio.</p>
+      <ol>
+        <li>The request is sent in ASI:One</li>
+        <li>PhoneRound rings the phone and says it's an AI assistant</li>
+        <li>It understands the spoken answer and asks for a hold</li>
+        <li>The result comes back in the chat</li>
+      </ol>
+      <p class="note" style="color:#9fb3a8">Recorded 12 December 2026. Twilio trial accounts can only ring verified numbers, so the call went to our own phone and we played the pharmacist.</p>
+    </div>
+    <video controls preload="metadata" playsinline src="real-call.mp4" aria-label="Screen recording of a real PhoneRound call"></video>
   </div>
 </section>
 
