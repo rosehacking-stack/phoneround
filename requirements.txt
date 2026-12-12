@@ -1,0 +1,9 @@
+uagents==0.25.5
+openai
+python-dotenv
+httpx
+fastapi
+uvicorn
+python-multipart
+twilio
+certifi

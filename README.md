@@ -1,0 +1,162 @@
+# PhoneRound 📞💊
+
+**An AI agent that does the pharmacy phone-around for you.**
+
+During UK medicine shortages (ADHD medication, HRT, some antibiotics), patients
+phone pharmacy after pharmacy asking "do you have it?". Live stock isn't online,
+so no chatbot can answer. PhoneRound actually **phones the pharmacies**, in
+parallel, and asks the first one that has it to **hold it for you**.
+
+## Try it
+
+| | |
+|---|---|
+| **Agent address** | `agent1qvqhyfhk9gh2vvaq7p3zcvjmsafydwfjnquf2amgx3l5u4spna4wctpvx63` |
+| **Agentverse profile** | _add link_ |
+| **ASI:One demo chat** | _add shared chat link_ |
+| **Demo video** | _add link_ |
+
+Ask it: *"Find Elvanse 30mg near E8 1DY, my name is Sam Patel"*
+
+## How it works
+
+```
+You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
+                                  │ 1. understand request (ASI:One model)
+                                  │ 2. postcode → nearest OPEN pharmacies (postcodes.io + NHS API)
+                                  │ 3. phone 5 at once (Twilio voice + speech recognition)
+                                  │ 4. understand each answer (ASI:One model)
+                                  │ 5. ask ONE pharmacy to hold it
+                                  ▼ 6. ranked results + live progress back in the chat
+```
+
+## Files
+
+| File | What it does |
+|---|---|
+| `agent.py` | The uAgent. Speaks the Chat Protocol so ASI:One can find and use it |
+| `workflow.py` | The plan: understand → find → call → rank → report |
+| `pharmacy_finder.py` | Postcode → nearest pharmacies **open now** (NHS API v3 or demo data) |
+| `caller.py` | Places the calls (mock or Twilio), only one hold per request |
+| `voice_server.py` | What the AI says and hears during a real call (Twilio webhooks) |
+| `llm.py` | ASI:One model for understanding, with simple fallbacks |
+| `try_local.py` | Test everything in the terminal without uAgents |
+| `data/demo_pharmacies.json` | Fictional Hackney pharmacies (Ofcom drama phone numbers) |
+
+## Built for
+
+The Fetch.ai London hackathon. PhoneRound is built on the Fetch.ai stack:
+uAgents, the Agent Chat Protocol, an Agentverse mailbox, discovery through
+ASI:One, and the ASI:One model (`asi1`) for language understanding. The voice
+idea grew out of *Sidekick*, an earlier hackathon project of ours (a phone
+assistant for older people). PhoneRound itself was written from scratch for
+this hackathon.
+
+## 1. Set up (Python 3.10+ required, tested on 3.15)
+
+```bash
+cd phoneround
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Edit `.env`: set `AGENT_SEED` to a long random phrase. Add `ASI1_API_KEY` from
+https://asi1.ai/dashboard/api-keys.
+
+## 2. Try it in the terminal (mock calls, demo pharmacies)
+
+```bash
+python try_local.py "I need Elvanse 30mg, 30 capsules, I'm in E8 1DY, name Sam Patel" --daytime
+```
+
+`--daytime` pretends it's 2pm so the demo pharmacies are open.
+
+## 3. Put it on Agentverse and chat in ASI:One
+
+```bash
+python agent.py
+```
+
+1. Open the **inspector link** it prints, then click **Connect → Mailbox**.
+2. Wait for: `Successfully registered as mailbox agent in Agentverse` and
+   `Manifest published successfully: AgentChatProtocol`.
+3. On https://agentverse.ai, open the agent and fill in its profile with the
+   **Agentverse README** below. This is what gets ASI:One to pick it.
+4. Click **Chat with Agent**, or ask at https://asi1.ai.
+
+Keep `agent.py` running while you demo.
+
+## 4. Real phone calls (Twilio)
+
+1. Make a Twilio account, buy a UK number (trial credit covers it), and copy
+   the Account SID and Auth Token.
+   - A **trial account can only call verified numbers**. Verify your
+     teammates' phones in the Twilio console.
+   - Calls begin with a short trial message until you upgrade.
+2. Expose the voice server: `ngrok http 8080` (or `cloudflared tunnel --url http://localhost:8080`).
+3. In `.env`:
+   ```
+   CALL_MODE=twilio
+   TWILIO_ACCOUNT_SID=...
+   TWILIO_AUTH_TOKEN=...
+   TWILIO_FROM_NUMBER=+44...
+   PUBLIC_BASE_URL=https://xxxx.ngrok-free.app
+   DEMO_CALL_NUMBERS=+447700000001,+447700000002
+   ```
+4. Run `python agent.py`. Teammates' phones ring, and they play pharmacists.
+   With N demo phones, the N nearest pharmacies get real calls and the rest are
+   simulated, so one phone is never rung several times at once.
+
+**Safety default:** PhoneRound refuses to ring real pharmacy numbers unless
+`ALLOW_REAL_PHARMACY_CALLS=true`. Leave it off for the hackathon. With
+`DEMO_CALL_NUMBERS` set, calls go to those numbers even when the pharmacy
+names come from the real NHS data.
+
+## 5. Real NHS pharmacy data
+
+1. Make a developer account at https://onboarding.prod.api.platform.nhs.uk/
+2. **Environment access → Add new application → Integration test → Add APIs
+   → "Service search - REST API (Integration Testing Environment)"**. Copy the API key.
+3. In `.env`: `PHARMACY_SOURCE=nhs` and `NHS_API_KEY=...`
+
+The finder asks for community pharmacies sorted by distance, then keeps only
+those **open right now**, using each pharmacy's NHS opening times (Europe/London).
+
+## Agentverse README (paste into the agent's profile)
+
+> **PhoneRound: finds a pharmacy that actually has your medicine in stock**
+>
+> Can't find your prescription because of a shortage? PhoneRound phones the
+> nearest open pharmacies for you at the same time, asks if they have it, and
+> gets the first one that does to hold it under your name. Works in the UK.
+>
+> **Try asking:**
+> - "Find Elvanse 30mg near E8 1DY, my name is Sam Patel"
+> - "Which pharmacy near SW9 has estradiol gel in stock?"
+> - "I need amoxicillin 500mg, 21 capsules, I'm in M1 1AE"
+> - "Call pharmacies near me for Concerta 36mg, postcode N7 6AA"
+>
+> **You get:** live call progress, then ranked results: who has it, how many,
+> who is holding it and until when, who expects stock and when, with maps and
+> phone numbers.
+>
+> Tags: pharmacy, medicine shortage, NHS, prescription, UK, healthcare, phone calls
+
+## Ethics and limits
+
+- The AI **says it's an AI** at the start of every call.
+- It shares the **minimum**: the medicine and, only for a hold, a name.
+- It asks **one** pharmacy to hold stock, not all of them.
+- It doesn't give medical advice. It checks stock.
+- The demo pharmacies are fictional. Stock answers come from real phone calls
+  (or simulated ones in mock mode).
+
+## Ideas for next steps
+
+- Split the finder and the caller into separate Agentverse agents, so other
+  agents (like Sidekick) can reuse them.
+- Watch mode: "nobody has it, so I'll call again tomorrow at 9am".
+- Payment Protocol: pay for delivery from the pharmacy that has it.
+- Dentist mode: the same caller, asking "are you taking NHS patients?"

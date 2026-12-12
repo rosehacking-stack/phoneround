@@ -1,0 +1,233 @@
+"""Phones pharmacies and asks whether they have the medicine.
+
+Two modes (CALL_MODE in .env):
+  * mock   - simulated pharmacists answer instantly. Free; use while building.
+  * twilio - real calls. Twilio rings the number and fetches the conversation
+             step by step from voice_server.py (which must be reachable at
+             PUBLIC_BASE_URL). Twilio's speech recognition turns the
+             pharmacist's words into text; ASI:One works out what they meant.
+
+Both modes push the pharmacist's words through the same parsing code, so the
+mock mode exercises the real logic.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import logging
+import threading
+import uuid
+from dataclasses import dataclass, field
+from typing import Optional
+
+import config
+import llm
+from models import CallResult, MedicineRequest, Pharmacy
+
+log = logging.getLogger("phoneround.caller")
+
+
+# ---------------------------------------------------------------------------
+# What the AI says on the call
+# ---------------------------------------------------------------------------
+def intro_and_question(req: MedicineRequest) -> str:
+    qty = f", about {req.quantity}" if req.quantity else ""
+    return (
+        "Hello, this is an automated AI assistant calling on behalf of a patient. "
+        f"I'm just checking stock. Do you have {req.medicine_text}{qty} in stock today?"
+    )
+
+
+def hold_question(req: MedicineRequest) -> str:
+    return (
+        f"Thank you. Could you hold it for a patient called {req.patient_name}? "
+        "They have a prescription and can come in today. How long could you hold it for?"
+    )
+
+
+GOODBYE = "That's really helpful, thank you. Goodbye."
+
+
+# ---------------------------------------------------------------------------
+# A call in progress, shared with voice_server.py
+# ---------------------------------------------------------------------------
+class HoldClaim:
+    """Only ONE pharmacy per request is asked to hold the medicine: the first
+    one (of the parallel calls) that says it has it."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.taken = False
+
+    def take(self) -> bool:
+        with self._lock:
+            if self.taken:
+                return False
+            self.taken = True
+            return True
+
+
+@dataclass
+class CallSession:
+    request: MedicineRequest
+    result: CallResult
+    hold_claim: HoldClaim = field(default_factory=HoldClaim)
+    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    attempts: int = 0
+    done: threading.Event = field(default_factory=threading.Event)
+
+    def wants_hold(self) -> bool:
+        return (bool(self.request.patient_name)
+                and self.result.in_stock in {"yes", "partial"}
+                and self.hold_claim.take())
+
+    def record_stock_answer(self, said: str) -> None:
+        self.result.transcript.append(f"Pharmacist: {said}")
+        data = llm.parse_stock_answer(self.request.medicine_text, said)
+        self.result.in_stock = data.get("in_stock") or "unknown"
+        self.result.quantity = data.get("quantity")
+        self.result.expected = data.get("expected")
+        self.result.can_order = data.get("can_order")
+        self.result.notes = data.get("notes") or ""
+
+    def record_hold_answer(self, said: str) -> None:
+        self.result.transcript.append(f"Pharmacist: {said}")
+        data = llm.parse_hold_answer(said)
+        self.result.hold_agreed = data.get("hold_agreed")
+        self.result.hold_until = data.get("hold_until")
+
+    def finish(self, status: str = "completed") -> None:
+        if not self.done.is_set():
+            self.result.status = status
+            self.done.set()
+
+
+SESSIONS: dict[str, CallSession] = {}
+
+
+# ---------------------------------------------------------------------------
+# Mock calls
+# ---------------------------------------------------------------------------
+_MOCK_SCRIPTS = [
+    # (answer to stock question, answer to hold question)
+    ("Sorry, no, we're completely out of that. We're hoping for a delivery on Thursday.", None),
+    ("Let me check... yes, we've got 12 left.", "Yes no problem, we can hold it until 6pm."),
+    ("No, we haven't had it for weeks. We could order it in but it might take a few days.", None),
+    ("We've only got 10, not the full amount.", "Sure, I'll put it aside till end of day."),
+    ("No answer", None),  # simulates nobody picking up
+    ("Yes, we have plenty in stock.", "Of course, we'll hold it until close."),
+]
+
+
+async def _mock_call(session: CallSession) -> CallResult:
+    p = session.result.pharmacy
+    # Same pharmacy -> same answer every run, so demos are repeatable
+    idx = int(hashlib.md5(p.name.encode()).hexdigest(), 16) % len(_MOCK_SCRIPTS)
+    stock_reply, hold_reply = _MOCK_SCRIPTS[idx]
+    await asyncio.sleep(1.0 + idx * 0.4)  # calls finish at different times
+    if stock_reply == "No answer":
+        session.finish("no-answer")
+        return session.result
+    session.result.transcript.append(f"Agent: {intro_and_question(session.request)}")
+    session.record_stock_answer(stock_reply)
+    if session.wants_hold() and hold_reply:
+        session.result.transcript.append(f"Agent: {hold_question(session.request)}")
+        session.record_hold_answer(hold_reply)
+    session.finish("completed")
+    return session.result
+
+
+# ---------------------------------------------------------------------------
+# Real calls with Twilio
+# ---------------------------------------------------------------------------
+def choose_number(pharmacy: Pharmacy, index: int) -> str:
+    """The number we will actually dial. Defaults to SAFE demo numbers."""
+    if config.DEMO_CALL_NUMBERS:
+        return config.DEMO_CALL_NUMBERS[index]
+    if config.ALLOW_REAL_PHARMACY_CALLS:
+        number = pharmacy.phone
+        return "+44" + number[1:] if number.startswith("0") else number
+    raise RuntimeError(
+        "Refusing to phone real pharmacies. Set DEMO_CALL_NUMBERS (your own/teammates' "
+        "phones) or, only if you mean it, ALLOW_REAL_PHARMACY_CALLS=true."
+    )
+
+
+async def _twilio_call(session: CallSession, index: int) -> CallResult:
+    from twilio.rest import Client
+
+    if not (config.TWILIO_ACCOUNT_SID and config.TWILIO_AUTH_TOKEN and config.TWILIO_FROM_NUMBER):
+        raise RuntimeError("CALL_MODE=twilio needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM_NUMBER")
+    if not config.PUBLIC_BASE_URL:
+        raise RuntimeError("CALL_MODE=twilio needs PUBLIC_BASE_URL (your ngrok/cloudflared https URL)")
+
+    to_number = choose_number(session.result.pharmacy, index)
+    client = Client(config.TWILIO_ACCOUNT_SID, config.TWILIO_AUTH_TOKEN)
+    base = f"{config.PUBLIC_BASE_URL}/voice/{session.id}"
+
+    def place():
+        return client.calls.create(
+            to=to_number,
+            from_=config.TWILIO_FROM_NUMBER,
+            url=f"{base}/start",
+            status_callback=f"{base}/status",
+            status_callback_event=["completed"],
+            timeout=25,                       # seconds to ring before giving up
+            time_limit=config.CALL_TIMEOUT_SECONDS,
+        )
+
+    call = await asyncio.to_thread(place)
+    log.info("Calling %s (%s) as Twilio call %s", session.result.pharmacy.name, to_number, call.sid)
+
+    waited = 0.0
+    while not session.done.is_set() and waited < config.CALL_TIMEOUT_SECONDS + 30:
+        await asyncio.sleep(0.5)
+        waited += 0.5
+    session.finish("timeout")
+    return session.result
+
+
+def _real_call_allowed(index: int) -> bool:
+    """With N demo phones, only the N nearest pharmacies get real calls, so one
+    phone is never rung several times at once."""
+    if config.ALLOW_REAL_PHARMACY_CALLS and not config.DEMO_CALL_NUMBERS:
+        return True
+    return index < len(config.DEMO_CALL_NUMBERS)
+
+
+# ---------------------------------------------------------------------------
+# Public entry point
+# ---------------------------------------------------------------------------
+async def call_pharmacies(req: MedicineRequest, pharmacies: list[Pharmacy],
+                          on_result=None) -> list[CallResult]:
+    """Call every pharmacy at the same time. `on_result(result)` is awaited as
+    each call finishes, so the coordinator can post live progress."""
+
+    claim = HoldClaim()
+
+    async def one(index: int, pharmacy: Pharmacy) -> CallResult:
+        session = CallSession(request=req, result=CallResult(pharmacy=pharmacy), hold_claim=claim)
+        SESSIONS[session.id] = session
+        try:
+            if config.CALL_MODE == "twilio" and _real_call_allowed(index):
+                result = await _twilio_call(session, index)
+            else:
+                if config.CALL_MODE == "twilio":
+                    # Mixed demo: real calls go to the demo phones only. The rest
+                    # are simulated, and they never take the hold, so the real
+                    # call gets the chance to.
+                    session.hold_claim = HoldClaim()
+                    session.hold_claim.taken = True
+                result = await _mock_call(session)
+        except Exception as exc:
+            log.exception("Call to %s failed", pharmacy.name)
+            session.result.notes = str(exc)
+            session.finish("failed")
+            result = session.result
+        finally:
+            SESSIONS.pop(session.id, None)
+        if on_result:
+            await on_result(result)
+        return result
+
+    return list(await asyncio.gather(*(one(i, p) for i, p in enumerate(pharmacies))))
