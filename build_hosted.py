@@ -25,8 +25,8 @@ pharmacies in parallel (simulated calls in this hosted build) and asking the
 first one that has it to hold it under your name.
 Source: https://github.com/rosehacking-stack/phoneround
 """
-from __future__ import annotations
-
+# (No "from __future__ import annotations": Agentverse runs this file outside
+# sys.modules, which breaks @dataclass with string annotations.)
 import os
 from datetime import datetime, timezone
 from types import SimpleNamespace

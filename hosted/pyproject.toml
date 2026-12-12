@@ -1,0 +1,11 @@
+[project]
+name = "phoneround"
+version = "0.1.0"
+description = "Phones nearby UK pharmacies to find which one has your medicine in stock, and gets one to hold it for you."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "uagents>=0.25.5",
+    "httpx",
+    "openai",
+]

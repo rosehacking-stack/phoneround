@@ -1,0 +1,5 @@
+[agent]
+  address = "agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk"
+  readme_path = "README.md"
+  description = "Phones nearby UK pharmacies to find which one has your medicine in stock, and gets the first one that does to hold it under your name."
+  starter_prompts = ["Find Elvanse 30mg near E8 1DY, my name is Sam Patel", "Which pharmacy near SW9 8HE has estradiol gel in stock?", "I need amoxicillin 500mg, 21 capsules, I'm in M1 1AE", "Call pharmacies near LS1 4AP for Concerta 36mg, name Alex Smith"]

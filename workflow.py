@@ -19,7 +19,7 @@ DISCLAIMER = ("_PhoneRound checks stock by phone. It doesn't give medical advice
 
 
 def _maps_link(p: Pharmacy) -> str:
-    return f"https://www.google.com/maps/search/?api=1&query={p.latitude},{p.longitude}"
+    return f"https://www.google.com/maps/search/?api=1&query={p.latitude:.5f},{p.longitude:.5f}"
 
 
 def rank(results: list[CallResult]) -> list[CallResult]:

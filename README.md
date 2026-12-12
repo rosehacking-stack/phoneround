@@ -11,12 +11,16 @@ parallel, and asks the first one that has it to **hold it for you**.
 
 | | |
 |---|---|
-| **Agent address** | `agent1qvqhyfhk9gh2vvaq7p3zcvjmsafydwfjnquf2amgx3l5u4spna4wctpvx63` |
-| **Agentverse profile** | _add link_ |
+| **Live agent (hosted on Agentverse, 24/7)** | [PhoneRound on Agentverse](https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile) |
+| **Agent address** | `agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk` |
 | **ASI:One demo chat** | _add shared chat link_ |
 | **Demo video** | _add link_ |
 
-Ask it: *"Find Elvanse 30mg near E8 1DY, my name is Sam Patel"*
+Ask it: *"Find Elvanse 30mg near E8 1DY, my name is Sam Patel"* (any UK postcode works).
+
+The hosted agent uses simulated pharmacists and fictional pharmacies placed
+around your postcode, so it works for anyone, any time. Running `agent.py`
+yourself adds real Twilio phone calls and real NHS pharmacy data.
 
 ## How it works
 
@@ -41,6 +45,7 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 | `voice_server.py` | What the AI says and hears during a real call (Twilio webhooks) |
 | `llm.py` | ASI:One model for understanding, with simple fallbacks |
 | `try_local.py` | Test everything in the terminal without uAgents |
+| `build_hosted.py` → `hosted/` | Builds the single-file Agentverse-hosted version (deploy with `avctl hosting deploy`) |
 | `data/demo_pharmacies.json` | Fictional Hackney pharmacies, open 24/7 so the demo works any time (Ofcom drama phone numbers) |
 
 ## Built for

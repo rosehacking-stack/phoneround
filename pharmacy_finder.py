@@ -122,12 +122,32 @@ def _demo_records() -> list[dict[str, Any]]:
     return json.loads(DEMO_FILE.read_text())
 
 
+# The demo pharmacies are laid out around this point (Hackney, London) ...
+_DEMO_CENTRE = (51.5450, -0.0620)
+
+
+def _demo_records_near(postcode: str, lat: float, lng: float) -> list[dict[str, Any]]:
+    """... and moved to sit around the user's postcode, so the demo works anywhere."""
+    district = postcode.strip().upper().split()[0]
+    out = []
+    for rec in _demo_records():
+        rec = dict(rec)
+        rec["Latitude"] = lat + (rec["Latitude"] - _DEMO_CENTRE[0])
+        rec["Longitude"] = lng + (rec["Longitude"] - _DEMO_CENTRE[1])
+        rec["Postcode"] = district
+        out.append(rec)
+    return out
+
+
 async def find_pharmacies(postcode: str, limit: Optional[int] = None,
                           now: Optional[datetime] = None) -> list[Pharmacy]:
     """Nearest pharmacies that are open right now, closest first."""
     limit = limit or config.MAX_PHARMACIES
     lat, lng = await postcode_to_latlng(postcode)
-    records = await _nhs_search(lat, lng) if config.PHARMACY_SOURCE == "nhs" else _demo_records()
+    if config.PHARMACY_SOURCE == "nhs":
+        records = await _nhs_search(lat, lng)
+    else:
+        records = _demo_records_near(postcode, lat, lng)
     pharmacies = [p for p in (_to_pharmacy(r, lat, lng, now) for r in records) if p]
     pharmacies.sort(key=lambda p: p.distance_miles)
     open_ones = [p for p in pharmacies if p.open_now]

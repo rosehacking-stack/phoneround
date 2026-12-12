@@ -5,8 +5,8 @@ pharmacies in parallel (simulated calls in this hosted build) and asking the
 first one that has it to hold it under your name.
 Source: https://github.com/rosehacking-stack/phoneround
 """
-from __future__ import annotations
-
+# (No "from __future__ import annotations": Agentverse runs this file outside
+# sys.modules, which breaks @dataclass with string annotations.)
 import os
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -41,9 +41,9 @@ config = SimpleNamespace(
 
 
 DEMO_RECORDS = [{'ODSCode': 'FDEMO1',
-  'OrganisationName': 'Kingsland Road Pharmacy (demo)',
-  'Address1': '112 Kingsland Road',
-  'City': 'London',
+  'OrganisationName': 'High Street Pharmacy (demo)',
+  'Address1': '12 High Street',
+  'City': '',
   'Postcode': 'E8 4AA',
   'Latitude': 51.539,
   'Longitude': -0.076,
@@ -84,9 +84,9 @@ DEMO_RECORDS = [{'ODSCode': 'FDEMO1',
                     'IsOpen': True,
                     'OpeningTimeType': 'General'}]},
  {'ODSCode': 'FDEMO2',
-  'OrganisationName': 'Mare Street Chemist (demo)',
-  'Address1': '200 Mare Street',
-  'City': 'London',
+  'OrganisationName': 'Station Road Chemist (demo)',
+  'Address1': '3 Station Road',
+  'City': '',
   'Postcode': 'E8 3RD',
   'Latitude': 51.544,
   'Longitude': -0.0555,
@@ -127,9 +127,9 @@ DEMO_RECORDS = [{'ODSCode': 'FDEMO1',
                     'IsOpen': True,
                     'OpeningTimeType': 'General'}]},
  {'ODSCode': 'FDEMO3',
-  'OrganisationName': 'Dalston Junction Pharmacy (demo)',
-  'Address1': '5 Dalston Lane',
-  'City': 'London',
+  'OrganisationName': 'Market Square Pharmacy (demo)',
+  'Address1': '8 Market Square',
+  'City': '',
   'Postcode': 'E8 3DF',
   'Latitude': 51.5465,
   'Longitude': -0.074,
@@ -170,9 +170,9 @@ DEMO_RECORDS = [{'ODSCode': 'FDEMO1',
                     'IsOpen': True,
                     'OpeningTimeType': 'General'}]},
  {'ODSCode': 'FDEMO4',
-  'OrganisationName': 'London Fields Pharmacy (demo)',
-  'Address1': '40 Broadway Market',
-  'City': 'London',
+  'OrganisationName': 'Park View Pharmacy (demo)',
+  'Address1': '41 Park View',
+  'City': '',
   'Postcode': 'E8 4QJ',
   'Latitude': 51.5365,
   'Longitude': -0.0615,
@@ -213,9 +213,9 @@ DEMO_RECORDS = [{'ODSCode': 'FDEMO1',
                     'IsOpen': True,
                     'OpeningTimeType': 'General'}]},
  {'ODSCode': 'FDEMO5',
-  'OrganisationName': 'Hackney Downs Pharmacy (demo)',
-  'Address1': '18 Amhurst Road',
-  'City': 'London',
+  'OrganisationName': 'Health Centre Pharmacy (demo)',
+  'Address1': 'Health Centre, Church Lane',
+  'City': '',
   'Postcode': 'E8 1JN',
   'Latitude': 51.55,
   'Longitude': -0.064,
@@ -256,9 +256,9 @@ DEMO_RECORDS = [{'ODSCode': 'FDEMO1',
                     'IsOpen': True,
                     'OpeningTimeType': 'General'}]},
  {'ODSCode': 'FDEMO6',
-  'OrganisationName': 'Victoria Park Chemist (demo)',
-  'Address1': '77 Well Street',
-  'City': 'London',
+  'OrganisationName': 'Corner Chemist (demo)',
+  'Address1': '2 Mill Lane',
+  'City': '',
   'Postcode': 'E9 7PX',
   'Latitude': 51.541,
   'Longitude': -0.044,
@@ -300,8 +300,8 @@ DEMO_RECORDS = [{'ODSCode': 'FDEMO1',
                     'OpeningTimeType': 'General'}]},
  {'ODSCode': 'FDEMO7',
   'OrganisationName': 'Late Night Pharmacy (demo)',
-  'Address1': '9 Graham Road',
-  'City': 'London',
+  'Address1': '9 Victoria Road',
+  'City': '',
   'Postcode': 'E8 1BP',
   'Latitude': 51.547,
   'Longitude': -0.067,
@@ -713,12 +713,32 @@ def _demo_records() -> list[dict[str, Any]]:
     return DEMO_RECORDS
 
 
+# The demo pharmacies are laid out around this point (Hackney, London) ...
+_DEMO_CENTRE = (51.5450, -0.0620)
+
+
+def _demo_records_near(postcode: str, lat: float, lng: float) -> list[dict[str, Any]]:
+    """... and moved to sit around the user's postcode, so the demo works anywhere."""
+    district = postcode.strip().upper().split()[0]
+    out = []
+    for rec in _demo_records():
+        rec = dict(rec)
+        rec["Latitude"] = lat + (rec["Latitude"] - _DEMO_CENTRE[0])
+        rec["Longitude"] = lng + (rec["Longitude"] - _DEMO_CENTRE[1])
+        rec["Postcode"] = district
+        out.append(rec)
+    return out
+
+
 async def find_pharmacies(postcode: str, limit: Optional[int] = None,
                           now: Optional[datetime] = None) -> list[Pharmacy]:
     """Nearest pharmacies that are open right now, closest first."""
     limit = limit or config.MAX_PHARMACIES
     lat, lng = await postcode_to_latlng(postcode)
-    records = await _nhs_search(lat, lng) if config.PHARMACY_SOURCE == "nhs" else _demo_records()
+    if config.PHARMACY_SOURCE == "nhs":
+        records = await _nhs_search(lat, lng)
+    else:
+        records = _demo_records_near(postcode, lat, lng)
     pharmacies = [p for p in (_to_pharmacy(r, lat, lng, now) for r in records) if p]
     pharmacies.sort(key=lambda p: p.distance_miles)
     open_ones = [p for p in pharmacies if p.open_now]
@@ -981,7 +1001,7 @@ DISCLAIMER = ("_PhoneRound checks stock by phone. It doesn't give medical advice
 
 
 def _maps_link(p: Pharmacy) -> str:
-    return f"https://www.google.com/maps/search/?api=1&query={p.latitude},{p.longitude}"
+    return f"https://www.google.com/maps/search/?api=1&query={p.latitude:.5f},{p.longitude:.5f}"
 
 
 def rank(results: list[CallResult]) -> list[CallResult]:
