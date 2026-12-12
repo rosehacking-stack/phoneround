@@ -60,5 +60,11 @@ DEMO_CALL_NUMBERS = _list("DEMO_CALL_NUMBERS")
 # Only set this to true when you really mean to phone real pharmacies.
 ALLOW_REAL_PHARMACY_CALLS = _bool("ALLOW_REAL_PHARMACY_CALLS", False)
 
+# Live-call button on the website (rings DEMO_CALL_NUMBERS only)
+WEB_ORIGINS = [o.strip() for o in os.getenv(
+    "WEB_ORIGINS", "https://rosehacking-stack.github.io,http://localhost:8765").split(",") if o.strip()]
+WEB_CALL_COOLDOWN_SECONDS = int(os.getenv("WEB_CALL_COOLDOWN_SECONDS", "120"))
+WEB_CALLS_PER_DAY = int(os.getenv("WEB_CALLS_PER_DAY", "15"))
+
 CALL_TIMEOUT_SECONDS = int(os.getenv("CALL_TIMEOUT_SECONDS", "150"))
 TIMEZONE = "Europe/London"

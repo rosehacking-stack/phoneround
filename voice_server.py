@@ -26,6 +26,15 @@ from caller import GOODBYE, SESSIONS, CallSession, hold_question, intro_and_ques
 log = logging.getLogger("phoneround.voice")
 app = FastAPI(title="PhoneRound voice webhooks")
 
+# The website's live-call button talks to /api (see web_api.py)
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+
+import web_api  # noqa: E402
+
+app.include_router(web_api.router)
+app.add_middleware(CORSMiddleware, allow_origins=config.WEB_ORIGINS,
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
 VOICE = {"voice": "Polly.Amy", "language": "en-GB"}
 
 
@@ -75,7 +84,9 @@ async def _in_time(record, said: str) -> None:
 
 def _listen(vr: VoiceResponse, say: str, action: str, silence: str) -> None:
     g = Gather(input="speech", action=action, method="POST", speech_timeout="auto",
-               language="en-GB", timeout=8)
+               language="en-GB", timeout=10, action_on_empty_result=False,
+               hints="yes, no, in stock, out of stock, only, we've got, not the full amount, "
+                     "Thursday, tomorrow, order it in, hold it, until, 6pm, end of the day")
     g.say(say, **VOICE)
     vr.append(g)
     # Reached only if the pharmacist said nothing
