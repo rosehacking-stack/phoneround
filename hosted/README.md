@@ -26,4 +26,6 @@ Tell it the medicine and your postcode. PhoneRound:
   https://github.com/rosehacking-stack/phoneround
 - PhoneRound checks stock only. It doesn't give medical advice.
 
+Website: https://rosehacking-stack.github.io/phoneround/
+
 Tags: pharmacy, medicine shortage, NHS, prescription, UK, healthcare, phone calls
