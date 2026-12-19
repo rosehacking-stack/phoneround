@@ -647,15 +647,20 @@ def open_status(opening_times: list[dict[str, Any]], now: Optional[datetime] = N
 
     Entries look like {"Weekday": "Monday", "OpeningTime": "09:00",
     "ClosingTime": "13:00", "IsOpen": true, "OpeningTimeType": "General"}.
-    A day can have several sessions (e.g. closed for lunch).
+    A day can have several sessions (e.g. closed for lunch). "Additional"
+    entries are for one date, like a bank holiday, and replace the usual hours.
     """
     now = now or datetime.now(local_tz(config.TIMEZONE))
     today = WEEKDAYS[now.weekday()]
     hhmm = now.strftime("%H:%M")
-    for slot in opening_times or []:
-        if slot.get("OpeningTimeType", "General") != "General":
-            continue
-        if slot.get("Weekday") != today or not slot.get("IsOpen"):
+    date = now.strftime("%b %d %Y")
+    slots = [s for s in opening_times or [] if s.get("AdditionalOpeningDate") == date] or [
+        s for s in opening_times or []
+        if s.get("OpeningTimeType", "General") == "General" and s.get("Weekday") == today]
+    if (now.month, now.day) == (12, 25):  # many never report Christmas Day, so don't assume
+        slots = [s for s in slots if s.get("AdditionalOpeningDate") == date]
+    for slot in slots:
+        if not slot.get("IsOpen"):
             continue
         start, end = slot.get("OpeningTime"), slot.get("ClosingTime")
         if start and end and start <= hhmm < end:
@@ -1160,6 +1165,16 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
     return f"{top}{body}\n{DISCLAIMER}\n\n{status_line()}"
 
 
+def real_pharmacy_list(req: MedicineRequest, pharmacies: list[Pharmacy]) -> str:
+    lines = "\n".join(f"- **{p.name}** · {p.distance_miles} mi · "
+                      + (f"open till {p.closes_at} · " if p.closes_at else "")
+                      + f"{p.phone} · [map]({_maps_link(p)})" for p in pharmacies)
+    return (f"### Real pharmacies open now near {req.postcode}\n{lines}\n\n"
+            f"I haven't rung them, so I don't know if they have **{_medicine(req)}**. "
+            "Details come from the NHS.\n\n"
+            "_Status: lookup only. Calls to real pharmacies are switched off until they agree to take part._")
+
+
 async def run(req: MedicineRequest, say: Say) -> str:
     """Do the whole job. `say` posts progress messages back to the user."""
     try:
@@ -1168,6 +1183,10 @@ async def run(req: MedicineRequest, say: Say) -> str:
         return str(exc)
     if not pharmacies:
         return f"I couldn't find any pharmacies open right now near {req.postcode}. Try again in the morning, or call NHS 111."
+
+    if not _is_demo() and not (config.CALL_MODE == "twilio" and config.ALLOW_REAL_PHARMACY_CALLS):
+        # Real pharmacies, but we aren't ringing them: never show simulated stock against a real name
+        return real_pharmacy_list(req, pharmacies)
 
     n = len(pharmacies)
     await say(f"### 📞 Calling {n} {'pharmacy' if n == 1 else 'pharmacies'} near {req.postcode}\n"

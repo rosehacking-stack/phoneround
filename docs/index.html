@@ -221,7 +221,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <dl>
         <dt>Calls here</dt><dd>Simulated</dd>
         <dt>Real calls</dt><dd>Working through Twilio, to our own test numbers only. <a href="#real">Watch one</a></dd>
-        <dt>Pharmacies</dt><dd>Made up. The NHS lookup is written but not connected yet.</dd>
+        <dt>Pharmacies</dt><dd>Made up here, so no pretend answer is ever shown against a real pharmacy. Finding real ones from NHS data works in testing.</dd>
       </dl>
     </div>
     <form id="f" novalidate>
@@ -408,7 +408,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div>
       <h2>Also an AI agent in ASI:One</h2>
-      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. It can place real calls through Twilio, which we've tested with our own phones. Looking up real pharmacies from the NHS is written and is the next thing to connect.</p>
+      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. It can place real calls through Twilio, which we've tested with our own phones. It can also find real pharmacies that are open now, using the NHS's test service. It won't ring them until they agree to take part.</p>
     </div>
     <div class="btns">
       <a class="btn" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">The agent</a>
@@ -446,7 +446,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     ["uAgents", "Fetch.ai's framework: the agent's identity, messages and handlers."],
     ["ASI:One model", "Understands requests and the pharmacist's spoken answers."],
     ["Twilio voice", "Places the real calls and turns speech into text (full version)."],
-    ["NHS data", "Pharmacy names, phone numbers and opening times. Written, not connected yet."],
+    ["NHS data", "Real pharmacy names, phone numbers and opening hours, including bank holidays. Tested, not used in this demo."],
   ];
   $("stack").innerHTML = stack.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("");
 

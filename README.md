@@ -149,6 +149,12 @@ names come from the real NHS data.
 
 The finder asks for community pharmacies sorted by distance, then keeps only
 those **open right now**, using each pharmacy's NHS opening times (Europe/London).
+Bank holiday hours replace the usual ones.
+
+`python set_nhs_key.py` saves the key in `.env` for you without showing it.
+
+Unless calls to real pharmacies are switched on, PhoneRound only lists the real
+pharmacies. It never shows a simulated answer against a real pharmacy's name.
 
 ## Agentverse README (paste into the agent's profile)
 

@@ -55,15 +55,20 @@ def open_status(opening_times: list[dict[str, Any]], now: Optional[datetime] = N
 
     Entries look like {"Weekday": "Monday", "OpeningTime": "09:00",
     "ClosingTime": "13:00", "IsOpen": true, "OpeningTimeType": "General"}.
-    A day can have several sessions (e.g. closed for lunch).
+    A day can have several sessions (e.g. closed for lunch). "Additional"
+    entries are for one date, like a bank holiday, and replace the usual hours.
     """
     now = now or datetime.now(local_tz(config.TIMEZONE))
     today = WEEKDAYS[now.weekday()]
     hhmm = now.strftime("%H:%M")
-    for slot in opening_times or []:
-        if slot.get("OpeningTimeType", "General") != "General":
-            continue
-        if slot.get("Weekday") != today or not slot.get("IsOpen"):
+    date = now.strftime("%b %d %Y")
+    slots = [s for s in opening_times or [] if s.get("AdditionalOpeningDate") == date] or [
+        s for s in opening_times or []
+        if s.get("OpeningTimeType", "General") == "General" and s.get("Weekday") == today]
+    if (now.month, now.day) == (12, 25):  # many never report Christmas Day, so don't assume
+        slots = [s for s in slots if s.get("AdditionalOpeningDate") == date]
+    for slot in slots:
+        if not slot.get("IsOpen"):
             continue
         start, end = slot.get("OpeningTime"), slot.get("ClosingTime")
         if start and end and start <= hhmm < end:

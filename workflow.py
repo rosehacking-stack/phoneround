@@ -126,6 +126,16 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
     return f"{top}{body}\n{DISCLAIMER}\n\n{status_line()}"
 
 
+def real_pharmacy_list(req: MedicineRequest, pharmacies: list[Pharmacy]) -> str:
+    lines = "\n".join(f"- **{p.name}** · {p.distance_miles} mi · "
+                      + (f"open till {p.closes_at} · " if p.closes_at else "")
+                      + f"{p.phone} · [map]({_maps_link(p)})" for p in pharmacies)
+    return (f"### Real pharmacies open now near {req.postcode}\n{lines}\n\n"
+            f"I haven't rung them, so I don't know if they have **{_medicine(req)}**. "
+            "Details come from the NHS.\n\n"
+            "_Status: lookup only. Calls to real pharmacies are switched off until they agree to take part._")
+
+
 async def run(req: MedicineRequest, say: Say) -> str:
     """Do the whole job. `say` posts progress messages back to the user."""
     try:
@@ -134,6 +144,10 @@ async def run(req: MedicineRequest, say: Say) -> str:
         return str(exc)
     if not pharmacies:
         return f"I couldn't find any pharmacies open right now near {req.postcode}. Try again in the morning, or call NHS 111."
+
+    if not _is_demo() and not (config.CALL_MODE == "twilio" and config.ALLOW_REAL_PHARMACY_CALLS):
+        # Real pharmacies, but we aren't ringing them: never show simulated stock against a real name
+        return real_pharmacy_list(req, pharmacies)
 
     n = len(pharmacies)
     await say(f"### 📞 Calling {n} {'pharmacy' if n == 1 else 'pharmacies'} near {req.postcode}\n"
