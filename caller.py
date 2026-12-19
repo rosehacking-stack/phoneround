@@ -40,8 +40,9 @@ def intro_and_question(req: MedicineRequest) -> str:
 
 
 def hold_question(req: MedicineRequest) -> str:
+    who = f"a patient called {req.patient_name}" if req.patient_name else "the patient"
     return (
-        f"Thank you. Could you hold it for a patient called {req.patient_name}? "
+        f"Thank you. Could you hold it for {who}? "
         "They have a prescription and can come in today. How long could you hold it for?"
     )
 
@@ -77,12 +78,11 @@ class CallSession:
     id: str = field(default_factory=lambda: secrets.token_urlsafe(24))
     call_sid: str = ""  # Twilio's id for the call, once placed
     attempts: int = 0
+    asked_again: bool = False  # we only repeat an unclear question once
     done: threading.Event = field(default_factory=threading.Event)
 
     def wants_hold(self) -> bool:
-        return (bool(self.request.patient_name)
-                and self.result.in_stock in {"yes", "partial"}
-                and self.hold_claim.take())
+        return self.result.in_stock in {"yes", "partial"} and self.hold_claim.take()
 
     def record_stock_answer(self, said: str) -> None:
         self.result.transcript.append(f"Pharmacist: {said}")
@@ -92,12 +92,14 @@ class CallSession:
         self.result.expected = data.get("expected")
         self.result.can_order = data.get("can_order")
         self.result.notes = data.get("notes") or ""
+        log.info("Heard %r -> in stock: %s", said, self.result.in_stock)
 
     def record_hold_answer(self, said: str) -> None:
         self.result.transcript.append(f"Pharmacist: {said}")
         data = llm.parse_hold_answer(said)
         self.result.hold_agreed = data.get("hold_agreed")
         self.result.hold_until = data.get("hold_until")
+        log.info("Heard %r -> hold: %s until %s", said, self.result.hold_agreed, self.result.hold_until)
 
     def finish(self, status: str = "completed") -> None:
         if not self.done.is_set():

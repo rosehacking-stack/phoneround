@@ -77,7 +77,7 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
         p = best.pharmacy
         top = f"### 🎉 Found it: {req.medicine_text} at {p.name}\n"
         if best.hold_agreed:
-            top += f"They're holding it under **{req.patient_name}**"
+            top += f"They're holding it under **{req.patient_name}**" if req.patient_name else "They're holding it for you"
             top += f" until **{best.hold_until}**.\n" if best.hold_until else ".\n"
         else:
             top += "They have it now. Go soon, as it's not on hold.\n"

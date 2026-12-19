@@ -134,7 +134,14 @@ async def stock(call_id: str, request: Request):
     said = form.get("SpeechResult", "")
     await _in_time(session.record_stock_answer, said)
     vr = VoiceResponse()
-    if session.wants_hold():
+    if session.result.in_stock == "unknown" and not session.asked_again:
+        # Often half a sentence ("Er, let me check..."): ask once more
+        session.asked_again = True
+        q = f"Sorry, I didn't quite catch that. Do you have {session.request.medicine_text} in stock?"
+        session.result.transcript.append(f"Agent: {q}")
+        _listen(vr, q, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/stock",
+                f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence")
+    elif session.wants_hold():
         q = hold_question(session.request)
         session.result.transcript.append(f"Agent: {q}")
         _listen(vr, q, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/hold", f"{config.PUBLIC_BASE_URL}/voice/{call_id}/hold")
