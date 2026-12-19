@@ -57,6 +57,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .examples button{font:inherit;font-size:14px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
 .examples button:hover{background:var(--pink);color:#0b0b0b}
 .note{font-size:13px;color:var(--soft)}
+.simtag{display:inline-block;margin:0 0 10px;padding:2px 12px;border:2px solid var(--line);border-radius:999px;background:var(--pink);color:var(--pinkInk);font-size:14px;font-weight:700}
 .demo{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:10px;padding:12px 14px}
 .whatslive dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:15px}
 .whatslive dt{font-weight:700}
@@ -91,6 +92,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .found{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:14px;padding:11px 12px;font-size:13.5px;display:grid;gap:4px}
 .found b{font-size:15.5px}
 .found a{font-weight:700}
+.found .simtag{justify-self:start;margin:0;font-size:12px;background:var(--bg);color:var(--ink)}
 
 .video{background:#0b0b0b;color:#f2f7f4;border-bottom:2px solid var(--line)}
 .video .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);align-items:center}
@@ -254,7 +256,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <section class="results band" id="results" hidden>
   <div class="wrap">
+    <p class="simtag">Simulated result</p>
     <h2 id="rtitle">Results</h2>
+    <p class="sub">These pharmacies are made up, so please don't travel to one. This is what you'd see after real calls.</p>
     <ol class="rlist" id="rlist"></ol>
     <p class="disc">PhoneRound only checks stock. It isn't medical advice: if nobody has your medicine, ask your prescriber about alternatives. Take your prescription with you when you collect.</p>
   </div>
@@ -603,14 +607,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     const tier = p => { const r = p.result; return r.hold ? 0 : r.stock === "yes" ? 1 : r.stock === "partial" ? 2 : (r.order || r.expected) ? 3 : r.transcript.length ? 4 : 5; };
     const ranked = [...list].sort((a, b) => tier(a) - tier(b) || a.dist - b.dist);
     const best = ranked[0];
-    const map = p => `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
 
     if (holder) {
-      screen.insertAdjacentHTML("beforeend", `<div class="found"><b>Found it at ${esc(holder.name)}</b>
+      screen.insertAdjacentHTML("beforeend", `<div class="found"><span class="simtag">Simulated result</span><b>Found it at ${esc(holder.name)}</b>
         They're holding it under ${esc(name)} until ${holder.result.hold}. ${holder.dist.toFixed(1)} mi away, open 24 hours.
         <a href="#results">See all results</a></div>`);
     } else {
-      screen.insertAdjacentHTML("beforeend", `<div class="found"><b>${best.result.stock === "partial" ? "Partly in stock nearby" : "Nobody has it right now"}</b>
+      screen.insertAdjacentHTML("beforeend", `<div class="found"><span class="simtag">Simulated result</span><b>${best.result.stock === "partial" ? "Partly in stock nearby" : "Nobody has it right now"}</b>
         ${best.result.stock === "partial" ? `${esc(best.name)} has ${best.result.qty}.` : "Some can order it in."} <a href="#results">See all results</a></div>`);
     }
     screen.scrollTop = screen.scrollHeight;
@@ -620,14 +623,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       if (r.hold) return `In stock${r.qty ? ` (${r.qty})` : ""} · <b>holding it for ${esc(name)} until ${r.hold}</b>`;
       if (r.stock === "yes") return `In stock${r.qty ? ` (${r.qty})` : ""}`;
       if (r.stock === "partial") return `Only ${r.qty}, not the full amount`;
-      if (!r.transcript.length) return "No answer";
+      if (!r.transcript.length) return "No answer. Nobody picked up, so their stock is unknown. You could ring them yourself later.";
       return r.order ? "Out of stock · can order it in" : `Out of stock${r.expected ? ` · expecting it ${r.expected}` : ""}`;
     };
     $("rtitle").textContent = holder ? `${med}: held for you at ${holder.name}` : `${med}: results near ${pc}`;
     $("rlist").innerHTML = ranked.map((p, i) => `<li class="${i === 0 && holder ? "top" : ""}">
       <span class="n">${i + 1}</span>
       <div><h3>${esc(p.name)}</h3><p class="meta">${esc(p.address)} · ${p.dist.toFixed(1)} mi · open 24 hours</p></div>
-      <div class="act"><a href="${map(p)}" target="_blank" rel="noopener">Map</a><span>${esc(p.phone)}</span></div>
+      <div class="act"><span>${esc(p.phone)}</span></div>
       <p style="grid-column:2/-1">${what(p)}</p>
       ${p.result.transcript.length ? `<details><summary>Read the call</summary>${p.result.transcript.map(([w, t]) => `<p><b>${w}:</b> ${esc(t)}</p>`).join("")}</details>` : ""}
     </li>`).join("");
