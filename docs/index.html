@@ -111,6 +111,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .got dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:8px 0 0}
 .got dt{font-weight:700}.got dd{margin:0;overflow-wrap:anywhere}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}.tick input{width:22px;min-height:22px;accent-color:#00754b}
+.test{border-bottom:2px solid var(--line)}
 .ideas{margin:0;padding-left:22px;display:grid;gap:12px}.ideas li::marker{font-weight:800}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 /* results band */
@@ -132,6 +133,10 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .problem .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:start}
 .problem p{font-size:18px;max-width:36em}
 .problem p+p{margin-top:12px}
+.why{list-style:none;margin:0;padding:0;display:grid}
+.why li{font-size:17px;padding:14px 0;border-top:2px solid var(--line)}
+.why li:last-child{border-bottom:2px solid var(--line)}
+.why b{display:block;font-size:19px}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-top:28px}
 .step{padding:20px 18px;border-right:2px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .step:last-child{border-right:0}
@@ -184,6 +189,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <a class="logo" href="#top"><i></i>PhoneRound</a>
     <div class="links">
       <a href="#app">Find a medicine</a>
+      <a href="#why">Why phone?</a>
       <a href="#you">Take a call</a>
       <a href="#real">Real call</a>
       <a href="#how">How it works</a>
@@ -230,6 +236,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <h2 id="rtitle">Results</h2>
     <ol class="rlist" id="rlist"></ol>
     <p class="disc">PhoneRound only checks stock. It isn't medical advice: if nobody has your medicine, ask your prescriber about alternatives. Take your prescription with you when you collect.</p>
+  </div>
+</section>
+
+<section class="problem band" id="why">
+  <div class="wrap">
+    <div>
+      <h2>Why does it have to phone?</h2>
+      <p style="margin-top:14px">Because no single website or chatbot can see what's on every pharmacy's shelf. The reliable way to find out is to ask.</p>
+    </div>
+    <ul class="why">
+      <li><b>Pharmacies are separate businesses.</b> They range from big chains to single local shops, and each one keeps track of its own stock.</li>
+      <li><b>There's no shared system.</b> Nothing shows the public which pharmacies have a medicine right now.</li>
+      <li><b>So people ring round.</b> During shortages, like ADHD medication, HRT and some antibiotics, patients call one pharmacy after another with the same question.</li>
+      <li><b>Some won't even be open.</b> Hours differ by pharmacy and by day, so evenings and weekends are harder still. PhoneRound only calls the ones open now.</li>
+    </ul>
   </div>
 </section>
 
@@ -295,16 +316,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <li><b>Try to break it</b> with a wrong postcode, a missing name or an odd medicine name.</li>
       <li><b>Use your phone</b> as well as a computer. Is anything hard to read or tap?</li>
     </ol>
-  </div>
-</section>
-
-<section class="problem band">
-  <div class="wrap">
-    <h2>No chatbot can tell you who has it in stock.</h2>
-    <div>
-      <p>During medicine shortages, like ADHD medication, HRT and some antibiotics, people ring pharmacy after pharmacy asking the same question. Live stock levels aren't online anywhere, so a search engine or a chatbot can't answer it.</p>
-      <p>The only way to find out is a phone call. So PhoneRound makes the calls.</p>
-    </div>
   </div>
 </section>
 

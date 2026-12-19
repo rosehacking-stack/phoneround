@@ -23,6 +23,14 @@ The hosted agent uses simulated pharmacists and fictional pharmacies placed
 around your postcode, so it works for anyone, any time. Running `agent.py`
 yourself adds real Twilio phone calls and real NHS pharmacy data.
 
+## Why phone calls?
+
+Pharmacies are separate businesses, from big chains to single local shops, and each
+keeps track of its own stock. No shared system shows the public which of them has a
+medicine right now, so during shortages people ring one after another, and some won't
+be open at that time or on that day. PhoneRound checks who is open, then makes those
+calls at once.
+
 ## How it works
 
 ```
