@@ -61,9 +61,9 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 
 Free for patients; organisations pay. This is a plan: there are no customers or partners yet.
 
-- **Revenue:** pay per search for pharmacy, prescription and GP apps; then a monthly plan
+- **Revenue:** pay per search for pharmacy, prescription and clinic apps; then a monthly plan
   for GP practices and NHS teams; later, anonymous shortage trends.
-- **Launch:** pilot one medicine in one area (Creon, with a patient charity and local
+- **Launch:** pilot one treatment in one area (HRT, with a menopause clinic and local
   pharmacies that agree to take the calls), then one paying app, then more medicines and areas.
 
 Sources and figures are on the [website](https://rosehacking-stack.github.io/phoneround/#plan).
