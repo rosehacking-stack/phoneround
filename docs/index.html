@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PhoneRound</title>
-<meta name="claude:search" content="PhoneRound web app: type a medicine, a UK postcode and your name, and watch an AI phone five nearby pharmacies at once, with live call transcripts, then get a ranked list and one pharmacy holding the medicine. Styled like a medicine box in white, emerald and pink, with a phone showing the calls. The demo uses fictional pharmacies and simulated pharmacists, and a screen recording shows a real phone call made by the full version.">
+<meta name="claude:search" content="PhoneRound web app: type a medicine, a UK postcode and your name, and watch an AI phone five nearby pharmacies at once, with live call transcripts, then get a ranked list and one pharmacy holding the medicine. Styled like a medicine box in white, emerald and pink, with a phone showing the calls. The demo uses fictional pharmacies and simulated pharmacists, a screen recording shows a real phone call made by the full version, and visitors can answer a call in the browser, playing the pharmacist.">
 <meta name="description" content="PhoneRound phones nearby UK pharmacies for you, finds which one has your medicine in stock, and gets the first one that does to hold it under your name.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,6 +90,26 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .video p{color:#b9c9c0;font-size:17px;margin-top:12px}
 .video ol{color:#b9c9c0;margin:14px 0 0;padding-left:20px;display:grid;gap:6px}
 .video video{width:100%;border-radius:12px;border:2px solid #2a2a2a;background:#000;display:block}
+.you{background:var(--pink);color:var(--pinkInk);border-bottom:2px solid var(--line)}
+.you .wrap,.test .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.you .txt p{margin-top:12px;font-size:17px;max-width:34em}
+.panel{border:2px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;background:var(--card);color:var(--ink)}
+.panel[hidden],.panel [hidden]{display:none}
+.talk{display:grid;gap:8px;max-height:340px;overflow-y:auto}
+.talk div{border-radius:14px;padding:10px 12px;font-size:15px;max-width:92%;overflow-wrap:anywhere}
+.talk .ai{background:var(--screen);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);justify-self:start}
+.talk .me{background:#00754b;color:#fff;justify-self:end}
+.say{display:flex;gap:8px;flex-wrap:wrap}.say input{flex:1 1 200px}
+.alt{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.alt:hover{background:var(--pink);color:var(--pinkInk)}
+.alt:disabled{opacity:.5;cursor:default}
+.panel .examples button{min-height:44px}
+.got{border:2px solid var(--line);border-radius:10px;padding:14px;background:var(--pink);color:var(--pinkInk)}
+.got dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:8px 0 0}
+.got dt{font-weight:700}.got dd{margin:0;overflow-wrap:anywhere}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}.tick input{width:22px;min-height:22px;accent-color:#00754b}
+.ideas{margin:0;padding-left:22px;display:grid;gap:12px}.ideas li::marker{font-weight:800}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 /* results band */
 .results{border-bottom:2px solid var(--line)}
 .results[hidden]{display:none}
@@ -137,7 +157,7 @@ footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.split,.problem .wrap,.agent .wrap,.video .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero,.split,.problem .wrap,.agent .wrap,.video .wrap,.you .wrap,.test .wrap{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
@@ -161,6 +181,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <a class="logo" href="#top"><i></i>PhoneRound</a>
     <div class="links">
       <a href="#app">Find a medicine</a>
+      <a href="#you">Take a call</a>
       <a href="#real">Real call</a>
       <a href="#how">How it works</a>
       <a href="#inside">Under the hood</a>
@@ -222,6 +243,54 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <p class="note" style="color:#9fb3a8">Recorded 12 December 2026. Twilio trial accounts can only ring verified numbers, so the call went to our own phone and we played the pharmacist.</p>
     </div>
     <video controls preload="metadata" playsinline src="real-call.mp4" aria-label="Screen recording of a real PhoneRound call"></video>
+  </div>
+</section>
+
+<section class="you band" id="you">
+  <div class="wrap">
+    <div class="txt">
+      <h2>Take the call yourself</h2>
+      <p>You're the pharmacist. PhoneRound calls, asks its questions out loud, and you answer however you like. Then see what it understood.</p>
+      <p>Try to catch it out: have only half the amount, promise it for Thursday, or refuse to hold it.</p>
+      <p class="note" style="color:inherit">This happens in your browser, so no phone rings. It reads your answers with simple rules; the ASI:One agent uses an AI model. If you use the microphone, your browser may send the audio to its own speech service.</p>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <label for="ymed">Medicine they'll ask for<input id="ymed" autocomplete="off" value="Elvanse 30mg" maxlength="60"></label>
+        <label for="ynm">Patient's name<input id="ynm" autocomplete="off" value="Sam Patel" maxlength="60"></label>
+      </div>
+      <label class="tick" for="yvoice"><input type="checkbox" id="yvoice" checked>Read the AI's side out loud</label>
+      <button class="go" id="ygo" type="button">Answer the call</button>
+      <div class="talk" id="ytalk" aria-live="polite" hidden></div>
+      <form id="yform" hidden style="border:0;padding:0;background:none">
+        <label for="ysay">Your answer</label>
+        <div class="say"><input id="ysay" autocomplete="off" maxlength="200" placeholder="Type what the pharmacist says"><button class="alt" type="submit">Say it</button><button class="alt" type="button" id="ymic" hidden>Speak</button></div>
+        <div class="examples" id="yideas"></div>
+        <p class="err" id="yerr" role="alert"></p>
+      </form>
+      <div class="got" id="ygot" role="status" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="test band" id="test">
+  <div class="wrap">
+    <div>
+      <h2>Testing PhoneRound?</h2>
+      <p class="sub">Five minutes is plenty. Tell us what confused you, what broke, and whether you'd use it.</p>
+      <div class="btnrow">
+        <a class="alt" id="fblink" href="https://github.com/rosehacking-stack/phoneround/issues/new" target="_blank" rel="noopener">Send feedback on GitHub</a>
+        <button class="alt" type="button" id="fbcopy">Copy a feedback form</button>
+      </div>
+      <p class="note" id="fbmsg" role="status" style="margin-top:10px">GitHub feedback is public and needs an account. No account? Copy the form and send it to whoever gave you this link. Please leave out real health details.</p>
+    </div>
+    <ol class="ideas">
+      <li><b>Find a medicine</b> near your own postcode using the form at the top. Do the results make sense?</li>
+      <li><b>Read a call.</b> Open "Read the call" under a result. Would you be happy with an AI saying that for you?</li>
+      <li><b>Take the call yourself</b> and give an awkward answer. Did it understand you?</li>
+      <li><b>Try to break it</b> with a wrong postcode, a missing name or an odd medicine name.</li>
+      <li><b>Use your phone</b> as well as a computer. Is anything hard to read or tap?</li>
+    </ol>
   </div>
 </section>
 
@@ -340,15 +409,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     const full = PC.exec(pc.trim());
     const urls = full && full[2] ? [`https://api.postcodes.io/postcodes/${encodeURIComponent(clean)}`] : [];
     urls.push(`https://api.postcodes.io/outcodes/${encodeURIComponent(full ? full[1] : clean)}`);
+    let offline = true;
     for (const u of urls) {
       try {
         const r = await fetch(u);
+        if (r.ok || r.status === 404) offline = false;
         if (!r.ok) continue;
         const j = (await r.json()).result;
         if (j && j.latitude != null) return [j.latitude, j.longitude];
       } catch (e) { /* try next */ }
     }
-    return null;
+    return offline ? "offline" : null;
   }
 
   const laterTime = () => {
@@ -384,6 +455,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <div class="status">Looking up <b>${esc(pc)}</b> and finding pharmacies open now…</div>`;
     if (innerWidth <= 900) $("screen").scrollIntoView({behavior: slow ? "smooth" : "auto", block: "center"});
     const here = await locate(pc);
+    if (here === "offline") {
+      screen.insertAdjacentHTML("beforeend", `<div class="status">The postcode lookup isn't answering. Please check your connection and try again.</div>`);
+      $("clock").textContent = "Stopped";
+      return;
+    }
     if (!here) {
       screen.insertAdjacentHTML("beforeend", `<div class="status">I couldn't find <b>${esc(pc)}</b>. Please check the postcode and try again.</div>`);
       $("clock").textContent = "Stopped";
@@ -475,6 +551,123 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     </li>`).join("");
     $("results").hidden = false;
   }
+
+  // ---- take the call yourself ----
+  const WORDS = {two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fourteen:14,fifteen:15,twenty:20,thirty:30};
+  const norm = t => t.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  function readStock(said) {
+    const t = norm(said).replace(/\bno (problem|worries)\b/g, "").replace(/\bno more (until|till|before)\b/g, "more").replace(/\d+(\.\d+)?\s*(mg|mcg|ml|g|%)/g, "");
+    const o = {stock: "unknown", qty: null, expected: null, order: null};
+    const no = /\b(no|nope|none|nothing|out of (it|that|stock)|sold out|run out|ran out|(don't|do not|haven't|have not|hasn't|can't|cannot)\b.*\b(have|had|got|get|any|stock)|(don't|haven't)$|not in stock)\b/.test(t);
+    const yes = /\b(yes|yeah|yep|yup|we have|we've got|we do|i have|i've got|got (some|it|plenty|loads)|in stock|plenty)\b/.test(t);
+    const some = /\b(only|just|half|part of|some but)\b|not (the )?(full|enough|all)/.test(t) && /\b(got|have|has|left|half|\d+)\b/.test(t) && !/\b(none|out of stock|sold out)\b/.test(t);
+    if (some && !/^\s*(no|sorry,? no)\b(?!.*\b(only|just)\b.*\b(got|have|left|\d+)\b)/.test(t)) o.stock = "partial";
+    else if (no) o.stock = "no";
+    else if (yes) o.stock = "yes";
+    const day = /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week)\b/.exec(t);
+    if (day) o.expected = day[1] === "tomorrow" || day[1] === "next week" ? day[1] : day[1][0].toUpperCase() + day[1].slice(1);
+    if (o.stock === "yes" || o.stock === "partial") {
+      const n = /\b(\d{1,3})\b(?!\s*(am|pm|:|o'clock))/.exec(t), w = new RegExp("\\b(" + Object.keys(WORDS).join("|") + ")\\b").exec(t);
+      o.qty = n ? +n[1] : w ? WORDS[w[1]] : null;
+    }
+    if (/(can't|cannot|can not|couldn't|unable to) (order|get)/.test(t)) o.order = false;
+    else if (/\b(can|could|will|we'll|i'll|happy to)\b.{0,12}\border\b/.test(t)) o.order = true;
+    return o;
+  }
+  function readHold(said) {
+    const t = norm(said).replace(/\bno (problem|worries)\b/g, "yes");
+    const no = /\b(no|nope|can't|cannot|can not|won't|don't|unable|not able|not allowed)\b/.test(t);
+    const until = /\b(\d{1,2}(?:[:.]\d{2})?\s?(?:am|pm|o'clock)|end of (?:the )?day|closing(?: time)?|we close|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/.exec(t);
+    const yes = /\b(yes|yeah|yep|yup|sure|ok|okay|of course|certainly|will do|can do|i can|we can|i'll|we'll)\b/.test(t);
+    return {agreed: no ? false : yes || until ? true : null, until: no || !until ? null : until[1]};
+  }
+
+  const talk = $("ytalk"), yform = $("yform"), ysay = $("ysay"), ygot = $("ygot"), ygo = $("ygo"), ymic = $("ymic");
+  const canSpeak = "speechSynthesis" in window;
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let call = null, rec = null, lastCall = "";
+  if (!canSpeak) { $("yvoice").checked = false; $("yvoice").disabled = true; }
+  $("yvoice").addEventListener("change", () => { if (canSpeak && !$("yvoice").checked) speechSynthesis.cancel(); });
+  const add = (who, text) => {
+    const d = document.createElement("div");
+    d.className = who; d.textContent = text; talk.append(d); talk.scrollTop = talk.scrollHeight;
+    call.lines.push((who === "ai" ? "PhoneRound: " : "Pharmacist: ") + text);
+    if (who === "ai" && canSpeak && $("yvoice").checked) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; speechSynthesis.speak(u);
+    }
+  };
+  const ideas = list => {
+    $("yideas").innerHTML = "Or tap: " + list.map(t => `<button type="button">${esc(t)}</button>`).join("");
+    $("yideas").querySelectorAll("button").forEach(b => b.addEventListener("click", () => answer(b.textContent)));
+  };
+  ygo.addEventListener("click", () => {
+    const med = $("ymed").value.trim() || "Elvanse 30mg", name = $("ynm").value.trim() || "Sam Patel";
+    if (rec) rec.abort();
+    call = {med, name, stage: "stock", tries: 0, lines: [], stock: null, hold: null};
+    talk.textContent = ""; talk.hidden = false; yform.hidden = false; ygot.hidden = true; $("yerr").textContent = ""; ysay.value = "";
+    ygo.textContent = "Start the call again";
+    add("ai", `Hello, this is an automated AI assistant calling on behalf of a patient. I'm just checking stock. Do you have ${med} in stock today?`);
+    ideas(["Yes, we've got 12 left", "We've only got 10, more on Thursday", "Sorry, none, but I can order it in"]);
+    ysay.focus({preventScroll: true});
+  });
+  function answer(text) {
+    text = text.trim();
+    if (!call || call.stage === "done") return;
+    if (!text) { $("yerr").textContent = "Type or tap an answer first."; return; }
+    $("yerr").textContent = ""; ysay.value = ""; add("me", text);
+    if (call.stage === "stock") {
+      const r = readStock(text);
+      if (r.stock === "unknown" && call.tries++ < 1) { add("ai", `Sorry, I didn't catch that. Do you have ${call.med} in stock?`); return; }
+      call.stock = r;
+      if (r.stock !== "yes") return finish();
+      call.stage = "hold"; call.tries = 0;
+      add("ai", `Thank you. Could you hold it for a patient called ${call.name}? They have a prescription and can come in today. How long could you hold it for?`);
+      ideas(["Yes, until 6pm", "No problem, until we close", "Sorry, we can't hold medicines"]);
+    } else {
+      const h = readHold(text);
+      if (h.agreed === null && call.tries++ < 1) { add("ai", "Sorry, I didn't catch that. Could you hold it for them?"); return; }
+      call.hold = h; finish();
+    }
+  }
+  function finish() {
+    call.stage = "done"; yform.hidden = true; if (rec) rec.abort();
+    add("ai", "That's really helpful, thank you. Goodbye.");
+    const r = call.stock, h = call.hold;
+    const rows = [["In stock", {yes: "Yes", no: "No", partial: "Some, not the full amount", unknown: "Not sure"}[r.stock]]];
+    if (r.qty) rows.push(["Amount", r.qty]);
+    if (r.expected) rows.push(["More due", r.expected]);
+    if (r.order !== null) rows.push(["Can order it", r.order ? "Yes" : "No"]);
+    if (h) rows.push(["Holding it", h.agreed === null ? "Not sure" : h.agreed ? `Yes, for ${call.name}${h.until ? `, until ${h.until}` : ""}` : "No"]);
+    ygot.innerHTML = `<h3>What PhoneRound understood</h3><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p style="margin-top:10px">Wrong? That's useful. <a href="#test">Tell us</a>.</p>`;
+    ygot.hidden = false;
+    lastCall = call.lines.join("\n") + "\n\nUnderstood as:\n" + rows.map(x => x.join(": ")).join("\n");
+  }
+  yform.addEventListener("submit", e => { e.preventDefault(); answer(ysay.value); });
+  if (Rec) {
+    ymic.hidden = false;
+    ymic.addEventListener("click", () => {
+      if (rec) { rec.stop(); return; }
+      if (canSpeak) speechSynthesis.cancel();
+      const mine = call;
+      rec = new Rec(); rec.lang = "en-GB"; rec.interimResults = false;
+      ymic.textContent = "Listening…"; $("yerr").textContent = "";
+      rec.onresult = e => { if (call === mine) answer(e.results[0][0].transcript); };
+      rec.onerror = e => { if (e.error !== "aborted") $("yerr").textContent = "The microphone didn't work. Please type your answer instead."; };
+      rec.onend = () => { rec = null; ymic.textContent = "Speak"; };
+      try { rec.start(); } catch (e) { rec = null; ymic.textContent = "Speak"; $("yerr").textContent = "The microphone didn't work. Please type your answer instead."; }
+    });
+  }
+
+  // ---- feedback ----
+  const report = () => `What I tried:\n\nWhat happened:\n\nWhat I expected:\n\nWould I use it? (yes / no, why):\n\nDevice: ${innerWidth}px wide, ${navigator.userAgent}` + (lastCall ? `\n\nMy last test call:\n${lastCall}` : "");
+  $("fblink").addEventListener("click", () => {
+    $("fblink").href = "https://github.com/rosehacking-stack/phoneround/issues/new?title=" + encodeURIComponent("Tester feedback") + "&body=" + encodeURIComponent(report());
+  });
+  $("fbcopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(report()); $("fbmsg").textContent = "Copied. Paste it into a message, fill it in and send it to whoever gave you this link."; }
+    catch (e) { $("fbmsg").textContent = "Copying didn't work in this browser. Please send your notes to whoever gave you this link."; }
+  });
 }
 </script>
 </body>
