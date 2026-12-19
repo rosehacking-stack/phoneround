@@ -8,14 +8,29 @@ from __future__ import annotations
 from typing import Awaitable, Callable, Optional
 
 import caller
+import config
 import llm
 from models import CallResult, MedicineRequest, Pharmacy
 from pharmacy_finder import FinderError, find_pharmacies
 
 Say = Callable[[str], Awaitable[None]]
 
-DISCLAIMER = ("_PhoneRound checks stock by phone. It doesn't give medical advice. "
-              "Stock can change, so bring your prescription and ID._")
+DISCLAIMER = "_Stock can change, so bring your prescription and ID. PhoneRound doesn't give medical advice._"
+DEMO_NOTE = "_Demo: these pharmacies are fictional._"
+
+
+def _is_demo() -> bool:
+    return config.PHARMACY_SOURCE == "demo"
+
+
+def _name(p: Pharmacy) -> str:
+    """Demo pharmacies are labelled once per message, not on every line."""
+    return p.name.replace(" (demo)", "")
+
+
+def _medicine(req: MedicineRequest) -> str:
+    m = req.medicine_text
+    return m[:1].upper() + m[1:]
 
 
 def _maps_link(p: Pharmacy) -> str:
@@ -41,33 +56,31 @@ def rank(results: list[CallResult]) -> list[CallResult]:
 
 
 def describe(r: CallResult) -> str:
+    """One short line per pharmacy."""
     p = r.pharmacy
-    head = f"**{p.name}** ({p.distance_miles} mi"
-    if p.closes_at == "24:00":
-        head += ", open 24 hours)"
-    else:
-        head += f", open till {p.closes_at})" if p.closes_at else ")"
+    tail = f" · {p.distance_miles} mi"
     if r.status in {"no-answer", "busy"}:
-        return f"📵 {head}: no answer"
+        return f"📵 **{_name(p)}**: no answer{tail}"
     if r.status in {"failed", "timeout"}:
-        return f"⚠️ {head}: call didn't go through"
+        return f"⚠️ **{_name(p)}**: call didn't go through{tail}"
     if r.in_stock in {"yes", "partial"}:
-        line = f"✅ {head}: **in stock**"
-        if r.in_stock == "partial":
-            line = f"🟡 {head}: **some in stock**"
+        line = "✅" if r.in_stock == "yes" else "🟡"
+        line += f" **{_name(p)}**: " + ("in stock" if r.in_stock == "yes" else "some in stock")
         if r.quantity:
-            line += f" ({r.quantity} available)"
+            line += f" ({r.quantity})"
         if r.hold_agreed:
-            line += f". **Holding it for you**" + (f" until {r.hold_until}" if r.hold_until else "")
+            line += ", on hold for you" + (f" until {r.hold_until}" if r.hold_until else "")
         elif r.hold_agreed is False:
-            line += ". They wouldn't hold it, so go soon"
-        return line + f". {p.address}, {p.postcode} · [map]({_maps_link(p)}) · {p.phone}"
+            line += ", can't hold it"
+        return line + tail
     extras = []
     if r.expected:
         extras.append(f"expected {r.expected}")
     if r.can_order:
         extras.append("can order it in")
-    return f"❌ {head}: out of stock" + (f" ({', '.join(extras)})" if extras else "")
+    if r.in_stock != "no" and not extras:
+        return f"❔ **{_name(p)}**: no clear answer{tail}"
+    return f"❌ **{_name(p)}**: out of stock" + (f", {', '.join(extras)}" if extras else "") + tail
 
 
 def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
@@ -75,21 +88,33 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
     best = ranked[0] if ranked else None
     if best and best.success:
         p = best.pharmacy
-        top = f"### 🎉 Found it: {req.medicine_text} at {p.name}\n"
+        top = "### 🎉 Found it, and it's on hold for you\n" if best.hold_agreed else "### 🎉 Found it\n"
+        top += f"**{_medicine(req)}** at **{_name(p)}**\n\n"
         if best.hold_agreed:
-            top += f"They're holding it under **{req.patient_name}**" if req.patient_name else "They're holding it for you"
-            top += f" until **{best.hold_until}**.\n" if best.hold_until else ".\n"
+            held = " · ".join(x for x in [req.patient_name and f"for {req.patient_name}",
+                                          best.hold_until and f"until {best.hold_until}"] if x)
+            if held:
+                top += f"- **On hold:** {held}\n"
         else:
-            top += "They have it now. Go soon, as it's not on hold.\n"
+            top += "- **Go soon:** it isn't on hold\n"
+        if best.quantity:
+            top += f"- **In stock:** {best.quantity}\n"
+        hours = "open 24 hours" if p.closes_at == "24:00" else f"open till {p.closes_at}" if p.closes_at else ""
+        top += f"- **Where:** {p.address}, {p.postcode} · {p.distance_miles} mi" + (f" · {hours}" if hours else "") + "\n"
+        top += f"- **Phone:** {p.phone}\n"
+        if not _is_demo():  # a map of a made-up address would only mislead
+            top += f"- [Open in Google Maps]({_maps_link(p)})\n"
+        others, title = ranked[1:], "Other pharmacies I called"
     else:
         top = f"### No pharmacy nearby has {req.medicine_text} right now\n"
-        later = [r for r in ranked if r.can_order or r.expected]
-        if later:
-            top += "But some can get it soon, see below. Ask your prescriber about alternatives if it's urgent.\n"
+        if any(r.can_order or r.expected for r in ranked):
+            top += "Some can get it soon, see below. Ask your prescriber about alternatives if it's urgent.\n"
         else:
             top += "Try a wider area, or ask your prescriber whether a different strength or brand would do.\n"
-    lines = "\n".join(f"- {describe(r)}" for r in ranked)
-    return f"{top}\n**I called {len(results)} pharmacies:**\n{lines}\n\n{DISCLAIMER}"
+        others, title = ranked, "Pharmacies I called"
+    lines = "\n".join(f"- {describe(r)}" for r in others)
+    body = f"\n**{title}**\n{lines}\n" if lines else ""
+    return f"{top}{body}\n{DISCLAIMER}" + (f" {DEMO_NOTE}" if _is_demo() else "")
 
 
 async def run(req: MedicineRequest, say: Say) -> str:
@@ -101,9 +126,10 @@ async def run(req: MedicineRequest, say: Say) -> str:
     if not pharmacies:
         return f"I couldn't find any pharmacies open right now near {req.postcode}. Try again in the morning, or call NHS 111."
 
-    names = ", ".join(p.name for p in pharmacies)
-    await say(f"📞 Calling {len(pharmacies)} open pharmacies near {req.postcode} now: {names}. "
-              "This usually takes 1–3 minutes…")
+    n = len(pharmacies)
+    await say(f"### 📞 Calling {n} {'pharmacy' if n == 1 else 'pharmacies'} near {req.postcode}\n"
+              f"Asking for **{_medicine(req)}**. This takes about a minute."
+              + (f"\n\n{DEMO_NOTE}" if _is_demo() else ""))
 
     async def progress(r: CallResult) -> None:
         await say(describe(r))
