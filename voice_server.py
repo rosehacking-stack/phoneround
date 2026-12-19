@@ -36,6 +36,7 @@ app.add_middleware(CORSMiddleware, allow_origins=config.WEB_ORIGINS,
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 VOICE = {"voice": "Polly.Amy", "language": "en-GB"}
+SID_WAIT_SECONDS = 8
 
 
 @app.middleware("http")
@@ -62,6 +63,13 @@ async def _session(request: Request, call_id: str) -> tuple[CallSession, dict]:
     form = {k: str(v) for k, v in (await request.form()).items()}
     session = SESSIONS.get(call_id)
     sig = request.headers.get("X-Twilio-Signature")
+    # Twilio can ask for the script before its API has told us the call's id.
+    # Wait for the id (Twilio allows 15s in all), then check it as usual.
+    if sig is None and session is not None:
+        for _ in range(int(SID_WAIT_SECONDS / 0.1)):
+            if session.call_sid:
+                break
+            await asyncio.sleep(0.1)
     if sig is not None and config.TWILIO_AUTH_TOKEN:
         url = f"{config.PUBLIC_BASE_URL}{request.url.path}"
         if not RequestValidator(config.TWILIO_AUTH_TOKEN).validate(url, form, sig):
