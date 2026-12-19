@@ -56,6 +56,9 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .examples button{font:inherit;font-size:14px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
 .examples button:hover{background:var(--pink);color:#0b0b0b}
 .note{font-size:13px;color:var(--soft)}
+.demo{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:10px;padding:12px 14px}
+.abroad{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}
+.abroad button{font:inherit;font-weight:700;color:var(--greenInk);background:none;border:0;padding:0;min-height:44px;text-decoration:underline;cursor:pointer}
 
 .art{background:var(--green);position:relative;display:grid;place-items:center;padding:clamp(24px,4vw,56px) 16px;overflow:hidden;border-left:2px solid var(--line)}
 .art::before{content:"";position:absolute;inset:auto -20% -35% 30%;height:70%;background:var(--pink);transform:rotate(-8deg);border-top:2px solid var(--line)}
@@ -194,11 +197,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="copy" id="app">
     <h1>Pharmacy out of stock? We'll phone round.</h1>
     <p class="lead">Tell PhoneRound what you need. It phones the five nearest open pharmacies at once, finds who has it, and asks the first one that does to hold it under your name.</p>
+    <p class="demo"><b>This is a demo: no real calls are made.</b> The pharmacies are made up and the pharmacists are simulated. <a href="#real">Watch a real call</a></p>
     <form id="f" novalidate>
       <div class="row">
         <label for="med">Medicine and strength<input id="med" name="med" autocomplete="off" placeholder="e.g. Elvanse 30mg" value="Elvanse 30mg"></label>
         <label for="pc">Your postcode<input id="pc" name="pc" autocomplete="postal-code" placeholder="e.g. E8 1DY" value="E8 1DY"></label>
       </div>
+      <p class="abroad">Not in the UK? <button type="button" id="anypc">Use a sample UK postcode</button></p>
       <label for="nm">Name to hold it under <small>so the pharmacy knows who's collecting</small><input id="nm" name="nm" autocomplete="name" placeholder="e.g. Sam Patel" value="Sam Patel"></label>
       <p class="err" id="err" role="alert"></p>
       <button class="go" id="go" type="submit">Phone round now</button>
@@ -208,7 +213,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <button type="button" data-ex="Amoxicillin 500mg|M1 1AE|Priya Shah">Amoxicillin, Manchester</button>
       <button type="button" data-ex="Concerta 36mg|LS1 4AP|Alex Smith">Concerta, Leeds</button>
     </div>
-    <p class="note">Demo: the pharmacies are fictional and placed around your postcode, and the pharmacists are simulated. No real calls are made.</p>
   </div>
 
   <div class="art">
@@ -285,7 +289,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <p class="note" id="fbmsg" role="status" style="margin-top:10px">GitHub feedback is public and needs an account. No account? Copy the form and send it to whoever gave you this link. Please leave out real health details.</p>
     </div>
     <ol class="ideas">
-      <li><b>Find a medicine</b> near your own postcode using the form at the top. Do the results make sense?</li>
+      <li><b>Find a medicine</b> using the form at the top, with your own postcode or the sample one. Do the results make sense?</li>
       <li><b>Read a call.</b> Open "Read the call" under a result. Would you be happy with an AI saying that for you?</li>
       <li><b>Take the call yourself</b> and give an awkward answer. Did it understand you?</li>
       <li><b>Try to break it</b> with a wrong postcode, a missing name or an odd medicine name.</li>
@@ -436,13 +440,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     $("f").requestSubmit();
   }));
 
+  const SAMPLES = ["E8 1DY", "SW9 8HE", "M1 1AE", "LS1 4AP", "W12 0BZ"];
+  $("anypc").addEventListener("click", () => {
+    const others = SAMPLES.filter(x => x !== $("pc").value.trim().toUpperCase());
+    $("pc").value = others[Math.floor(Math.random() * others.length)]; $("err").textContent = "";
+  });
+
   $("f").addEventListener("submit", async e => {
     e.preventDefault();
     if (running) return;
     const med = $("med").value.trim(), pc = $("pc").value.trim().toUpperCase(), name = $("nm").value.trim();
     const missing = [!med && "the medicine", !pc && "your postcode", !name && "a name to hold it under"].filter(Boolean);
     if (missing.length) return void ($("err").textContent = "Please add " + missing.join(" and ") + ".");
-    if (!PC.test(pc)) return void ($("err").textContent = "That doesn't look like a UK postcode, try something like E8 1DY.");
+    if (!PC.test(pc)) return void ($("err").textContent = "That doesn't look like a UK postcode, try something like E8 1DY. Not in the UK? Use the sample postcode.");
     $("err").textContent = "";
     running = true; $("go").disabled = true; $("go").textContent = "Phoning round…";
     try { await run(med, pc, name); } finally { running = false; $("go").disabled = false; $("go").textContent = "Phone round again"; }
