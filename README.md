@@ -59,14 +59,17 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 
 ## Business plan
 
-Free for patients; organisations pay. This is a plan: there are no customers or partners yet.
+Free for patients and pharmacies. Clinics and apps pay per search. This is a plan: there
+are no customers or partners yet.
 
-- **Revenue:** pay per search for pharmacy, prescription and clinic apps; then a monthly plan
-  for GP practices and NHS teams; later, anonymous shortage trends.
-- **Launch:** pilot one treatment in one area (HRT, with a menopause clinic and local
-  pharmacies that agree to take the calls), then one paying app, then more medicines and areas.
+- **First customers:** private menopause clinics, starting with HRT.
+- **Price to test:** £1 to £2 a search. Five calls cost us about 30p at Twilio's list
+  prices, plus the AI and its voice.
+- **Month 1:** prove it works with one clinic and 10 pharmacies that agree to take calls.
+- **Months 2 to 3:** start charging, and get to 3 paying clinics.
+- **Months 4 to 6:** add "find it nearby" to one pharmacy app, then more medicines.
 
-Sources and figures are on the [website](https://rosehacking-stack.github.io/phoneround/#plan).
+Targets, risks and sources are on the [website](https://rosehacking-stack.github.io/phoneround/#plan).
 
 ## Built for
 

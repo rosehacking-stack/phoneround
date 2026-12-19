@@ -171,6 +171,18 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:36px 0 0}
 .facts dt{font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1.1;color:var(--greenInk)}
 .facts dd{margin:6px 0 0;font-size:16px}
+.plan{border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.you{border-top:0}
+.ph{font-size:24px;margin:40px 0 0}
+.money{margin-top:14px}
+.money dt{white-space:nowrap}
+.money dd b{display:block}
+.stages{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.stages li{padding:20px;display:flex;flex-direction:column;gap:8px;border-right:2px solid var(--line)}
+.stages li:last-child{border-right:0}
+.stages h4{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+.when{font-weight:700;color:var(--greenInk)}
+.goal{margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);font-size:15px}
 .fine{margin-top:24px;font-size:14px;color:var(--soft);max-width:60em}
 .agent{background:var(--green);color:#fff}
 .agent .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -182,15 +194,21 @@ footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.split,.problem .wrap,.agent .wrap,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case{grid-template-columns:minmax(0,1fr)}
+  .hero,.split,.problem .wrap,.agent .wrap,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
   .step{border-right:0;border-bottom:2px solid var(--line)}
   .step:last-child{border-bottom:0}
+  .stages li{border-right:0;border-bottom:2px solid var(--line)}
+  .stages li:last-child{border-bottom:0}
   .agent .btns{justify-content:flex-start}
 }
 @media(max-width:600px){
+  nav .wrap{gap:0 20px;padding-block:10px 4px}
+  nav .links{margin-left:0;gap:0 16px;font-size:15px}
+  nav .links a{padding:10px 0}
+  nav .links .code{display:none}
   .row{grid-template-columns:minmax(0,1fr)}
   .stack-list li{grid-template-columns:minmax(0,1fr);gap:2px}
   .screen{height:520px}
@@ -205,22 +223,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <a class="logo" href="#top"><i></i>PhoneRound</a>
     <div class="links">
-      <a href="#app">Find a medicine</a>
-      <a href="#why">Why phone?</a>
-      <a href="#you">Take a call</a>
+      <a href="#app">Try it</a>
       <a href="#real">Real call</a>
       <a href="#how">How it works</a>
-      <a href="#inside">Under the hood</a>
       <a href="#plan">Business plan</a>
-      <a href="https://github.com/rosehacking-stack/phoneround">Code</a>
+      <a class="code" href="https://github.com/rosehacking-stack/phoneround">Code</a>
     </div>
   </div>
 </nav>
 
 <header class="hero" id="top">
   <div class="copy" id="app">
-    <h1>Pharmacy out of stock? We'll phone round.</h1>
-    <p class="lead">Tell PhoneRound what you need. It phones the five nearest open pharmacies at once, finds who has it, and asks the first one that does to hold it under your name.</p>
+    <h1>Stop ringing round for your medicine.</h1>
+    <p class="lead">Tell PhoneRound what you need. It phones five open pharmacies at once, finds out who has it, and asks one to hold it for you.</p>
     <div class="whatslive">
       <p><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real">Watch a real one</a></p>
       <details>
@@ -248,8 +263,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="art">
     <div class="phone">
       <div class="screen" id="screen" aria-live="polite">
-        <div class="head">PhoneRound <small id="clock">Ready</small></div>
-        <div class="idle"><i></i>Press <b>Phone round now</b> and you'll see each call here as it happens.</div>
+        <div class="head">PhoneRound <small id="clock">Example</small></div>
+        <div class="status">Asking 5 pharmacies for <b>Evorel 50</b></div>
+        <div class="call bad"><div class="top"><i class="dot"></i><b>Park View Pharmacy</b><span class="st">Due Thursday</span></div><div class="line">Out of stock, more on Thursday.</div></div>
+        <div class="call good"><div class="top"><i class="dot"></i><b>Station Road Chemist</b><span class="st">Held for you</span></div><div class="line">Pharmacist: <q>We can hold it until 6pm.</q></div></div>
+        <div class="call part"><div class="top"><i class="dot"></i><b>Late Night Pharmacy</b><span class="st">Only 1</span></div><div class="line">Has some, but not the full amount.</div></div>
+        <div class="call talking"><div class="top"><i class="dot"></i><b>Market Square Pharmacy</b><span class="st">Talking</span></div><div class="line"><q>Do you have Evorel 50 in stock today?</q></div></div>
+        <div class="call ringing"><div class="top"><i class="dot"></i><b>Health Centre Pharmacy</b><span class="st">Ringing</span></div></div>
+        <div class="found"><span class="simtag">Example</span><b>Found it at Station Road Chemist</b>On hold until 6pm, 0.3 mi away.</div>
       </div>
     </div>
   </div>
@@ -297,6 +318,67 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">You give it one request. PhoneRound plans and carries out the rest, and reports back live as each call ends.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="plan band" id="plan">
+  <div class="wrap">
+    <h2>Free for patients. Clinics and apps pay.</h2>
+    <p class="sub">When a patient can't find their medicine, they ring their clinic. Someone there has to sort it out. We'd do it for them and charge per search.</p>
+
+    <div class="case">
+      <h3>We'd start with HRT</h3>
+      <p>Around 2 million women aged 40 and over in England were prescribed HRT on the NHS last year. In December, the maker of Estradot patches said they'd be unavailable in the UK through 2027 and 2028. Most other HRT is still around, so women will be switching and looking for who has it.</p>
+      <p><b>Our first customers are private menopause clinics.</b> Their patients already pay for good service, a lost prescription comes straight back to their front desk, and a small clinic can say yes without a long approval process.</p>
+    </div>
+
+    <h3 class="ph">What one search is worth</h3>
+    <dl class="facts money">
+      <div><dt>£5</dt><dd><b>What it could cost a clinic now.</b> For example, 20 minutes of a receptionist ringing round, at £15 an hour.</dd></div>
+      <div><dt>£1 to £2</dt><dd><b>What we'd charge.</b> We'll test this in the pilot. Pharmacies and patients pay nothing.</dd></div>
+      <div><dt>About 30p</dt><dd><b>What the calls cost us.</b> Five two-minute calls with speech recognition, at <a href="https://www.twilio.com/en-us/voice/pricing/gb">Twilio's list prices</a>. The AI and its voice are extra.</dd></div>
+    </dl>
+
+    <h3 class="ph">How we'd launch</h3>
+    <ol class="stages">
+      <li><span class="when">Month 1</span><h4>Prove it works</h4><p>One menopause clinic and 10 London pharmacies that agree to take our calls. Free for everyone.</p><p class="goal"><b>Move on when</b> 7 in 10 pharmacies that pick up give a clear answer.</p></li>
+      <li><span class="when">Months 2 to 3</span><h4>Get someone to pay</h4><p>Show the clinic the time it saved and start charging per search. Use that result to sign up four more.</p><p class="goal"><b>Move on when</b> 3 clinics are paying and still using it weekly.</p></li>
+      <li><span class="when">Months 4 to 6</span><h4>Plug into an app</h4><p>Add a "find it nearby" button to one pharmacy or prescription app. Then add ADHD medication and other shortages.</p><p class="goal"><b>Move on when</b> most searches come from the app, not from us.</p></li>
+    </ol>
+
+    <div class="cols">
+      <div>
+        <h3>How people hear about us</h3>
+        <ul class="why">
+          <li><b>Clinics</b> We contact them directly, starting with the ones whose patients are losing Estradot.</li>
+          <li><b>Pharmacies</b> We visit in person. They get a customer who's ready to collect, and only one is asked to hold stock.</li>
+          <li><b>Patients</b> Their clinic sends them a link. Menopause groups can share it too.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What could go wrong</h3>
+        <ul class="why">
+          <li><b>Pharmacies don't want AI calls</b> Only ones that agree get called, and they can stop at any time.</li>
+          <li><b>The answer is wrong</b> Patients can read what was said, and we ask the pharmacy to hold it before anyone travels.</li>
+          <li><b>Big chains show their own stock</b> Good. We'd use that and phone everyone else.</li>
+        </ul>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div><dt>2 million</dt><dd>women aged 40 and over in England got HRT on the NHS in 2025/26, up from 0.8 million five years before. <a href="https://www.nhsbsa.nhs.uk/index%2ephp/number-women-receiving-nhs-hrt-prescribing-england-more-doubles-202021-new-nhsbsa-data-shows">NHSBSA</a></dd></div>
+      <div><dt>88%</dt><dd>of pharmacy staff say patients are going back and forth to multiple pharmacies for advice or medicines. <a href="https://cpe.org.uk/wp-content/uploads/2026/07/Pressures-Survey-2026-National-Press-Release-July-2026.pdf">Community Pharmacy England</a></dd></div>
+      <div><dt>10,388</dt><dd>community pharmacies were open in England in March 2026. <a href="https://www.nhsbsa.nhs.uk/statistical-collections/general-pharmaceutical-services-england/general-pharmaceutical-services-england-201617-202526">NHSBSA</a></dd></div>
+    </dl>
+    <p class="fine">This is a plan. We don't have customers or partners yet, and the targets are our own. Estradot: <a href="https://medicaldialogues.in/amp/news/industry/pharma/sandoz-warns-estradot-hrt-patches-to-remain-unavailable-in-uk-through-2028-amid-prolonged-shortage-185328">news report, 14 December 2026</a>.</p>
+  </div>
+</section>
+
 <section class="you band" id="you">
   <div class="wrap">
     <div class="txt">
@@ -324,6 +406,36 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
+<section class="split" id="inside">
+  <div class="dark">
+    <h2>Under the hood</h2>
+    <ul class="stack-list" id="stack"></ul>
+  </div>
+  <div>
+    <h2>Built to be responsible</h2>
+    <div class="promise">
+      <div><span><b>It says it's an AI.</b> Every call opens by saying it's an automated assistant calling for a patient.</span></div>
+      <div><span><b>It shares the minimum.</b> The medicine, and a name only when asking for a hold.</span></div>
+      <div><span><b>It asks one pharmacy to hold it.</b> Holding stock at five pharmacies would be unfair to other patients.</span></div>
+      <div><span><b>It gives no medical advice.</b> It checks stock. Questions about alternatives go to your prescriber.</span></div>
+      <div><span><b>It never rings real pharmacies by accident.</b> Real calls only go to numbers set up for testing unless that's deliberately switched on.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="agent band">
+  <div class="wrap">
+    <div>
+      <h2>Also an AI agent in ASI:One</h2>
+      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. It can place real calls through Twilio, which we've tested with our own phones. It can also find real pharmacies that are open now, using the NHS's test service. It won't ring them until they agree to take part.</p>
+    </div>
+    <div class="btns">
+      <a class="btn" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">The agent</a>
+      <a class="btn ghost" href="https://github.com/rosehacking-stack/phoneround">The code</a>
+    </div>
+  </div>
+</section>
+
 <section class="test band" id="test">
   <div class="wrap">
     <div>
@@ -342,83 +454,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <li><b>Try to break it</b> with a wrong postcode, a missing name or an odd medicine name.</li>
       <li><b>Use your phone</b> as well as a computer. Is anything hard to read or tap?</li>
     </ol>
-  </div>
-</section>
-
-<section class="band" id="how">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <p class="sub">You give it one request. PhoneRound plans and carries out the rest, and reports back live as each call ends.</p>
-    <div class="steps" id="steps"></div>
-  </div>
-</section>
-
-<section class="split" id="inside">
-  <div class="dark">
-    <h2>Under the hood</h2>
-    <ul class="stack-list" id="stack"></ul>
-  </div>
-  <div>
-    <h2>Built to be responsible</h2>
-    <div class="promise">
-      <div><span><b>It says it's an AI.</b> Every call opens by saying it's an automated assistant calling for a patient.</span></div>
-      <div><span><b>It shares the minimum.</b> The medicine, and a name only when asking for a hold.</span></div>
-      <div><span><b>It asks one pharmacy to hold it.</b> Holding stock at five pharmacies would be unfair to other patients.</span></div>
-      <div><span><b>It gives no medical advice.</b> It checks stock. Questions about alternatives go to your prescriber.</span></div>
-      <div><span><b>It never rings real pharmacies by accident.</b> Real calls only go to numbers set up for testing unless that's deliberately switched on.</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="plan band" id="plan">
-  <div class="wrap">
-    <h2>Free for patients. Organisations pay.</h2>
-    <p class="sub">Nobody should pay to find out where their medicine is. PhoneRound would charge the services that already deal with "where can I get this?"</p>
-
-    <div class="case">
-      <h3>Where we'd start: HRT</h3>
-      <p>Many women rely on HRT to manage menopause symptoms. In December 2026, the maker of Estradot, an HRT patch, said it would be unavailable in the UK through 2027 and 2028. Most other HRT is still in good supply, so people will be switching and working out who has what.</p>
-      <p><b>For example:</b> a woman's prescriber moves her to a different patch, but her usual pharmacy doesn't have it. Her menopause clinic or pharmacy app sends one request to PhoneRound, which calls the open pharmacies nearby and asks one to hold it. She pays nothing. The clinic or app pays for the search.</p>
-    </div>
-
-    <div class="cols">
-      <div>
-        <h3>How it makes money</h3>
-        <ol class="why">
-          <li><b>Pay per search</b> Pharmacy, prescription and clinic apps add "find it nearby" and pay a small fee for each search. This comes first.</li>
-          <li><b>Monthly plan</b> GP practices and NHS teams use it instead of ringing round for patients themselves.</li>
-          <li><b>Shortage trends, later</b> Combined, anonymous data on where medicines are running out, for the NHS and suppliers. Never anyone's personal data.</li>
-        </ol>
-      </div>
-      <div>
-        <h3>How we'd launch</h3>
-        <ol class="why">
-          <li><b>Pilot one treatment in one area</b> HRT in part of London, with a menopause clinic and local pharmacies that agree to take the calls. Measure searches that find stock, and time saved.</li>
-          <li><b>Plug into one app</b> Use those results to sign a first paying pharmacy or prescription app, and set the price per search with them.</li>
-          <li><b>Add medicines and areas</b> Move on to others with shortages, such as ADHD medication, then offer GP practices the monthly plan.</li>
-        </ol>
-      </div>
-    </div>
-
-    <dl class="facts">
-      <div><dt>88%</dt><dd>of pharmacy team members say patients are making repeat visits to multiple pharmacies for advice or medicines. <a href="https://cpe.org.uk/wp-content/uploads/2026/07/Pressures-Survey-2026-National-Press-Release-July-2026.pdf">Community Pharmacy England, July 2026</a></dd></div>
-      <div><dt>86%</dt><dd>of pharmacies spend longer getting hold of medicines than they did last year. <a href="https://cpe.org.uk/wp-content/uploads/2026/07/Pressures-Survey-2026-National-Press-Release-July-2026.pdf">Same survey</a></dd></div>
-      <div><dt>10,388</dt><dd>community pharmacies were open in England on 31 March 2026. <a href="https://www.nhsbsa.nhs.uk/statistical-collections/general-pharmaceutical-services-england/general-pharmaceutical-services-england-201617-202526">NHSBSA</a></dd></div>
-    </dl>
-    <p class="fine">This is our plan. PhoneRound has no customers or partners yet. Estradot: <a href="https://medicaldialogues.in/amp/news/industry/pharma/sandoz-warns-estradot-hrt-patches-to-remain-unavailable-in-uk-through-2028-amid-prolonged-shortage-185328">news report, 14 December 2026</a>, and <a href="https://www.nhsbsa.nhs.uk/pharmacies-gp-practices-and-appliance-contractors/serious-shortage-protocols-ssps">NHS shortage protocols</a>.</p>
-  </div>
-</section>
-
-<section class="agent band">
-  <div class="wrap">
-    <div>
-      <h2>Also an AI agent in ASI:One</h2>
-      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. It can place real calls through Twilio, which we've tested with our own phones. It can also find real pharmacies that are open now, using the NHS's test service. It won't ring them until they agree to take part.</p>
-    </div>
-    <div class="btns">
-      <a class="btn" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">The agent</a>
-      <a class="btn ghost" href="https://github.com/rosehacking-stack/phoneround">The code</a>
-    </div>
   </div>
 </section>
 
@@ -442,7 +477,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     ["Finds who's open", "Turns your postcode into a location and keeps only pharmacies open now."],
     ["Calls five at once", "An AI voice phones the nearest five at the same time and asks about stock."],
     ["Reads the answers", "Works out what each pharmacist meant: in stock, some left, due Thursday, can order it."],
-    ["Holds one for you", "The first pharmacy that has it is asked to hold it under your name. You get a ranked list with maps."],
+    ["Holds one for you", "The first pharmacy that has it is asked to hold it under your name. You get a ranked list of who said what."],
   ];
   $("steps").innerHTML = steps.map(([t, d], i) => `<div class="step"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
   const stack = [
