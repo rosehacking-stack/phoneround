@@ -57,11 +57,13 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .examples button{font:inherit;font-size:14px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
 .examples button:hover{background:var(--pink);color:#0b0b0b}
 .note{font-size:13px;color:var(--soft)}
+.whatslive{font-size:15px}
+.whatslive p{margin:0}
+.whatslive .simtag{margin:0 6px 0 0;font-size:13px;padding:0 10px}
+.whatslive summary{cursor:pointer;font-weight:700;width:fit-content;margin-top:6px}
+.whatslive details p{margin-top:4px;color:var(--soft)}
 .simtag{display:inline-block;margin:0 0 10px;padding:2px 12px;border:2px solid var(--line);border-radius:999px;background:var(--pink);color:var(--pinkInk);font-size:14px;font-weight:700}
 .demo{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:10px;padding:12px 14px}
-.whatslive dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:15px}
-.whatslive dt{font-weight:700}
-.whatslive dd{margin:0}
 .abroad{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}
 .abroad button{font:inherit;font-weight:700;color:var(--greenInk);background:none;border:0;padding:0;min-height:44px;text-decoration:underline;cursor:pointer}
 
@@ -219,13 +221,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="copy" id="app">
     <h1>Pharmacy out of stock? We'll phone round.</h1>
     <p class="lead">Tell PhoneRound what you need. It phones the five nearest open pharmacies at once, finds who has it, and asks the first one that does to hold it under your name.</p>
-    <div class="demo whatslive" role="note" aria-label="What is live and what is not">
-      <p><b>Status: demo.</b> Nothing you do here rings a pharmacy.</p>
-      <dl>
-        <dt>Calls here</dt><dd>Simulated</dd>
-        <dt>Real calls</dt><dd>Working through Twilio, to our own test numbers only. <a href="#real">Watch one</a></dd>
-        <dt>Pharmacies</dt><dd>Made up here, so no pretend answer is ever shown against a real pharmacy. Finding real ones from NHS data works in testing.</dd>
-      </dl>
+    <div class="whatslive">
+      <p><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real">Watch a real one</a></p>
+      <details>
+        <summary>What works for real?</summary>
+        <p>The phone calls do. So far they only ring our own phones. Finding real pharmacies from NHS data works in testing too. Next we need pharmacies who are happy to take the calls.</p>
+      </details>
     </div>
     <form id="f" novalidate>
       <div class="row">
