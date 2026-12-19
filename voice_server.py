@@ -21,7 +21,8 @@ from twilio.request_validator import RequestValidator
 from twilio.twiml.voice_response import Gather, VoiceResponse
 
 import config
-from caller import GOODBYE, SESSIONS, CallSession, hold_question, intro_and_question
+from caller import (SESSIONS, STILL_LOOKING, CallSession, closing, hold_question,
+                    intro_and_question, spoken)
 
 log = logging.getLogger("phoneround.voice")
 app = FastAPI(title="PhoneRound voice webhooks")
@@ -35,7 +36,7 @@ app.include_router(web_api.router)
 app.add_middleware(CORSMiddleware, allow_origins=config.WEB_ORIGINS,
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
-VOICE = {"voice": "Polly.Amy", "language": "en-GB"}
+VOICE = {"voice": config.TWILIO_VOICE, "language": "en-GB"}
 SID_WAIT_SECONDS = 8
 
 
@@ -90,9 +91,9 @@ async def _in_time(record, said: str) -> None:
     await asyncio.to_thread(record, said)
 
 
-def _listen(vr: VoiceResponse, say: str, action: str, silence: str) -> None:
+def _listen(vr: VoiceResponse, say: str, action: str, silence: str, wait: int = 10) -> None:
     g = Gather(input="speech", action=action, method="POST", speech_timeout="auto",
-               language="en-GB", timeout=10, action_on_empty_result=False,
+               language="en-GB", timeout=wait, action_on_empty_result=False,
                hints="yes, no, in stock, out of stock, only, we've got, not the full amount, "
                      "Thursday, tomorrow, order it in, hold it, until, 6pm, end of the day")
     g.say(say, **VOICE)
@@ -123,7 +124,7 @@ async def silence(call_id: str, request: Request):
         session.result.notes = "No spoken answer"
         session.finish("completed")
     else:
-        _listen(vr, f"Sorry, I didn't catch that. Do you have {session.request.medicine_text} in stock?",
+        _listen(vr, f"Sorry, I didn't catch that. Do you have {spoken(session.request.medicine_text)} in stock?",
                 f"{config.PUBLIC_BASE_URL}/voice/{call_id}/stock", f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence")
     return _twiml(vr)
 
@@ -135,18 +136,19 @@ async def stock(call_id: str, request: Request):
     await _in_time(session.record_stock_answer, said)
     vr = VoiceResponse()
     if session.result.in_stock == "unknown" and not session.asked_again:
-        # Often half a sentence ("Er, let me check..."): ask once more
         session.asked_again = True
-        q = f"Sorry, I didn't quite catch that. Do you have {session.request.medicine_text} in stock?"
+        looking = bool(STILL_LOOKING.search(said))  # "let me have a look": give them time
+        q = ("Of course, take your time." if looking else
+             f"Sorry, I didn't quite catch that. Do you have {spoken(session.request.medicine_text)} in stock?")
         session.result.transcript.append(f"Agent: {q}")
         _listen(vr, q, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/stock",
-                f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence")
+                f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence", wait=30 if looking else 10)
     elif session.wants_hold():
         q = hold_question(session.request)
         session.result.transcript.append(f"Agent: {q}")
         _listen(vr, q, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/hold", f"{config.PUBLIC_BASE_URL}/voice/{call_id}/hold")
     else:
-        vr.say(GOODBYE, **VOICE)
+        vr.say(closing(session.result), **VOICE)
         vr.hangup()
         session.finish("completed")
     return _twiml(vr)
@@ -157,7 +159,7 @@ async def hold(call_id: str, request: Request):
     session, form = await _session(request, call_id)
     await _in_time(session.record_hold_answer, form.get("SpeechResult", ""))
     vr = VoiceResponse()
-    vr.say(GOODBYE, **VOICE)
+    vr.say(closing(session.result), **VOICE)
     vr.hangup()
     session.finish("completed")
     return _twiml(vr)

@@ -766,6 +766,7 @@ mock mode exercises the real logic.
 import asyncio
 import hashlib
 import logging
+import re
 import threading
 import secrets
 from dataclasses import dataclass, field
@@ -779,23 +780,56 @@ log = logging.getLogger("phoneround.caller")
 # ---------------------------------------------------------------------------
 # What the AI says on the call
 # ---------------------------------------------------------------------------
+def spoken(text: str) -> str:
+    """Write doses the way a person would say them: 500mg -> 500 milligrams."""
+    for short, full in (("mcg", "micrograms"), ("mg", "milligrams"), ("ml", "millilitres")):
+        text = re.sub(rf"(\d)\s*{short}\b", rf"\1 {full}", text, flags=re.I)
+    return text
+
+
+def tidy_time(text: Optional[str]) -> Optional[str]:
+    """Speech recognition writes "6:00 p.m."; show and say "6pm"."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    text = re.sub(r"\b([ap])\.\s?m\.?", r"\1m", text.strip(), flags=re.I)
+    return re.sub(r"\b(\d{1,2})(?::00)?(:\d{2})?\s*([ap]m)\b",
+                  lambda m: m[1] + (m[2] or "") + m[3].lower(), text, flags=re.I)
+
+
 def intro_and_question(req: MedicineRequest) -> str:
     qty = f", about {req.quantity}" if req.quantity else ""
     return (
-        "Hello, this is an automated AI assistant calling on behalf of a patient. "
-        f"I'm just checking stock. Do you have {req.medicine_text}{qty} in stock today?"
+        "Hello! I'm an AI assistant, calling for a patient with a quick stock check. "
+        f"Do you have {spoken(req.medicine_text)}{qty} in stock today?"
     )
 
 
 def hold_question(req: MedicineRequest) -> str:
-    who = f"a patient called {req.patient_name}" if req.patient_name else "the patient"
+    who = req.patient_name or "the patient"
     return (
-        f"Thank you. Could you hold it for {who}? "
-        "They have a prescription and can come in today. How long could you hold it for?"
+        f"Brilliant, thank you. Could you put it aside for {who}? "
+        "They have a prescription and can collect it today. How long could you hold it for?"
     )
 
 
-GOODBYE = "That's really helpful, thank you. Goodbye."
+STILL_LOOKING = re.compile(
+    r"\b(let me|i'?ll (just )?(check|look|see)|one (sec|second|moment|minute)|just a (sec|second|moment|minute)|"
+    r"hold on|hang on|bear with|two (secs|seconds|minutes)|give me a|checking|have a look)\b", re.I)
+
+
+def closing(result: CallResult) -> str:
+    """Say back what we understood, so the pharmacist can hear it was right."""
+    if result.hold_agreed:
+        until = f" until {result.hold_until}" if result.hold_until else ""
+        return f"Perfect, so that's on hold{until}. I'll let them know. Thank you for your help, goodbye!"
+    if result.hold_agreed is False:
+        return "No problem, I'll tell them to come in soon. Thank you for your help, goodbye!"
+    if result.in_stock == "no" and result.expected:
+        day = ("on " if result.expected.lower().endswith("day") else "") + result.expected
+        return f"Okay, I'll let them know you're expecting more {day}. Thank you for your help, goodbye!"
+    if result.in_stock == "no" and result.can_order:
+        return "Okay, I'll let them know you can order it in. Thank you for your help, goodbye!"
+    return "Okay, I'll let them know. Thank you for your help, goodbye!"
 
 
 # ---------------------------------------------------------------------------
@@ -846,7 +880,7 @@ class CallSession:
         self.result.transcript.append(f"Pharmacist: {said}")
         data = llm.parse_hold_answer(said)
         self.result.hold_agreed = data.get("hold_agreed")
-        self.result.hold_until = data.get("hold_until")
+        self.result.hold_until = tidy_time(data.get("hold_until"))
         log.info("Heard %r -> hold: %s until %s", said, self.result.hold_agreed, self.result.hold_until)
 
     def finish(self, status: str = "completed") -> None:
