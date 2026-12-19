@@ -57,6 +57,17 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 | `build_hosted.py` → `hosted/` | Builds the single-file Agentverse-hosted version (deploy with `avctl hosting deploy`) |
 | `data/demo_pharmacies.json` | Fictional Hackney pharmacies, open 24/7 so the demo works any time (Ofcom drama phone numbers) |
 
+## Business plan
+
+Free for patients; organisations pay. This is a plan: there are no customers or partners yet.
+
+- **Revenue:** pay per search for pharmacy, prescription and GP apps; then a monthly plan
+  for GP practices and NHS teams; later, anonymous shortage trends.
+- **Launch:** pilot one medicine in one area (Creon, with a patient charity and local
+  pharmacies that agree to take the calls), then one paying app, then more medicines and areas.
+
+Sources and figures are on the [website](https://rosehacking-stack.github.io/phoneround/#plan).
+
 ## Built for
 
 The Fetch.ai London hackathon. PhoneRound is built on the Fetch.ai stack:
