@@ -57,6 +57,9 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .examples button:hover{background:var(--pink);color:#0b0b0b}
 .note{font-size:13px;color:var(--soft)}
 .demo{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:10px;padding:12px 14px}
+.whatslive dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:15px}
+.whatslive dt{font-weight:700}
+.whatslive dd{margin:0}
 .abroad{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}
 .abroad button{font:inherit;font-weight:700;color:var(--greenInk);background:none;border:0;padding:0;min-height:44px;text-decoration:underline;cursor:pointer}
 
@@ -213,7 +216,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="copy" id="app">
     <h1>Pharmacy out of stock? We'll phone round.</h1>
     <p class="lead">Tell PhoneRound what you need. It phones the five nearest open pharmacies at once, finds who has it, and asks the first one that does to hold it under your name.</p>
-    <p class="demo"><b>This is a demo: no real calls are made.</b> The pharmacies are made up and the pharmacists are simulated. <a href="#real">Watch a real call</a></p>
+    <div class="demo whatslive" role="note" aria-label="What is live and what is not">
+      <p><b>Status: demo.</b> Nothing you do here rings a pharmacy.</p>
+      <dl>
+        <dt>Calls here</dt><dd>Simulated</dd>
+        <dt>Real calls</dt><dd>Working through Twilio, to our own test numbers only. <a href="#real">Watch one</a></dd>
+        <dt>Pharmacies</dt><dd>Made up. The NHS lookup is written but not connected yet.</dd>
+      </dl>
+    </div>
     <form id="f" novalidate>
       <div class="row">
         <label for="med">Medicine and strength<input id="med" name="med" autocomplete="off" placeholder="e.g. Elvanse 30mg" value="Elvanse 30mg"></label>
@@ -398,7 +408,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div>
       <h2>Also an AI agent in ASI:One</h2>
-      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. The full version places real calls through Twilio and reads real pharmacy details from the NHS.</p>
+      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. It can place real calls through Twilio, which we've tested with our own phones. Looking up real pharmacies from the NHS is written and is the next thing to connect.</p>
     </div>
     <div class="btns">
       <a class="btn" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">The agent</a>
@@ -436,7 +446,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     ["uAgents", "Fetch.ai's framework: the agent's identity, messages and handlers."],
     ["ASI:One model", "Understands requests and the pharmacist's spoken answers."],
     ["Twilio voice", "Places the real calls and turns speech into text (full version)."],
-    ["NHS data", "Pharmacy names, phone numbers and opening times (full version)."],
+    ["NHS data", "Pharmacy names, phone numbers and opening times. Written, not connected yet."],
   ];
   $("stack").innerHTML = stack.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("");
 

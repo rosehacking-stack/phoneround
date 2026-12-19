@@ -1050,11 +1050,20 @@ from typing import Awaitable, Callable, Optional
 Say = Callable[[str], Awaitable[None]]
 
 DISCLAIMER = "_Stock can change, so bring your prescription and ID. PhoneRound doesn't give medical advice._"
-DEMO_NOTE = "_Demo: these pharmacies are fictional._"
 
 
 def _is_demo() -> bool:
     return config.PHARMACY_SOURCE == "demo"
+
+
+def status_line() -> str:
+    """Say plainly what is real, so nobody mistakes a demo for live stock."""
+    who = "the pharmacies are made up" if _is_demo() else "pharmacy details come from the NHS"
+    if config.CALL_MODE != "twilio":
+        return f"_Status: demo. Calls are simulated and {who}._"
+    if config.ALLOW_REAL_PHARMACY_CALLS:
+        return f"_Status: live. Calls are real and {who}._"
+    return f"_Status: test. Real calls go to our own test numbers only, and {who}._"
 
 
 def _name(p: Pharmacy) -> str:
@@ -1148,7 +1157,7 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
         others, title = ranked, "Pharmacies I called"
     lines = "\n".join(f"- {describe(r)}" for r in others)
     body = f"\n**{title}**\n{lines}\n" if lines else ""
-    return f"{top}{body}\n{DISCLAIMER}" + (f" {DEMO_NOTE}" if _is_demo() else "")
+    return f"{top}{body}\n{DISCLAIMER}\n\n{status_line()}"
 
 
 async def run(req: MedicineRequest, say: Say) -> str:
@@ -1163,7 +1172,7 @@ async def run(req: MedicineRequest, say: Say) -> str:
     n = len(pharmacies)
     await say(f"### 📞 Calling {n} {'pharmacy' if n == 1 else 'pharmacies'} near {req.postcode}\n"
               f"Asking for **{_medicine(req)}**. This takes about a minute."
-              + (f"\n\n{DEMO_NOTE}" if _is_demo() else ""))
+              f"\n\n{status_line()}")
 
     async def progress(r: CallResult) -> None:
         await say(describe(r))
