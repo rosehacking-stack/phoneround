@@ -40,7 +40,7 @@ nav .links a:hover{color:var(--greenInk)}
 
 /* hero = the app */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:2px solid var(--line)}
-.hero .copy{padding:clamp(28px,4vw,60px) max(5vw,16px);display:flex;flex-direction:column;gap:20px;justify-content:center}
+.hero .copy{padding:clamp(24px,3.2vw,48px) max(5vw,16px);display:flex;flex-direction:column;gap:18px;justify-content:center}
 .lead{font-size:clamp(17px,1.5vw,19px);color:var(--soft);max-width:34em}
 form{border:2px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;background:var(--card)}
 .row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
@@ -53,6 +53,10 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .go:disabled{opacity:.6;cursor:progress}
 .err{color:#d1242f;font-weight:700;font-size:14px}
 .err:empty{display:none}
+.row.last{align-items:end}
+.row.last .go{min-height:48px}
+label>span{display:flex;align-items:center;gap:7px}
+label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
 .howto{margin:0;padding:0;list-style:none;counter-reset:h;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
 .howto li{counter-increment:h;display:flex;gap:7px;align-items:center}
 .howto li::before{content:counter(h);width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:800;display:grid;place-items:center;flex:none}
@@ -238,7 +242,18 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <header class="hero" id="top">
   <div class="copy" id="app">
     <h1>Stop ringing round for your medicine.</h1>
-    <p class="lead">Tell PhoneRound what you need. It phones five open pharmacies at once, finds out who has it, and asks one to hold it for you.</p>
+    <p class="lead">Tell it what you need. It phones five open pharmacies at once and asks one to hold it for you.</p>
+    <form id="f" novalidate>
+      <div class="row">
+        <label for="med"><span><i class="n">1</i>Medicine</span><input id="med" name="med" autocomplete="off" placeholder="e.g. Elvanse 30mg" value="Elvanse 30mg"></label>
+        <label for="pc"><span><i class="n">2</i>Postcode <small>any will do</small></span><input id="pc" name="pc" autocomplete="postal-code" placeholder="e.g. E8 1DY" value="E8 1DY"></label>
+      </div>
+      <div class="row last">
+        <label for="nm"><span><i class="n">3</i>Name to hold it under</span><input id="nm" name="nm" autocomplete="name" placeholder="e.g. Sam Patel" value="Sam Patel"></label>
+        <button class="go" id="go" type="submit">Start calling</button>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+    </form>
     <div class="whatslive">
       <p><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real"><b>Watch a real call (2 min)</b></a></p>
       <details>
@@ -246,17 +261,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <p>The phone calls do. So far they only ring our own phones. Finding real pharmacies from NHS data works in testing too. Next we need pharmacies who are happy to take the calls.</p>
       </details>
     </div>
-    <ol class="howto"><li>Type a medicine, or keep ours</li><li>Press <b>Phone round now</b></li><li>Watch the calls happen on the phone</li></ol>
-    <form id="f" novalidate>
-      <div class="row">
-        <label for="med">Medicine and strength<input id="med" name="med" autocomplete="off" placeholder="e.g. Elvanse 30mg" value="Elvanse 30mg"></label>
-        <label for="pc">Your postcode<input id="pc" name="pc" autocomplete="postal-code" placeholder="e.g. E8 1DY" value="E8 1DY"></label>
-      </div>
-      <p class="abroad">Not in the UK? <button type="button" id="anypc">Use a sample UK postcode</button></p>
-      <label for="nm">Name to hold it under <small>so the pharmacy knows who's collecting</small><input id="nm" name="nm" autocomplete="name" placeholder="e.g. Sam Patel" value="Sam Patel"></label>
-      <p class="err" id="err" role="alert"></p>
-      <button class="go" id="go" type="submit">Phone round now</button>
-    </form>
     <div class="examples">Try:
       <button type="button" data-ex="Estradiol gel 0.06%|SW9 8HE|Jo Brown">Estradiol, SW9</button>
       <button type="button" data-ex="Amoxicillin 500mg|M1 1AE|Priya Shah">Amoxicillin, Manchester</button>
@@ -555,7 +559,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   }));
 
   const SAMPLES = ["E8 1DY", "SW9 8HE", "M1 1AE", "LS1 4AP", "W12 0BZ"];
-  $("anypc").addEventListener("click", () => {
+  $("anypc")?.addEventListener("click", () => {
     const others = SAMPLES.filter(x => x !== $("pc").value.trim().toUpperCase());
     $("pc").value = others[Math.floor(Math.random() * others.length)]; $("err").textContent = "";
   });
@@ -568,7 +572,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     if (missing.length) return void ($("err").textContent = "Please add " + missing.join(" and ") + ".");
     $("err").textContent = "";
     running = true; $("go").disabled = true; $("go").textContent = "Phoning round…";
-    try { await run(med, pc, name); } finally { running = false; $("go").disabled = false; $("go").textContent = "Phone round again"; }
+    try { await run(med, pc, name); } finally { running = false; $("go").disabled = false; $("go").textContent = "Start again"; }
   });
 
   async function run(med, pc, name) {
