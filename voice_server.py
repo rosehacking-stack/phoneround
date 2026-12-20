@@ -21,7 +21,7 @@ from twilio.request_validator import RequestValidator
 from twilio.twiml.voice_response import Gather, VoiceResponse
 
 import config
-from caller import (SESSIONS, STILL_LOOKING, CallSession, closing, hold_question,
+from caller import (SESSIONS, STILL_LOOKING, CallSession, closing, delivery_question, hold_question,
                     intro_and_question, spoken)
 
 log = logging.getLogger("phoneround.voice")
@@ -95,7 +95,8 @@ def _listen(vr: VoiceResponse, say: str, action: str, silence: str, wait: int = 
     g = Gather(input="speech", action=action, method="POST", speech_timeout="auto",
                language="en-GB", timeout=wait, action_on_empty_result=False,
                hints="yes, no, in stock, out of stock, only, we've got, not the full amount, "
-                     "Thursday, tomorrow, order it in, hold it, until, 6pm, end of the day")
+                     "Thursday, tomorrow, order it in, hold it, until, 6pm, end of the day, "
+                     "we deliver, we don't deliver, collect, this afternoon")
     g.say(say, **VOICE)
     vr.append(g)
     # Reached only if the pharmacist said nothing
@@ -158,6 +159,25 @@ async def stock(call_id: str, request: Request):
 async def hold(call_id: str, request: Request):
     session, form = await _session(request, call_id)
     await _in_time(session.record_hold_answer, form.get("SpeechResult", ""))
+    vr = VoiceResponse()
+    if session.result.hold_agreed:
+        q = delivery_question(session.request)
+        session.result.transcript.append(f"Agent: {q}")
+        _listen(vr, q, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/delivery",
+                f"{config.PUBLIC_BASE_URL}/voice/{call_id}/delivery")
+        return _twiml(vr)
+    vr.say(closing(session.result), **VOICE)
+    vr.hangup()
+    session.finish("completed")
+    return _twiml(vr)
+
+
+@app.post("/voice/{call_id}/delivery")
+async def delivery(call_id: str, request: Request):
+    session, form = await _session(request, call_id)
+    said = form.get("SpeechResult", "")
+    if said:
+        await _in_time(session.record_delivery_answer, said)
     vr = VoiceResponse()
     vr.say(closing(session.result), **VOICE)
     vr.hangup()

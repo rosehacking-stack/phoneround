@@ -135,6 +135,20 @@ def parse_hold_answer(said: str) -> dict[str, Any]:
     return data or _fallback_hold(said)
 
 
+def parse_delivery_answer(said: str) -> dict[str, Any]:
+    """Simple rules are enough here: we only need yes/no and when."""
+    s = said.lower()
+    delivers = None
+    if re.search(r"\b(yes|yeah|yep|sure|of course|we do|we can|can do|no problem|that's fine|happy to)\b", s):
+        delivers = True
+    if re.search(r"\b(no|not|don't|dont|can't|cannot|won't|only collection|collection only|only do collection|just collection|have to collect|need to collect)\b", s) \
+            and not re.search(r"\bno problem\b", s):
+        delivers = False
+    when = re.search(r"(this (?:morning|afternoon|evening)|today|tonight|tomorrow(?: morning| afternoon)?|"
+                     r"by \d{1,2}(?::\d{2})?\s?(?:am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday)", s)
+    return {"delivers": delivers, "delivery_when": when.group(1) if (when and delivers) else None}
+
+
 _DAYS = r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week)"
 
 

@@ -79,6 +79,8 @@ def describe(r: CallResult) -> str:
             line += f" ({r.quantity})"
         if r.hold_agreed:
             line += ", on hold for you" + (f" until {r.hold_until}" if r.hold_until else "")
+            if r.delivers:
+                line += ", can deliver" + (f" {r.delivery_when}" if r.delivery_when else "")
         elif r.hold_agreed is False:
             line += ", can't hold it"
         return line + tail
@@ -106,6 +108,11 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
                 top += f"- **On hold:** {held}\n"
         else:
             top += "- **Go soon:** it isn't on hold\n"
+        if best.delivers:
+            top += "- **Delivery:** they can deliver it" + (f" {best.delivery_when}" if best.delivery_when else "") + \
+                   ". Ring them to arrange it\n"
+        elif best.delivers is False:
+            top += "- **Delivery:** they don't deliver, so you'll need to collect\n"
         if best.quantity:
             top += f"- **In stock:** {best.quantity}\n"
         hours = "open 24 hours" if p.closes_at == "24:00" else f"open till {p.closes_at}" if p.closes_at else ""

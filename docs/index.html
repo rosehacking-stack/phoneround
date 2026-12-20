@@ -484,7 +484,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     ["Finds who's open", "Turns your postcode into a location and keeps only pharmacies open now."],
     ["Calls five at once", "An AI voice phones the nearest five at the same time and asks about stock."],
     ["Reads the answers", "Works out what each pharmacist meant: in stock, some left, due Thursday, can order it."],
-    ["Holds one for you", "The first pharmacy that has it is asked to hold it under your name. You get a ranked list of who said what."],
+    ["Holds one for you", "The first pharmacy that has it is asked to hold it under your name, and whether it can deliver. You get a ranked list of who said what."],
   ];
   $("steps").innerHTML = steps.map(([t, d], i) => `<div class="step"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
   const stack = [
@@ -511,11 +511,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   // Simulated pharmacists: what they say, and what that means.
   const SCRIPTS = [
     {say: "Sorry, no, we're completely out of that. We're hoping for a delivery on Thursday.", stock: "no", expected: "Thursday"},
-    {say: "Let me check... yes, we've got 12 left.", stock: "yes", qty: 12, hold: "Yes no problem, we can hold it until {later}."},
+    {say: "Let me check... yes, we've got 12 left.", stock: "yes", qty: 12, hold: "Yes no problem, we can hold it until {later}.", deliver: "Yes, we can deliver it today.", when: "today"},
     {say: "No, we haven't had it for weeks. We could order it in but it might take a few days.", stock: "no", order: true},
     {say: "We've only got 10, not the full amount.", stock: "partial", qty: 10},
     {say: null, stock: "unknown"},
-    {say: "Yes, we have plenty in stock.", stock: "yes", hold: "Of course, we'll hold it until {later}."},
+    {say: "Yes, we have plenty in stock.", stock: "yes", hold: "Of course, we'll hold it until {later}.", deliver: "Sorry, we don't deliver, they'll need to collect.", when: null},
   ];
 
   const miles = (a, b, c, d) => {
@@ -631,6 +631,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         p.result.transcript.push(["Pharmacist", ans]);
         p.result.hold = holdLater;
         set("good", "Held for you", `Pharmacist: <q>${esc(ans)}</q>`);
+        if (s.deliver) {
+          const area = esc(district);
+          p.result.transcript.push(["PhoneRound", `Thank you! One more thing: do you deliver? Could you deliver it to the ${district} area?`]);
+          await pace(1300);
+          set("talking", "Asking about delivery", `<q>Do you deliver to ${area}?</q>`);
+          await pace(1500);
+          p.result.transcript.push(["Pharmacist", s.deliver]);
+          p.result.deliver = s.when || false;
+          set("good", s.when ? "Held + delivery" : "Held for you", `Pharmacist: <q>${esc(s.deliver)}</q>`);
+        }
       } else if (s.stock === "yes") set("good", "In stock", `Has it${s.qty ? `, ${s.qty} left` : ""}. Another pharmacy is already holding it for you.`);
       else if (s.stock === "partial") set("part", `Only ${s.qty}`, "Has some, but not the full amount.");
       else set("bad", s.expected ? `Due ${s.expected}` : "Out of stock", s.order ? "Out of stock, but could order it in." : `Out of stock${s.expected ? `, expecting a delivery on ${s.expected}` : ""}.`);
@@ -645,7 +655,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
     if (holder) {
       screen.insertAdjacentHTML("beforeend", `<div class="found"><span class="simtag">Simulated result</span><b>Found it at ${esc(holder.name)}</b>
-        They're holding it under ${esc(name)} until ${holder.result.hold}. ${holder.dist.toFixed(1)} mi away, open 24 hours.
+        They're holding it under ${esc(name)} until ${holder.result.hold}. ${holder.result.deliver ? `They can deliver it ${holder.result.deliver}.` : holder.result.deliver === false ? "They don't deliver, so collect it." : ""} ${holder.dist.toFixed(1)} mi away, open 24 hours.
         <a href="#results">See all results</a></div>`);
     } else {
       screen.insertAdjacentHTML("beforeend", `<div class="found"><span class="simtag">Simulated result</span><b>${best.result.stock === "partial" ? "Partly in stock nearby" : "Nobody has it right now"}</b>
@@ -655,7 +665,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
     const what = p => {
       const r = p.result;
-      if (r.hold) return `In stock${r.qty ? ` (${r.qty})` : ""} · <b>holding it for ${esc(name)} until ${r.hold}</b>`;
+      if (r.hold) return `In stock${r.qty ? ` (${r.qty})` : ""} · <b>holding it for ${esc(name)} until ${r.hold}</b>${r.deliver ? ` · can deliver ${r.deliver}` : r.deliver === false ? " · collection only" : ""}`;
       if (r.stock === "yes") return `In stock${r.qty ? ` (${r.qty})` : ""}`;
       if (r.stock === "partial") return `Only ${r.qty}, not the full amount`;
       if (!r.transcript.length) return "No answer. Nobody picked up, so their stock is unknown. You could ring them yourself later.";
@@ -744,11 +754,26 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       call.stage = "hold"; call.tries = 0;
       add("ai", `Thank you. Could you hold it for a patient called ${call.name}? They have a prescription and can come in today. How long could you hold it for?`);
       ideas(["Yes, until 6pm", "No problem, until we close", "Sorry, we can't hold medicines"]);
-    } else {
+    } else if (call.stage === "hold") {
       const h = readHold(text);
       if (h.agreed === null && call.tries++ < 1) { add("ai", "Sorry, I didn't catch that. Could you hold it for them?"); return; }
-      call.hold = h; finish();
+      call.hold = h;
+      if (!h.agreed) return finish();
+      call.stage = "deliver"; call.tries = 0;
+      add("ai", "Thank you! One more thing: do you deliver? Could you deliver it to them?");
+      ideas(["Yes, we can deliver this afternoon", "Yes, tomorrow morning", "Sorry, we don't deliver"]);
+    } else {
+      const d = readDeliver(text);
+      if (d.yes === null && call.tries++ < 1) { add("ai", "Sorry, I didn't catch that. Do you deliver?"); return; }
+      call.deliver = d; finish();
     }
+  }
+  function readDeliver(t) {
+    const s = t.toLowerCase();
+    let yes = /\b(yes|yeah|yep|sure|of course|we do|we can|can do|no problem|happy to)\b/.test(s) ? true : null;
+    if (/\b(no|not|don't|dont|can't|cannot|won't|collect\w*)\b/.test(s) && !/no problem/.test(s)) yes = false;
+    const w = s.match(/(this (?:morning|afternoon|evening)|today|tonight|tomorrow(?: morning| afternoon)?|by \d{1,2}(?::\d{2})?\s?(?:am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/);
+    return {yes, when: yes && w ? w[1] : null};
   }
   function finish() {
     call.stage = "done"; yform.hidden = true; if (rec) rec.abort();
@@ -759,6 +784,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     if (r.expected) rows.push(["More due", r.expected]);
     if (r.order !== null) rows.push(["Can order it", r.order ? "Yes" : "No"]);
     if (h) rows.push(["Holding it", h.agreed === null ? "Not sure" : h.agreed ? `Yes, for ${call.name}${h.until ? `, until ${h.until}` : ""}` : "No"]);
+    const d = call.deliver;
+    if (d) rows.push(["Delivery", d.yes === null ? "Not sure" : d.yes ? `Yes${d.when ? `, ${d.when}` : ""}` : "No, collection only"]);
     ygot.innerHTML = `<h3>What PhoneRound understood</h3><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p style="margin-top:10px">Wrong? That's useful. <a href="#test">Tell us</a>.</p>`;
     ygot.hidden = false;
     lastCall = call.lines.join("\n") + "\n\nUnderstood as:\n" + rows.map(x => x.join(": ")).join("\n");

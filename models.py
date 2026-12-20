@@ -61,6 +61,8 @@ class CallResult:
     can_order: Optional[bool] = None
     hold_agreed: Optional[bool] = None
     hold_until: Optional[str] = None
+    delivers: Optional[bool] = None    # can they deliver it to the patient?
+    delivery_when: Optional[str] = None  # e.g. "this afternoon", "tomorrow"
     notes: str = ""
     transcript: list[str] = field(default_factory=list)
 

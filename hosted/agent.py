@@ -409,6 +409,8 @@ class CallResult:
     can_order: Optional[bool] = None
     hold_agreed: Optional[bool] = None
     hold_until: Optional[str] = None
+    delivers: Optional[bool] = None    # can they deliver it to the patient?
+    delivery_when: Optional[str] = None  # e.g. "this afternoon", "tomorrow"
     notes: str = ""
     transcript: list[str] = field(default_factory=list)
 
@@ -552,6 +554,20 @@ def parse_stock_answer(medicine: str, said: str) -> dict[str, Any]:
 def parse_hold_answer(said: str) -> dict[str, Any]:
     data = _ask_json(HOLD_PROMPT, f"Pharmacist said: {said}")
     return data or _fallback_hold(said)
+
+
+def parse_delivery_answer(said: str) -> dict[str, Any]:
+    """Simple rules are enough here: we only need yes/no and when."""
+    s = said.lower()
+    delivers = None
+    if re.search(r"\b(yes|yeah|yep|sure|of course|we do|we can|can do|no problem|that's fine|happy to)\b", s):
+        delivers = True
+    if re.search(r"\b(no|not|don't|dont|can't|cannot|won't|only collection|collection only|only do collection|just collection|have to collect|need to collect)\b", s) \
+            and not re.search(r"\bno problem\b", s):
+        delivers = False
+    when = re.search(r"(this (?:morning|afternoon|evening)|today|tonight|tomorrow(?: morning| afternoon)?|"
+                     r"by \d{1,2}(?::\d{2})?\s?(?:am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday)", s)
+    return {"delivers": delivers, "delivery_when": when.group(1) if (when and delivers) else None}
 
 
 _DAYS = r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week)"
@@ -817,6 +833,12 @@ def hold_question(req: MedicineRequest) -> str:
     )
 
 
+def delivery_question(req: MedicineRequest) -> str:
+    area = (req.postcode or "").split()[0].upper() if req.postcode else ""
+    where = f" to the {spoken(area)} area" if area else ""
+    return f"Thank you! One more thing: do you deliver? Could you deliver it{where}?"
+
+
 STILL_LOOKING = re.compile(
     r"\b(let me|i'?ll (just )?(check|look|see)|one (sec|second|moment|minute)|just a (sec|second|moment|minute)|"
     r"hold on|hang on|bear with|two (secs|seconds|minutes)|give me a|checking|have a look)\b", re.I)
@@ -826,6 +848,11 @@ def closing(result: CallResult) -> str:
     """Say back what we understood, so the pharmacist can hear it was right."""
     if result.hold_agreed:
         until = f" until {result.hold_until}" if result.hold_until else ""
+        if result.delivers:
+            when = f" {result.delivery_when}" if result.delivery_when else ""
+            return f"Perfect, so that's on hold{until}, and you can deliver it{when}. I'll let them know. Thank you, goodbye!"
+        if result.delivers is False:
+            return f"Perfect, so that's on hold{until} for them to collect. I'll let them know. Thank you, goodbye!"
         return f"Perfect, so that's on hold{until}. I'll let them know. Thank you for your help, goodbye!"
     if result.hold_agreed is False:
         return "No problem, I'll tell them to come in soon. Thank you for your help, goodbye!"
@@ -888,6 +915,13 @@ class CallSession:
         self.result.hold_until = tidy_time(data.get("hold_until"))
         log.info("Heard %r -> hold: %s until %s", said, self.result.hold_agreed, self.result.hold_until)
 
+    def record_delivery_answer(self, said: str) -> None:
+        self.result.transcript.append(f"Pharmacist: {said}")
+        data = llm.parse_delivery_answer(said)
+        self.result.delivers = data.get("delivers")
+        self.result.delivery_when = data.get("delivery_when")
+        log.info("Heard %r -> delivers: %s %s", said, self.result.delivers, self.result.delivery_when or "")
+
     def finish(self, status: str = "completed") -> None:
         if not self.done.is_set():
             self.result.status = status
@@ -901,13 +935,15 @@ SESSIONS: dict[str, CallSession] = {}
 # Mock calls
 # ---------------------------------------------------------------------------
 _MOCK_SCRIPTS = [
-    # (answer to stock question, answer to hold question)
-    ("Sorry, no, we're completely out of that. We're hoping for a delivery on Thursday.", None),
-    ("Let me check... yes, we've got 12 left.", "Yes no problem, we can hold it until {later}."),
-    ("No, we haven't had it for weeks. We could order it in but it might take a few days.", None),
-    ("We've only got 10, not the full amount.", "Sure, I'll put it aside until {later}."),
-    ("No answer", None),  # simulates nobody picking up
-    ("Yes, we have plenty in stock.", "Of course, we'll hold it until {later}."),
+    # (answer to stock question, answer to hold question, answer to delivery question)
+    ("Sorry, no, we're completely out of that. We're hoping for a delivery on Thursday.", None, None),
+    ("Let me check... yes, we've got 12 left.", "Yes no problem, we can hold it until {later}.",
+     "Yes, we can deliver it today."),
+    ("No, we haven't had it for weeks. We could order it in but it might take a few days.", None, None),
+    ("We've only got 10, not the full amount.", "Sure, I'll put it aside until {later}.",
+     "Sorry, we don't deliver, they'll need to collect."),
+    ("No answer", None, None),  # simulates nobody picking up
+    ("Yes, we have plenty in stock.", "Of course, we'll hold it until {later}.", "Yes, we can deliver tomorrow morning."),
 ]
 
 
@@ -915,7 +951,7 @@ async def _mock_call(session: CallSession) -> CallResult:
     p = session.result.pharmacy
     # Same pharmacy -> same answer every run, so demos are repeatable
     idx = int(hashlib.md5(p.name.encode()).hexdigest(), 16) % len(_MOCK_SCRIPTS)
-    stock_reply, hold_reply = _MOCK_SCRIPTS[idx]
+    stock_reply, hold_reply, delivery_reply = _MOCK_SCRIPTS[idx]
     await asyncio.sleep(1.0 + idx * 0.4)  # calls finish at different times
     if stock_reply == "No answer":
         session.finish("no-answer")
@@ -926,6 +962,9 @@ async def _mock_call(session: CallSession) -> CallResult:
         session.result.transcript.append(f"Agent: {hold_question(session.request)}")
         later = (datetime.now(local_tz(config.TIMEZONE)) + timedelta(hours=2)).strftime("%-I%p").lower()
         session.record_hold_answer(hold_reply.format(later=later))
+        if session.result.hold_agreed and delivery_reply:
+            session.result.transcript.append(f"Agent: {delivery_question(session.request)}")
+            session.record_delivery_answer(delivery_reply)
     session.finish("completed")
     return session.result
 
@@ -1118,6 +1157,8 @@ def describe(r: CallResult) -> str:
             line += f" ({r.quantity})"
         if r.hold_agreed:
             line += ", on hold for you" + (f" until {r.hold_until}" if r.hold_until else "")
+            if r.delivers:
+                line += ", can deliver" + (f" {r.delivery_when}" if r.delivery_when else "")
         elif r.hold_agreed is False:
             line += ", can't hold it"
         return line + tail
@@ -1145,6 +1186,11 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
                 top += f"- **On hold:** {held}\n"
         else:
             top += "- **Go soon:** it isn't on hold\n"
+        if best.delivers:
+            top += "- **Delivery:** they can deliver it" + (f" {best.delivery_when}" if best.delivery_when else "") + \
+                   ". Ring them to arrange it\n"
+        elif best.delivers is False:
+            top += "- **Delivery:** they don't deliver, so you'll need to collect\n"
         if best.quantity:
             top += f"- **In stock:** {best.quantity}\n"
         hours = "open 24 hours" if p.closes_at == "24:00" else f"open till {p.closes_at}" if p.closes_at else ""
