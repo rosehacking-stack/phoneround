@@ -53,6 +53,9 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .go:disabled{opacity:.6;cursor:progress}
 .err{color:#d1242f;font-weight:700;font-size:14px}
 .err:empty{display:none}
+.howto{margin:0;padding:0;list-style:none;counter-reset:h;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.howto li{counter-increment:h;display:flex;gap:7px;align-items:center}
+.howto li::before{content:counter(h);width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:800;display:grid;place-items:center;flex:none}
 .examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
 .examples button{font:inherit;font-size:14px;min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
 .examples button:hover{background:var(--pink);color:#0b0b0b}
@@ -237,12 +240,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <h1>Stop ringing round for your medicine.</h1>
     <p class="lead">Tell PhoneRound what you need. It phones five open pharmacies at once, finds out who has it, and asks one to hold it for you.</p>
     <div class="whatslive">
-      <p><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real">Watch a real one</a></p>
+      <p><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real"><b>Watch a real call (2 min)</b></a></p>
       <details>
         <summary>What works for real?</summary>
         <p>The phone calls do. So far they only ring our own phones. Finding real pharmacies from NHS data works in testing too. Next we need pharmacies who are happy to take the calls.</p>
       </details>
     </div>
+    <ol class="howto"><li>Type a medicine, or keep ours</li><li>Press <b>Phone round now</b></li><li>Watch the calls happen on the phone</li></ol>
     <form id="f" novalidate>
       <div class="row">
         <label for="med">Medicine and strength<input id="med" name="med" autocomplete="off" placeholder="e.g. Elvanse 30mg" value="Elvanse 30mg"></label>
@@ -285,21 +289,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="problem band" id="why">
-  <div class="wrap">
-    <div>
-      <h2>Why does it have to phone?</h2>
-      <p style="margin-top:14px">Because no single website or chatbot can see what's on every pharmacy's shelf. The reliable way to find out is to ask.</p>
-    </div>
-    <ul class="why">
-      <li><b>Pharmacies are separate businesses.</b> They range from big chains to single local shops, and each one keeps track of its own stock.</li>
-      <li><b>There's no shared system.</b> Nothing shows the public which pharmacies have a medicine right now.</li>
-      <li><b>So people ring round.</b> During shortages, like ADHD medication, HRT and some antibiotics, patients call one pharmacy after another with the same question.</li>
-      <li><b>Some won't even be open.</b> Hours differ by pharmacy and by day, so evenings and weekends are harder still. PhoneRound only calls the ones open now.</li>
-    </ul>
-  </div>
-</section>
-
 <section class="video band" id="real">
   <div class="wrap">
     <div>
@@ -314,6 +303,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <button type="button" class="btn" id="skip" style="margin-top:18px;font:inherit;font-weight:700;cursor:pointer">Skip to the call</button>
     </div>
     <video id="callvid" controls preload="metadata" playsinline poster="real-call.jpg" src="real-call.mp4?v=2" aria-label="Screen recording of a real PhoneRound call"></video>
+  </div>
+</section>
+
+<section class="problem band" id="why">
+  <div class="wrap">
+    <div>
+      <h2>Why does it have to phone?</h2>
+      <p style="margin-top:14px">Because no single website or chatbot can see what's on every pharmacy's shelf. The reliable way to find out is to ask.</p>
+    </div>
+    <ul class="why">
+      <li><b>Pharmacies are separate businesses.</b> They range from big chains to single local shops, and each one keeps track of its own stock.</li>
+      <li><b>There's no shared system.</b> Nothing shows the public which pharmacies have a medicine right now.</li>
+      <li><b>So people ring round.</b> During shortages, like ADHD medication, HRT and some antibiotics, patients call one pharmacy after another with the same question.</li>
+      <li><b>Some won't even be open.</b> Hours differ by pharmacy and by day, so evenings and weekends are harder still. PhoneRound only calls the ones open now.</li>
+    </ul>
   </div>
 </section>
 
@@ -562,7 +566,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     const med = $("med").value.trim(), pc = $("pc").value.trim().toUpperCase(), name = $("nm").value.trim();
     const missing = [!med && "the medicine", !pc && "your postcode", !name && "a name to hold it under"].filter(Boolean);
     if (missing.length) return void ($("err").textContent = "Please add " + missing.join(" and ") + ".");
-    if (!PC.test(pc)) return void ($("err").textContent = "That doesn't look like a UK postcode, try something like E8 1DY. Not in the UK? Use the sample postcode.");
     $("err").textContent = "";
     running = true; $("go").disabled = true; $("go").textContent = "Phoning round…";
     try { await run(med, pc, name); } finally { running = false; $("go").disabled = false; $("go").textContent = "Phone round again"; }
@@ -574,18 +577,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     screen.innerHTML = `<div class="head">PhoneRound <small id="clock">Starting</small></div>
       <div class="status">Looking up <b>${esc(pc)}</b> and finding pharmacies open now…</div>`;
     if (innerWidth <= 900) $("screen").scrollIntoView({behavior: slow ? "smooth" : "auto", block: "center"});
-    const here = await locate(pc);
-    if (here === "offline") {
-      screen.insertAdjacentHTML("beforeend", `<div class="status">The postcode lookup isn't answering. Please check your connection and try again.</div>`);
-      $("clock").textContent = "Stopped";
-      return;
+    let here = PC.test(pc) ? await locate(pc) : null, district;
+    if (Array.isArray(here)) district = PC.exec(pc)[1].toUpperCase();
+    else {
+      here = CENTRE; district = "E8";
+      screen.insertAdjacentHTML("beforeend", `<div class="status">I couldn't find <b>${esc(pc)}</b> as a UK postcode, so I'll show you Hackney, London instead.</div>`);
     }
-    if (!here) {
-      screen.insertAdjacentHTML("beforeend", `<div class="status">I couldn't find <b>${esc(pc)}</b>. Please check the postcode and try again.</div>`);
-      $("clock").textContent = "Stopped";
-      return;
-    }
-    const district = PC.exec(pc)[1].toUpperCase();
     const list = PHARMACIES.map(([n, a, la, lo, ph]) => {
       const lat = here[0] + (la - CENTRE[0]), lng = here[1] + (lo - CENTRE[1]);
       return {name: n, address: `${a}, ${district}`, lat, lng, phone: ph, dist: miles(here[0], here[1], lat, lng)};
