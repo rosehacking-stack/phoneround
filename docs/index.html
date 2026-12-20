@@ -98,6 +98,26 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .line{color:var(--soft);line-height:1.35}
 .line q{quotes:"“" "”"}
 @media (prefers-reduced-motion:no-preference){.ringing .dot{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}}
+.map{position:relative;height:300px;flex:none;border-radius:16px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:light-dark(#e9f0ea,#11241a)}
+.map .bg{position:absolute;inset:0;width:100%;height:100%}
+.map .park{fill:light-dark(#cfe8d6,#1b3a29)}
+.map .river{fill:none;stroke:light-dark(#bcdcf2,#173246);stroke-width:7}
+.map .road{fill:none;stroke:light-dark(#d3dbd5,#22392d);stroke-width:5.5}
+.map .roadin{fill:none;stroke:light-dark(#fff,#2c473a);stroke-width:3.5}
+.map .lane{fill:none;stroke:light-dark(#fff,#2c473a);stroke-width:1.6}
+.here{position:absolute;left:50%;top:52%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#2f80ed;border:3px solid #fff;box-shadow:0 0 0 9px rgba(47,128,237,.22)}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:1}
+.pin i{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#9aa5a0;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);display:grid;place-items:center;transition:background .3s,width .3s,height .3s}
+.pin i span{transform:rotate(45deg);color:#fff;font-weight:800;font-size:13px;font-style:normal}
+.pin em{font-style:normal;font-size:11px;font-weight:700;line-height:1.3;background:var(--card);color:var(--ink);border-radius:6px;padding:1px 6px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pin.ringing i,.pin.part i{background:#e8a317}.pin.talking i{background:#2f80ed}.pin.bad i{background:#e5484d}.pin.none i{background:#9aa5a0}
+.pin.quiet em{visibility:hidden}
+.pin.below em{position:absolute;top:calc(100% + 3px)}
+.pin.good{z-index:2}.pin.good i{background:var(--green);width:40px;height:40px}.pin.good em{background:var(--green);color:#fff}
+@media (prefers-reduced-motion:no-preference){.pin.ringing i{animation:bob 1s ease-in-out infinite}@keyframes bob{50%{transform:rotate(-45deg) translate(2px,-2px)}}}
+.ticker{font-size:13px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:9px 12px;line-height:1.35;flex:none}
+.ticker q{quotes:"\201C" "\201D"}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .found{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:14px;padding:11px 12px;font-size:13.5px;display:grid;gap:4px}
 .found b{font-size:15.5px}
 .found a{font-weight:700}
@@ -252,7 +272,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   nav .links .code{display:none}
   .row{grid-template-columns:minmax(0,1fr)}
   .stack-list li{grid-template-columns:minmax(0,1fr);gap:2px}
-  .screen{height:520px}
+  .screen{height:560px}
+  .map{height:270px}
   .rlist li{grid-template-columns:34px minmax(0,1fr)}
   .rlist .act{grid-column:2;grid-row:auto}
 }
@@ -308,11 +329,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <div class="screen" id="screen" aria-live="polite">
         <div class="head">PhoneRound <small id="clock">Example</small></div>
         <div class="status">Asking 5 pharmacies for <b>Evorel 50</b></div>
-        <div class="call bad"><div class="top"><i class="dot"></i><b>Park View Pharmacy</b><span class="st">Due Thursday</span></div><div class="line">Out of stock, more on Thursday.</div></div>
-        <div class="call good"><div class="top"><i class="dot"></i><b>Station Road Chemist</b><span class="st">Held for you</span></div><div class="line">Pharmacist: <q>We can hold it until 6pm.</q></div></div>
-        <div class="call part"><div class="top"><i class="dot"></i><b>Late Night Pharmacy</b><span class="st">Only 1</span></div><div class="line">Has some, but not the full amount.</div></div>
-        <div class="call talking"><div class="top"><i class="dot"></i><b>Market Square Pharmacy</b><span class="st">Talking</span></div><div class="line"><q>Do you have Evorel 50 in stock today?</q></div></div>
-        <div class="call ringing"><div class="top"><i class="dot"></i><b>Health Centre Pharmacy</b><span class="st">Ringing</span></div></div>
+        <div class="map"><svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="62" y="8" width="30" height="24" rx="3" class="park"/><path d="M-5 78 C25 70 45 92 105 80" class="river"/><path d="M0 34H100M0 62H100M24 0V100M70 0V100M0 8L100 96" class="road"/><path d="M0 34H100M0 62H100M24 0V100M70 0V100M0 8L100 96" class="roadin"/><path d="M45 0V34M45 62V100M0 48H24M70 20H100" class="lane"/></svg><span class="here" title="You"></span><span class="pin bad" style="left:38%;top:40%" title="Park View Pharmacy"><em>Due Thu</em><i><span>1</span></i></span><span class="pin good" style="left:66%;top:46%" title="Station Road Chemist"><em>Held for you</em><i><span>2</span></i></span><span class="pin part" style="left:30%;top:74%" title="Late Night Pharmacy"><em>Only 1</em><i><span>3</span></i></span><span class="pin talking" style="left:74%;top:82%" title="Market Square Pharmacy"><em>Talking</em><i><span>4</span></i></span><span class="pin ringing" style="left:54%;top:22%" title="Health Centre Pharmacy"><em>Ringing</em><i><span>5</span></i></span></div>
+        <div class="ticker"><b>Station Road Chemist:</b> <q>We can hold it until 6pm.</q></div>
         <div class="found"><span class="simtag">Example</span><b>Found it at Station Road Chemist</b>On hold until 6pm, 0.3 mi away.</div>
       </div>
     </div>
@@ -614,6 +632,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
   // ---- demo data: fictional pharmacies, positions relative to a centre ----
   const CENTRE = [51.545, -0.062];
+  const MAPBG = document.querySelector(".map .bg").outerHTML;
+  // Move a pin's label under it when it would cover another label or pin
+  function untangle(map) {
+    const pins = [...map.querySelectorAll(".pin")].sort((a, b) => b.classList.contains("good") - a.classList.contains("good"));
+    pins.forEach(p => p.classList.remove("below", "quiet"));
+    const boxes = [];
+    const hit = (r, me) => boxes.some(([b, who]) => who !== me && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top);
+    pins.forEach(p => boxes.push([p.querySelector("i").getBoundingClientRect(), p]));
+    pins.forEach(p => {
+      const em = p.querySelector("em");
+      if (hit(em.getBoundingClientRect(), p)) p.classList.add("below");
+      if (hit(em.getBoundingClientRect(), p) && !p.classList.contains("good")) { p.classList.add("quiet"); return; }
+      boxes.push([em.getBoundingClientRect(), p]);
+    });
+  }
+  document.querySelectorAll(".map").forEach(untangle);
   const PHARMACIES = [
     ["High Street Pharmacy", "12 High Street", 51.539, -0.076, "020 7946 0100"],
     ["Station Road Chemist", "3 Station Road", 51.544, -0.0555, "020 7946 0101"],
@@ -710,10 +744,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     const seed = hash(med.toLowerCase() + pc);
     list.forEach((p, i) => { p.script = SCRIPTS[(seed + i) % SCRIPTS.length]; p.delay = 900 + ((seed >> i) % 5) * 500 + i * 250; });
 
-    screen.insertAdjacentHTML("beforeend", `<div class="status">Calling the <b>5 nearest open pharmacies</b> for <b>${esc(med)}</b> at the same time.</div>`);
-    screen.insertAdjacentHTML("beforeend", list.map((p, i) => `<div class="call ringing" id="c${i}">
+    screen.querySelector(".status").remove();
+    const k = Math.cos(here[0] * Math.PI / 180);
+    const off = list.map(p => [(p.lng - here[1]) * k, here[0] - p.lat]);
+    // Spread the pins round you in the order they really sit, so labels have room (the map isn't to scale)
+    const slots = [[22, 31], [76, 29], [84, 64], [60, 90], [17, 74]];
+    const order = off.map((o, i) => [Math.atan2(o[1], o[0]), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const turn = Math.floor(((Math.atan2(off[order[0]][1], off[order[0]][0]) + Math.PI) / (2 * Math.PI)) * 5) % 5;
+    const at = []; order.forEach((idx, k) => at[idx] = slots[(k + turn) % 5]);
+    screen.insertAdjacentHTML("beforeend", `<div class="status">Calling the <b>5 nearest open pharmacies</b> for <b>${esc(med)}</b> at once.</div>
+      <div class="map">${MAPBG}<span class="here" title="You"></span>${list.map((p, i) => `<span class="pin ringing" id="pin${i}" style="left:${at[i][0]}%;top:${at[i][1]}%" title="${esc(p.name)}"><em>Ringing</em><i><span>${i + 1}</span></i></span>`).join("")}</div>
+      <div class="ticker" id="ticker">Ringing 5 pharmacies…</div>
+      <div class="sr">${list.map((p, i) => `<div class="call ringing" id="c${i}">
       <div class="top"><i class="dot"></i><b>${esc(p.name)}</b><span class="st">Ringing</span></div>
-      <div class="line">${p.dist.toFixed(1)} mi · ${esc(p.phone)}</div></div>`).join(""));
+      <div class="line">${p.dist.toFixed(1)} mi · ${esc(p.phone)}</div></div>`).join("")}</div>`);
     $("clock").textContent = "Calling 5";
 
     const holdLater = laterTime();
@@ -724,7 +768,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
     await Promise.all(list.map(async (p, i) => {
       const el = $("c" + i), st = el.querySelector(".st"), line = el.querySelector(".line");
-      const set = (cls, s, l) => { el.className = "call " + cls; st.textContent = s; if (l != null) line.innerHTML = l; };
+      const pin = $("pin" + i);
+      const set = (cls, s, l) => {
+        el.className = "call " + cls; st.textContent = s; if (l != null) line.innerHTML = l;
+        pin.className = "pin " + (s === "No answer" ? "none" : cls); pin.querySelector("em").textContent = s;
+        if (l != null) $("ticker").innerHTML = `<b>${i + 1}. ${esc(p.name)}:</b> ${l}`;
+        untangle(pin.parentNode);
+      };
       await pace(p.delay);
       const s = p.script;
       p.result = {stock: s.stock, qty: s.qty, expected: s.expected, order: s.order, hold: null, transcript: []};
