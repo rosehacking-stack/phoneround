@@ -108,6 +108,19 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .patient h2{margin-top:12px}
 .patient p{margin-top:12px;font-size:17px;color:var(--soft);max-width:30em}
 .patient video{width:100%;border-radius:12px;border:2px solid var(--line);background:#000;display:block}
+.join{border-bottom:2px solid var(--line);background:var(--pink);color:var(--pinkInk)}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);align-items:start}
+.join .wrap>div>p{margin-top:12px;font-size:17px;max-width:30em}
+.join .count{font-weight:800;font-size:20px}
+.join form{gap:16px}
+.join #jstep1,.join #jstep2{display:grid;gap:16px}
+.join [hidden]{display:none!important}
+.chips{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}
+.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:999px;font-weight:500;cursor:pointer}
+.chips input{width:18px;min-height:18px;accent-color:#00754b;margin:0}
+.chips label:has(input:checked){background:var(--green);color:#fff;border-color:var(--green)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .video{background:#0b0b0b;color:#f2f7f4;border-bottom:2px solid var(--line)}
 .video .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);align-items:center}
 .video p{color:#b9c9c0;font-size:17px;margin-top:12px}
@@ -218,7 +231,7 @@ footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.patient .wrap,.split,.problem .wrap,.agent .wrap,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
+  .hero,.patient .wrap,.join .wrap,.split,.problem .wrap,.agent .wrap,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
@@ -250,6 +263,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <a class="logo" href="#top"><i></i>PhoneRound</a>
     <div class="links">
       <a href="#app">Try it</a>
+      <a href="#join">Join waitlist</a>
       <a href="#real">Real call</a>
       <a href="#how">How it works</a>
       <a href="#plan">Business plan</a>
@@ -320,6 +334,48 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <p><b>Jaden</b> has ADHD. We met him by chance at a café in London and asked about getting his medication during the shortage.</p>
     </div>
     <video controls preload="none" playsinline poster="patient.jpg?v=2" src="patient.mp4" aria-label="Interview with Jaden, who has ADHD, about finding his medication"></video>
+  </div>
+</section>
+
+<section class="join band" id="join">
+  <div class="wrap">
+    <div>
+      <h2>Want PhoneRound for real?</h2>
+      <p>Join the waitlist and we'll tell you when it's calling pharmacies near you. We're starting with HRT and ADHD medication.</p>
+      <p class="count" id="joincount" data-count="0">Be one of the first to join.</p>
+    </div>
+    <form class="panel" id="jform" novalidate>
+      <div id="jstep1">
+        <fieldset class="chips"><legend>What do you need help finding?</legend>
+          <label><input type="radio" name="medicine" value="HRT" required>HRT</label>
+          <label><input type="radio" name="medicine" value="ADHD medication">ADHD medication</label>
+          <label><input type="radio" name="medicine" value="Something else">Something else</label>
+        </fieldset>
+        <div class="row">
+          <label for="jarea">First part of your postcode <small>e.g. N1, not the full postcode</small><input id="jarea" name="area" maxlength="4" autocomplete="off" placeholder="N1"></label>
+          <label for="jemail">Email<input id="jemail" name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        </div>
+        <label class="tick" for="jok"><input type="checkbox" id="jok" name="consent" value="yes">You can email me about PhoneRound. I can ask to be removed at any time.</label>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <p class="err" id="jerr" role="alert"></p>
+        <button class="go" type="submit" id="jnext">Next</button>
+      </div>
+      <div id="jstep2" hidden>
+        <fieldset class="chips"><legend>One quick question: how do you find your medicine now?</legend>
+          <label><input type="radio" name="finds_it_now" value="I ring round pharmacies">I ring round</label>
+          <label><input type="radio" name="finds_it_now" value="I go from pharmacy to pharmacy">I go from one to another</label>
+          <label><input type="radio" name="finds_it_now" value="I wait for my usual pharmacy">I wait for my usual one</label>
+          <label><input type="radio" name="finds_it_now" value="Someone else does it for me">Someone does it for me</label>
+        </fieldset>
+        <button class="go" type="submit" id="jgo">Join the waitlist</button>
+        <p class="err" id="jerr2" role="alert"></p>
+      </div>
+      <div id="jdone" role="status" hidden>
+        <h3>You're on the list. Thank you!</h3>
+        <p>We'll email you when PhoneRound is calling pharmacies near you. Know someone who rings round for their medicine? Send them this page.</p>
+      </div>
+      <p class="note">We only use this to tell you about PhoneRound. Please don't include health details beyond the boxes above.</p>
+    </form>
   </div>
 </section>
 
@@ -695,10 +751,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     if (holder) {
       screen.insertAdjacentHTML("beforeend", `<div class="found"><span class="simtag">Simulated result</span><b>Found it at ${esc(holder.name)}</b>
         They're holding it under ${esc(name)} until ${holder.result.hold}. ${holder.result.deliver ? `They can deliver it ${holder.result.deliver}.` : holder.result.deliver === false ? "They don't deliver, so collect it." : ""} ${holder.dist.toFixed(1)} mi away, open 24 hours.
-        <a href="#results">See all results</a></div>`);
+        <a href="#results">See all results</a> · <a href="#join">Want it for real? Join the waitlist</a></div>`);
     } else {
       screen.insertAdjacentHTML("beforeend", `<div class="found"><span class="simtag">Simulated result</span><b>${best.result.stock === "partial" ? "Partly in stock nearby" : "Nobody has it right now"}</b>
-        ${best.result.stock === "partial" ? `${esc(best.name)} has ${best.result.qty}.` : "Some can order it in."} <a href="#results">See all results</a></div>`);
+        ${best.result.stock === "partial" ? `${esc(best.name)} has ${best.result.qty}.` : "Some can order it in."} <a href="#results">See all results</a> · <a href="#join">Join the waitlist</a></div>`);
     }
     screen.scrollTop = screen.scrollHeight;
 
@@ -862,6 +918,36 @@ document.getElementById("skip").addEventListener("click", () => {
   v.readyState >= 1 ? go() : (v.addEventListener("loadedmetadata", go, { once: true }), v.load());
   v.scrollIntoView({ block: "center" });
 });
+
+{
+  // ---- waitlist ----
+  const $ = id => document.getElementById(id);
+  const WAITLIST = "https://formspree.io/f/xdezwzao";
+  const jc = $("joincount"), jn = +jc.dataset.count;
+  if (jn > 0) jc.textContent = `${jn} ${jn === 1 ? "person has" : "people have"} joined so far.`;
+  const jf = $("jform");
+  jf.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!$("jstep1").hidden) {
+      const med = jf.querySelector("[name=medicine]:checked"), mail = $("jemail").value.trim();
+      $("jarea").value = $("jarea").value.trim().toUpperCase().split(/\s+/)[0];
+      const miss = [!med && "what you need", !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) && "a valid email", !$("jok").checked && "your OK to email you"].filter(Boolean);
+      if (miss.length) return void ($("jerr").textContent = "Please add " + miss.join(", ").replace(/, ([^,]*)$/, " and $1") + ".");
+      $("jerr").textContent = ""; $("jstep1").hidden = true; $("jstep2").hidden = false;
+      return;
+    }
+    $("jgo").disabled = true; $("jgo").textContent = "Joining…"; $("jerr2").textContent = "";
+    const data = new FormData(jf); data.append("_subject", "New PhoneRound waitlist sign-up");
+    try {
+      const r = await fetch(WAITLIST, {method: "POST", body: data, headers: {Accept: "application/json"}});
+      if (!r.ok) throw new Error(r.status);
+      $("jstep2").hidden = true; $("jdone").hidden = false;
+    } catch (err) {
+      $("jerr2").textContent = "Sorry, that didn't send. Please check your connection and try again.";
+      $("jgo").disabled = false; $("jgo").textContent = "Join the waitlist";
+    }
+  });
+}
 </script>
 </body>
 </html>
