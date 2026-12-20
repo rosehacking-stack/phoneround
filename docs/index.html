@@ -103,6 +103,11 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .found a{font-weight:700}
 .found .simtag{justify-self:start;margin:0;font-size:12px;background:var(--bg);color:var(--ink)}
 
+.patient{border-bottom:2px solid var(--line);background:color-mix(in srgb,var(--green) 9%,var(--bg))}
+.patient .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,48px);align-items:center}
+.patient h2{margin-top:12px}
+.patient p{margin-top:12px;font-size:17px;color:var(--soft);max-width:30em}
+.patient video{width:100%;border-radius:12px;border:2px solid var(--line);background:#000;display:block}
 .video{background:#0b0b0b;color:#f2f7f4;border-bottom:2px solid var(--line)}
 .video .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,48px);align-items:center}
 .video p{color:#b9c9c0;font-size:17px;margin-top:12px}
@@ -213,7 +218,7 @@ footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.split,.problem .wrap,.agent .wrap,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
+  .hero,.patient .wrap,.split,.problem .wrap,.agent .wrap,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
@@ -304,6 +309,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <h2 id="rtitle">Results</h2>
     <ol class="rlist" id="rlist"></ol>
     <p class="disc">PhoneRound only checks stock. It isn't medical advice: if nobody has your medicine, ask your prescriber about alternatives. Take your prescription with you when you collect.</p>
+  </div>
+</section>
+
+<section class="patient band" id="patient">
+  <div class="wrap">
+    <div>
+      <span class="simtag">Real patient</span>
+      <h2>"It took me a month to find it."</h2>
+      <p><b>Jaden</b> has ADHD. We met him by chance at a café in London and asked about getting his medication during the shortage.</p>
+    </div>
+    <video controls preload="none" playsinline poster="patient.jpg" src="patient.mp4" aria-label="Interview with Jaden, who has ADHD, about finding his medication"></video>
   </div>
 </section>
 
