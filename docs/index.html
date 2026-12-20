@@ -353,11 +353,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
           <label><input type="radio" name="medicine" value="ADHD medication">ADHD medication</label>
           <label><input type="radio" name="medicine" value="Something else">Something else</label>
         </fieldset>
-        <div class="row">
-          <label for="jarea">First part of your postcode <small>e.g. N1, not the full postcode</small><input id="jarea" name="area" maxlength="4" autocomplete="off" placeholder="N1"></label>
-          <label for="jemail">Email<input id="jemail" name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
-        </div>
-        <label class="tick" for="jok"><input type="checkbox" id="jok" name="consent" value="yes">You can email me about PhoneRound. I can ask to be removed at any time.</label>
+        <label for="jarea">First part of your postcode <small>e.g. N1, not the full postcode</small><input id="jarea" name="area" maxlength="4" autocomplete="off" placeholder="N1" style="max-width:200px"></label>
+        <fieldset class="chips"><legend>How should we reach you?</legend>
+          <label><input type="radio" name="contact_by" value="WhatsApp" checked>WhatsApp</label>
+          <label><input type="radio" name="contact_by" value="Email">Email</label>
+        </fieldset>
+        <label for="jwa" id="jwal">WhatsApp number<input id="jwa" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="07700 900123"></label>
+        <label for="jemail" id="jemaill" hidden>Email<input id="jemail" name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label class="tick" for="jok"><input type="checkbox" id="jok" name="consent" value="yes"><span id="joktext">You can message me on WhatsApp about PhoneRound. I can ask to be removed at any time.</span></label>
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <p class="err" id="jerr" role="alert"></p>
         <button class="go" type="submit" id="jnext">Next</button>
@@ -374,7 +377,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       </div>
       <div id="jdone" role="status" hidden>
         <h3>You're on the list. Thank you!</h3>
-        <p>We'll email you when PhoneRound is calling pharmacies near you. Know someone who rings round for their medicine? Send them this page.</p>
+        <p>We'll let you know when PhoneRound is calling pharmacies near you. Know someone who rings round for their medicine? Send them this page.</p>
       </div>
       <p class="note">We only use this to tell you about PhoneRound. Please don't include health details beyond the boxes above.</p>
     </form>
@@ -476,7 +479,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <ul class="why">
           <li><b>Clinics</b> We contact them directly, starting with menopause and ADHD clinics.</li>
           <li><b>Pharmacies</b> We visit in person. They get a customer who's ready to collect, and only one is asked to hold stock.</li>
-          <li><b>Patients</b> Their clinic sends them a link. Menopause groups can share it too.</li>
+          <li><b>Patients</b> Their clinic sends them a link, and support groups for menopause and ADHD can share it. Later, they can ask and get results on WhatsApp.</li>
         </ul>
       </div>
       <div>
@@ -943,12 +946,21 @@ document.getElementById("skip").addEventListener("click", () => {
   const jc = $("joincount"), jn = +jc.dataset.count;
   if (jn > 0) jc.textContent = `${jn} ${jn === 1 ? "person has" : "people have"} joined so far.`;
   const jf = $("jform");
+  const byWA = () => jf.querySelector("[name=contact_by]:checked").value === "WhatsApp";
+  jf.querySelectorAll("[name=contact_by]").forEach(r => r.addEventListener("change", () => {
+    const wa = byWA();
+    $("jwal").hidden = !wa; $("jemaill").hidden = wa;
+    (wa ? $("jemail") : $("jwa")).value = "";
+    $("joktext").textContent = wa ? "You can message me on WhatsApp about PhoneRound. I can ask to be removed at any time."
+                                  : "You can email me about PhoneRound. I can ask to be removed at any time.";
+  }));
   jf.addEventListener("submit", async e => {
     e.preventDefault();
     if (!$("jstep1").hidden) {
-      const med = jf.querySelector("[name=medicine]:checked"), mail = $("jemail").value.trim();
+      const med = jf.querySelector("[name=medicine]:checked"), mail = $("jemail").value.trim(), wa = byWA();
+      const num = $("jwa").value.replace(/[\s()-]/g, "");
       $("jarea").value = $("jarea").value.trim().toUpperCase().split(/\s+/)[0];
-      const miss = [!med && "what you need", !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) && "a valid email", !$("jok").checked && "your OK to email you"].filter(Boolean);
+      const miss = [!med && "what you need", wa ? !/^(\+?\d{10,15})$/.test(num) && "a valid WhatsApp number" : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) && "a valid email", !$("jok").checked && (wa ? "your OK to message you" : "your OK to email you")].filter(Boolean);
       if (miss.length) return void ($("jerr").textContent = "Please add " + miss.join(", ").replace(/, ([^,]*)$/, " and $1") + ".");
       $("jerr").textContent = ""; $("jstep1").hidden = true; $("jstep2").hidden = false;
       return;
