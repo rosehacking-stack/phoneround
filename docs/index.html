@@ -152,6 +152,18 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .why li{font-size:17px;padding:14px 0;border-top:2px solid var(--line)}
 .why li:last-child{border-bottom:2px solid var(--line)}
 .why b{display:block;font-size:19px}
+.flow{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:38px;counter-reset:f}
+.flow>li{position:relative;counter-increment:f;border:2px solid var(--line);border-radius:12px;padding:16px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.flow>li::before{content:counter(f);width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center}
+.flow>li+li::after{content:"\2192";position:absolute;left:-33px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:800;line-height:1}
+.flow b{font-size:18px;line-height:1.2}
+.flow small{color:var(--soft);font-size:14.5px;line-height:1.35}
+.flow .hl{background:var(--pink);color:var(--pinkInk)}
+.flow .hl small{color:inherit}
+.pills{display:flex;flex-direction:column;gap:6px}
+.pill{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:999px;padding:3px 10px;width:fit-content}
+.pill{white-space:nowrap}
+@media(max-width:1200px) and (min-width:901px){.flow{gap:26px}.flow>li{padding:12px}.flow>li+li::after{left:-23px;font-size:20px}.flow b{font-size:16px}.pill{font-size:12.5px;padding:2px 8px}}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-top:28px}
 .step{padding:20px 18px;border-right:2px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .step:last-child{border-right:0}
@@ -205,6 +217,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:minmax(0,1fr);gap:34px;max-width:420px}
+  .flow>li+li::after{content:"\2193";left:50%;top:-32px;transform:translateX(-50%)}
   .step{border-right:0;border-bottom:2px solid var(--line)}
   .step:last-child{border-bottom:0}
   .stages li{border-right:0;border-bottom:2px solid var(--line)}
@@ -314,13 +328,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div>
       <h2>Why does it have to phone?</h2>
-      <p style="margin-top:14px">Because no single website or chatbot can see what's on every pharmacy's shelf. The reliable way to find out is to ask.</p>
+      <p style="margin-top:14px">Because no website can see every pharmacy's shelf. The only sure way is to ask.</p>
     </div>
     <ul class="why">
-      <li><b>Pharmacies are separate businesses.</b> They range from big chains to single local shops, and each one keeps track of its own stock.</li>
-      <li><b>There's no shared system.</b> Nothing shows the public which pharmacies have a medicine right now.</li>
-      <li><b>So people ring round.</b> During shortages, like ADHD medication, HRT and some antibiotics, patients call one pharmacy after another with the same question.</li>
-      <li><b>Some won't even be open.</b> Hours differ by pharmacy and by day, so evenings and weekends are harder still. PhoneRound only calls the ones open now.</li>
+      <li><b>Every pharmacy is separate</b> Each one keeps track of its own stock.</li>
+      <li><b>No shared system</b> Nothing shows who has what right now.</li>
+      <li><b>So people ring round</b> One pharmacy after another, during shortages like HRT and ADHD medication.</li>
+      <li><b>Opening hours vary</b> PhoneRound only calls the ones open now.</li>
     </ul>
   </div>
 </section>
@@ -328,8 +342,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="band" id="how">
   <div class="wrap">
     <h2>How it works</h2>
-    <p class="sub">You give it one request. PhoneRound plans and carries out the rest, and reports back live as each call ends.</p>
-    <div class="steps" id="steps"></div>
+    <p class="sub">One request. Five calls at once. One pharmacy holds it for you.</p>
+    <ol class="flow" aria-label="How PhoneRound works, step by step">
+      <li><b>You ask</b><small>Medicine, postcode and your name</small></li>
+      <li><b>Finds 5 open pharmacies</b><small>The nearest ones open right now</small></li>
+      <li><b>Calls all 5 at once</b>
+        <span class="pills"><span class="pill good"><i class="dot"></i>In stock</span><span class="pill part"><i class="dot"></i>Only 10</span><span class="pill bad"><i class="dot"></i>Due Thursday</span><span class="pill"><i class="dot"></i>No answer</span></span></li>
+      <li class="hl"><b>Holds it for you</b><small>The first one that has it, under your name</small></li>
+      <li><b>Delivery?</b>
+        <span class="pills"><span class="pill good"><i class="dot"></i>They deliver</span><span class="pill"><i class="dot"></i>You collect</span></span></li>
+    </ol>
   </div>
 </section>
 
@@ -486,7 +508,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     ["Reads the answers", "Works out what each pharmacist meant: in stock, some left, due Thursday, can order it."],
     ["Holds one for you", "The first pharmacy that has it is asked to hold it under your name, and whether it can deliver. You get a ranked list of who said what."],
   ];
-  $("steps").innerHTML = steps.map(([t, d], i) => `<div class="step"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
+  if ($("steps")) $("steps").innerHTML = steps.map(([t, d], i) => `<div class="step"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
   const stack = [
     ["ASI:One", "Where people meet the agent. It speaks the Chat Protocol, so ASI:One can find and call it."],
     ["Agentverse", "Hosts the agent 24/7 with a public profile and example prompts."],
