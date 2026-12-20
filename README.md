@@ -62,7 +62,8 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 Free for patients and pharmacies. Clinics and apps pay per search. This is a plan: there
 are no customers or partners yet.
 
-- **First customers:** private menopause clinics, starting with HRT.
+- **First use case:** HRT and ADHD medication.
+- **First customers:** private menopause and ADHD clinics.
 - **Price to test:** £1 to £2 a search. Five calls cost us about 30p at Twilio's list
   prices, plus the AI and its voice.
 - **Month 1:** prove it works with one clinic and 10 pharmacies that agree to take calls.
