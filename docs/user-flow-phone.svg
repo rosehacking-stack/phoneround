@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 858" role="img" aria-label="User flow. The patient, or later clinic staff, asks for a medicine. PhoneRound finds the five nearest open pharmacies and rings them at the same time. Pharmacists check their shelves. PhoneRound asks one to hold it and whether it can be delivered. The pharmacy puts it aside. The patient sees who has it, then collects it, or the pharmacy delivers it, or a courier picks it up." font-family="Schibsted Grotesk,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><rect x="1.500" y="1.500" width="357" height="855" rx="14" fill="#fff" stroke="#0b0b0b" stroke-width="3"/>
+<rect x="16" y="16" width="328" height="84" rx="12" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="48" font-size="14" font-weight="800" fill="#0b0b0b">Patient</text>
+<text x="32" y="74" font-size="16" font-weight="600" fill="#0b0b0b">Types a medicine, postcode and name</text>
+<path d="M180.0 102v13m-6 -6l6 7l6 -7" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="122" width="328" height="84" rx="12" fill="#00754b" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="154" font-size="14" font-weight="800" fill="#fff">PhoneRound</text>
+<text x="32" y="180" font-size="16" font-weight="600" fill="#fff">Finds the 5 nearest open pharmacies</text>
+<path d="M180.0 208v13m-6 -6l6 7l6 -7" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="228" width="328" height="84" rx="12" fill="#00754b" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="260" font-size="14" font-weight="800" fill="#fff">PhoneRound</text>
+<text x="32" y="286" font-size="17" font-weight="600" fill="#fff">Rings all 5 at the same time</text>
+<path d="M180.0 314v13m-6 -6l6 7l6 -7" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="334" width="328" height="84" rx="12" fill="#d5f0e3" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="366" font-size="14" font-weight="800" fill="#0b0b0b">Pharmacies</text>
+<text x="32" y="392" font-size="17" font-weight="600" fill="#0b0b0b">Pharmacists check their shelves</text>
+<path d="M180.0 420v13m-6 -6l6 7l6 -7" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="440" width="328" height="84" rx="12" fill="#00754b" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="464" font-size="14" font-weight="800" fill="#fff">PhoneRound</text>
+<text x="32" y="487" font-size="17" font-weight="600" fill="#fff">Asks one to hold it,</text>
+<text x="32" y="508" font-size="17" font-weight="600" fill="#fff">and if it can be delivered</text>
+<path d="M180.0 526v13m-6 -6l6 7l6 -7" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="546" width="328" height="84" rx="12" fill="#d5f0e3" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="578" font-size="14" font-weight="800" fill="#0b0b0b">Pharmacies</text>
+<text x="32" y="604" font-size="16" font-weight="600" fill="#0b0b0b">Puts it aside under the patient&#x27;s name</text>
+<path d="M180.0 632v13m-6 -6l6 7l6 -7" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="652" width="328" height="84" rx="12" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="684" font-size="14" font-weight="800" fill="#0b0b0b">Patient</text>
+<text x="32" y="710" font-size="17" font-weight="600" fill="#0b0b0b">Sees who has it, and until when</text>
+<path d="M180.0 738v13m-6 -6l6 7l6 -7" fill="none" stroke="#0b0b0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="758" width="328" height="84" rx="12" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="2.500"/><text x="32" y="782" font-size="14" font-weight="800" fill="#0b0b0b">Patient</text>
+<text x="32" y="805" font-size="17" font-weight="600" fill="#0b0b0b">Collects it, or the pharmacy</text>
+<text x="32" y="826" font-size="16" font-weight="600" fill="#0b0b0b">delivers, or a courier picks it up</text>
+</svg>

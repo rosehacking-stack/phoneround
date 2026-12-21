@@ -1,27 +1,43 @@
 # PhoneRound 📞💊
 
-**An AI agent that does the pharmacy phone-around for you.**
+**An AI agent that rings pharmacies for you, finds one that has your medicine, and gets it held under your name.**
 
-During UK medicine shortages (ADHD medication, HRT, some antibiotics), patients
-phone pharmacy after pharmacy asking "do you have it?". Live stock isn't online,
-so no chatbot can answer. PhoneRound actually **phones the pharmacies**, in
-parallel, and asks the first one that has it to **hold it for you**.
+[![A real PhoneRound call. Click to watch](docs/demo.jpg)](https://rosehacking-stack.github.io/phoneround/demo.mp4#t=71)
+
+**[▶ Watch it make a real phone call](https://rosehacking-stack.github.io/phoneround/demo.mp4#t=71)** · **[Try it](https://rosehacking-stack.github.io/phoneround/)** · **[Chat to the agent](https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile)** · **[Business plan](https://rosehacking-stack.github.io/phoneround/plan.html)**
+
+Built by a GP who sees patients ring pharmacy after pharmacy during the HRT and ADHD
+medication shortages.
+
+## What works today
+
+| | | How we know |
+|---|---|---|
+| Rings a real phone, talks and listens | ✅ | Real calls to our own phones. [Watch one](https://rosehacking-stack.github.io/phoneround/demo.mp4#t=71) |
+| Understands the spoken answer and gets it held | ✅ | Same call: "three boxes left", held until 6 |
+| Rings five pharmacies at once, and asks only one to hold it | ✅ | One real call and four simulated ones |
+| Asks about delivery, or if a courier can collect | ✅ | Automated tests of the call. The courier question is new |
+| Finds real pharmacies open near you | ✅ | NHS pharmacy data, through the NHS's test service |
+| Chat to it in ASI:One | ✅ | [Live on Agentverse, 24/7](https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile) |
+| Rings real pharmacies | 🔒 | Built, but switched off until pharmacies agree to take part |
+
+In our calls we play the pharmacist, because we won't test an AI on busy pharmacies without
+asking them first. The public website and the 24/7 agent are practice versions: they show the
+whole journey with simulated calls and made-up pharmacies, so anyone can try them at any time.
+In the video the call is real. The app screen beside it was filmed separately and lined up.
+
+## Who does what
+
+![User flow: the patient asks, PhoneRound finds and rings five pharmacies, one holds the medicine, and the patient collects it or gets it delivered](docs/user-flow.svg)
 
 ## Try it
 
-| | |
-|---|---|
-| **Website** | [rosehacking-stack.github.io/phoneround](https://rosehacking-stack.github.io/phoneround/) |
-| **Live agent (hosted on Agentverse, 24/7)** | [PhoneRound on Agentverse](https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile) |
-| **Agent address** | `agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk` |
-| **ASI:One demo chat** | _add shared chat link_ |
-| **Demo video** | _add link_ |
+Ask the [website](https://rosehacking-stack.github.io/phoneround/) or the [agent](https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile):
+*"Find Elvanse 30mg near E8 1DY, my name is Emma Clarke"* (any UK postcode works).
 
-Ask it: *"Find Elvanse 30mg near E8 1DY, my name is Emma Clarke"* (any UK postcode works).
+Agent address: `agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk`
 
-The hosted agent uses simulated pharmacists and fictional pharmacies placed
-around your postcode, so it works for anyone, any time. Running `agent.py`
-yourself adds real Twilio phone calls and real NHS pharmacy data.
+To make it ring your own phone, follow the set-up steps below.
 
 ## Why phone calls?
 
@@ -98,7 +114,12 @@ idea grew out of *Sidekick*, an earlier hackathon project of ours (a phone
 assistant for older people). PhoneRound itself was written from scratch for
 this hackathon.
 
-## 1. Set up (Python 3.10+ required, tested on 3.15)
+## Run it yourself
+
+<details>
+<summary>Set-up steps: terminal, Agentverse, real phone calls and NHS data</summary>
+
+### 1. Set up (Python 3.10+ required, tested on 3.15)
 
 ```bash
 cd phoneround
@@ -111,7 +132,7 @@ cp .env.example .env
 Edit `.env`: set `AGENT_SEED` to a long random phrase. Add `ASI1_API_KEY` from
 https://asi1.ai/dashboard/api-keys.
 
-## 2. Try it in the terminal (mock calls, demo pharmacies)
+### 2. Try it in the terminal (mock calls, demo pharmacies)
 
 ```bash
 python try_local.py "I need Elvanse 30mg, 30 capsules, I'm in E8 1DY, name Emma Clarke"
@@ -120,7 +141,7 @@ python try_local.py "I need Elvanse 30mg, 30 capsules, I'm in E8 1DY, name Emma 
 The demo pharmacies are open 24/7, so this works at any hour. Real NHS data
 uses each pharmacy's real opening times.
 
-## 3. Put it on Agentverse and chat in ASI:One
+### 3. Put it on Agentverse and chat in ASI:One
 
 ```bash
 python agent.py
@@ -135,7 +156,7 @@ python agent.py
 
 Keep `agent.py` running while you demo.
 
-## 4. Real phone calls (Twilio)
+### 4. Real phone calls (Twilio)
 
 1. Make a Twilio account, buy a UK number (trial credit covers it), and copy
    the Account SID and Auth Token.
@@ -161,7 +182,7 @@ Keep `agent.py` running while you demo.
 `DEMO_CALL_NUMBERS` set, calls go to those numbers even when the pharmacy
 names come from the real NHS data.
 
-## 5. Real NHS pharmacy data
+### 5. Real NHS pharmacy data
 
 1. Make a developer account at https://onboarding.prod.api.platform.nhs.uk/
 2. **Environment access → Add new application → Integration test → Add APIs
@@ -177,7 +198,7 @@ Bank holiday hours replace the usual ones.
 Unless calls to real pharmacies are switched on, PhoneRound only lists the real
 pharmacies. It never shows a simulated answer against a real pharmacy's name.
 
-## Agentverse README (paste into the agent's profile)
+### Agentverse README (paste into the agent's profile)
 
 > **PhoneRound: finds a pharmacy that actually has your medicine in stock**
 >
@@ -197,14 +218,15 @@ pharmacies. It never shows a simulated answer against a real pharmacy's name.
 >
 > Tags: pharmacy, medicine shortage, NHS, prescription, UK, healthcare, phone calls
 
+</details>
+
 ## Ethics and limits
 
 - The AI **says it's an AI** at the start of every call.
 - It shares the **minimum**: the medicine and, only for a hold, a name.
 - It asks **one** pharmacy to hold stock, not all of them.
 - It doesn't give medical advice. It checks stock.
-- The demo pharmacies are fictional. Stock answers come from real phone calls
-  (or simulated ones in mock mode).
+- It **never rings a real pharmacy** unless that's deliberately switched on.
 
 ## Ideas for next steps
 

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 936" role="img" aria-label="User flow. The patient, or later clinic staff, asks for a medicine. PhoneRound finds the five nearest open pharmacies and rings them at the same time. Pharmacists check their shelves. PhoneRound asks one to hold it and whether it can be delivered. The pharmacy puts it aside. The patient sees who has it, then collects it, or the pharmacy delivers it, or a courier picks it up." font-family="Schibsted Grotesk,-apple-system,Segoe UI,Helvetica,Arial,sans-serif"><title>PhoneRound user flow</title><defs><marker id="m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b0b0b"/></marker></defs><rect x="1.500" y="1.500" width="997" height="933" rx="16" fill="#fff" stroke="#0b0b0b" stroke-width="3"/>
+<rect x="10" y="14" width="196" height="856" rx="10" fill="#f4f7f5"/>
+<rect x="20.0" y="22" width="176" height="40" rx="20" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="2.5"/><text x="108.0" y="48" text-anchor="middle" font-size="19" font-weight="800" fill="#0b0b0b">Patient</text>
+<rect x="216.0" y="22" width="176" height="40" rx="20" fill="#ffe7b8" stroke="#0b0b0b" stroke-width="2.5"/><text x="304.0" y="48" text-anchor="middle" font-size="19" font-weight="800" fill="#0b0b0b">Clinic staff</text>
+<rect x="402" y="14" width="196" height="856" rx="10" fill="#f4f7f5"/>
+<rect x="412.0" y="22" width="176" height="40" rx="20" fill="#00754b" stroke="#0b0b0b" stroke-width="2.5"/><text x="500.0" y="48" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">PhoneRound</text>
+<rect x="608.0" y="22" width="176" height="40" rx="20" fill="#d5f0e3" stroke="#0b0b0b" stroke-width="2.5"/><text x="696.0" y="48" text-anchor="middle" font-size="19" font-weight="800" fill="#0b0b0b">Pharmacies</text>
+<rect x="794" y="14" width="196" height="856" rx="10" fill="#f4f7f5"/>
+<rect x="804.0" y="22" width="176" height="40" rx="20" fill="#d6e6fb" stroke="#0b0b0b" stroke-width="2.5"/><text x="892.0" y="48" text-anchor="middle" font-size="19" font-weight="800" fill="#0b0b0b">Courier</text>
+<path d="M108.0 156V172H500.0V189" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M304.0 156V172H500.0V189" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#m)"/>
+<path d="M500.0 254V287" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M500.0 352V368H696.0V385" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M696.0 450V466H500.0V483" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M500.0 548V564H696.0V581" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M696.0 646V662H108.0V679" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M108.0 744V777" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M108.0 744V760H696.0V777" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<path d="M108.0 744V760H892.0V777" fill="none" stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"  marker-end="url(#m)"/>
+<rect x="20.0" y="94" width="176" height="62" rx="10" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="108.0" y="120.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Types a medicine,</text>
+<text x="108.0" y="141.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">postcode and name</text>
+<rect x="216.0" y="94" width="176" height="62" rx="10" fill="#ffe7b8" stroke="#0b0b0b" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="304.0" y="120.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Or staff search</text>
+<text x="304.0" y="141.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">for a patient</text>
+<text x="304.0" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#3d4a44">Planned</text>
+<rect x="412.0" y="192" width="176" height="62" rx="10" fill="#00754b" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="500.0" y="218.5" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Finds the 5 nearest</text>
+<text x="500.0" y="239.5" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">open pharmacies</text>
+<rect x="412.0" y="290" width="176" height="62" rx="10" fill="#00754b" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="500.0" y="316.5" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Rings all 5</text>
+<text x="500.0" y="337.5" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">at the same time</text>
+<rect x="608.0" y="388" width="176" height="62" rx="10" fill="#d5f0e3" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="696.0" y="414.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Pharmacists check</text>
+<text x="696.0" y="435.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">their shelves</text>
+<rect x="412.0" y="486" width="176" height="62" rx="10" fill="#00754b" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="500.0" y="512.5" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Asks one to hold it.</text>
+<text x="500.0" y="533.5" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Can it be delivered?</text>
+<rect x="608.0" y="584" width="176" height="62" rx="10" fill="#d5f0e3" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="696.0" y="610.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Puts it aside under</text>
+<text x="696.0" y="631.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">the patient&#x27;s name</text>
+<rect x="20.0" y="682" width="176" height="62" rx="10" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="108.0" y="708.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Sees who has it,</text>
+<text x="108.0" y="729.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">and until when</text>
+<rect x="20.0" y="780" width="176" height="62" rx="10" fill="#ffd6e0" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="108.0" y="817.0" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Collects it</text>
+<rect x="608.0" y="780" width="176" height="62" rx="10" fill="#d5f0e3" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="696.0" y="817.0" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Or delivers it</text>
+<rect x="804.0" y="780" width="176" height="62" rx="10" fill="#d6e6fb" stroke="#0b0b0b" stroke-width="2.5" />
+<text x="892.0" y="806.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">Or a courier</text>
+<text x="892.0" y="827.5" text-anchor="middle" font-size="17" font-weight="600" fill="#0b0b0b">picks it up</text>
+<rect x="20" y="876" width="960" height="42" rx="21" fill="#0b0b0b"/><text x="500.0" y="904" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">The patient gets their medicine</text></svg>
