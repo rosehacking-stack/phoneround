@@ -73,6 +73,31 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
                                   ▼ 6. ranked results + live progress back in the chat
 ```
 
+## More languages, more countries
+
+Medicine shortages aren't only a UK problem, and almost every pharmacy has a phone. We're starting in
+the UK, but PhoneRound isn't tied to it.
+
+**Languages: the understanding already works.** We tested the ASI:One model that PhoneRound uses:
+
+| Test | Languages it understood |
+|---|---|
+| A patient asking for a medicine | Spanish, Polish, French, Arabic, Urdu, Chinese |
+| A pharmacist saying if it's in stock | Spanish, French, German, Polish, Italian |
+| A pharmacist saying if they'll hold it | Spanish, French, German |
+
+So someone could ask in Urdu while PhoneRound speaks English to the pharmacy. These were written tests.
+Today PhoneRound still speaks and replies in English, so the next step is translating its lines.
+
+**Countries: what stays and what changes**
+
+| Stays the same | Changes for each country |
+|---|---|
+| Calling several pharmacies at once | Where the list of pharmacies comes from |
+| Understanding the answers | Postcode or zip code lookup |
+| Asking one pharmacy to hold it | The language and voice on the call |
+| Ranking and reporting back | Medicine names, and local rules on calls, privacy and prescriptions |
+
 ## Under the hood
 
 ![PhoneRound system diagram: the website and ASI:One reach one Python engine, which understands, finds, calls, holds and reports, using the ASI:One model, pharmacy data, a voice server and Twilio.](docs/architecture.svg)
