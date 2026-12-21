@@ -232,9 +232,6 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .split>div+div{border-left:2px solid var(--line)}
 .dark{background:#0b0b0b;color:#f2f7f4}
 .dark span{color:#b9c9c0}
-.promise{display:grid;gap:14px;margin-top:20px}
-.promise div{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
-.promise div::before{content:"";width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--green);box-shadow:inset 0 0 0 6px color-mix(in srgb,#fff 70%,var(--green))}
 .case{background:var(--pink);color:var(--pinkInk);border:2px solid var(--line);border-radius:8px;padding:clamp(18px,2.4vw,28px);margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,48px)}
 .case h3{grid-column:1/-1;font-size:24px}
 .case p{font-size:17px;max-width:46em;margin-top:10px}
@@ -483,19 +480,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <p class="err" id="yerr" role="alert"></p>
       </form>
       <div class="got" id="ygot" role="status" hidden></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="inside" style="border-block:2px solid var(--line)">
-  <div class="wrap">
-    <h2>Built to be responsible</h2>
-    <div class="promise">
-      <div><span><b>It says it's an AI.</b> Every call opens by saying it's an AI assistant ringing for a patient.</span></div>
-      <div><span><b>It shares the minimum.</b> The medicine, and a name only when asking for a hold.</span></div>
-      <div><span><b>It asks one pharmacy to hold it.</b> Holding stock at five pharmacies would be unfair to other patients.</span></div>
-      <div><span><b>It gives no medical advice.</b> It checks stock. Questions about alternatives go to your prescriber.</span></div>
-      <div><span><b>It never rings real pharmacies by accident.</b> Real calls only go to numbers set up for testing unless that's deliberately switched on.</span></div>
     </div>
   </div>
 </section>
