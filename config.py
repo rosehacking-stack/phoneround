@@ -60,8 +60,8 @@ DEMO_CALL_NUMBERS = _list("DEMO_CALL_NUMBERS")
 # Only set this to true when you really mean to phone real pharmacies.
 ALLOW_REAL_PHARMACY_CALLS = _bool("ALLOW_REAL_PHARMACY_CALLS", False)
 
-# The voice on real calls. "Polly.Amy-Neural" or "Polly.Amy" are simpler fallbacks.
-TWILIO_VOICE = os.getenv("TWILIO_VOICE", "Polly.Amy-Generative")
+# The voice on real calls. "Polly.Amy-Generative" or "Polly.Amy-Neural" are fallbacks.
+TWILIO_VOICE = os.getenv("TWILIO_VOICE", "Google.en-GB-Chirp3-HD-Aoede")
 
 # Live-call button on the website (rings DEMO_CALL_NUMBERS only)
 WEB_ORIGINS = [o.strip() for o in os.getenv(

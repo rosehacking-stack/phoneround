@@ -17,7 +17,7 @@ parallel, and asks the first one that has it to **hold it for you**.
 | **ASI:One demo chat** | _add shared chat link_ |
 | **Demo video** | _add link_ |
 
-Ask it: *"Find Elvanse 30mg near E8 1DY, my name is Sam Patel"* (any UK postcode works).
+Ask it: *"Find Elvanse 30mg near E8 1DY, my name is Emma Clarke"* (any UK postcode works).
 
 The hosted agent uses simulated pharmacists and fictional pharmacies placed
 around your postcode, so it works for anyone, any time. Running `agent.py`
@@ -100,7 +100,7 @@ https://asi1.ai/dashboard/api-keys.
 ## 2. Try it in the terminal (mock calls, demo pharmacies)
 
 ```bash
-python try_local.py "I need Elvanse 30mg, 30 capsules, I'm in E8 1DY, name Sam Patel"
+python try_local.py "I need Elvanse 30mg, 30 capsules, I'm in E8 1DY, name Emma Clarke"
 ```
 
 The demo pharmacies are open 24/7, so this works at any hour. Real NHS data
@@ -172,7 +172,7 @@ pharmacies. It never shows a simulated answer against a real pharmacy's name.
 > gets the first one that does to hold it under your name. Works in the UK.
 >
 > **Try asking:**
-> - "Find Elvanse 30mg near E8 1DY, my name is Sam Patel"
+> - "Find Elvanse 30mg near E8 1DY, my name is Emma Clarke"
 > - "Which pharmacy near SW9 has estradiol gel in stock?"
 > - "I need amoxicillin 500mg, 21 capsules, I'm in M1 1AE"
 > - "Call pharmacies near me for Concerta 36mg, postcode N7 6AA"

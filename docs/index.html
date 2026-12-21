@@ -325,7 +325,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <label for="pc"><span><i class="n">2</i>Postcode <small>any will do</small></span><input id="pc" name="pc" autocomplete="postal-code" placeholder="e.g. E8 1DY" value="E8 1DY"></label>
       </div>
       <div class="row last">
-        <label for="nm"><span><i class="n">3</i>Name to hold it under</span><input id="nm" name="nm" autocomplete="name" placeholder="e.g. Sam Patel" value="Sam Patel"></label>
+        <label for="nm"><span><i class="n">3</i>Name to hold it under</span><input id="nm" name="nm" autocomplete="name" placeholder="e.g. Emma Clarke" value="Emma Clarke"></label>
         <button class="go" id="go" type="submit">Start calling</button>
       </div>
       <p class="err" id="err" role="alert"></p>
@@ -471,7 +471,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="panel">
       <div class="row">
         <label for="ymed">Medicine they'll ask for<input id="ymed" autocomplete="off" value="Elvanse 30mg" maxlength="60"></label>
-        <label for="ynm">Patient's name<input id="ynm" autocomplete="off" value="Sam Patel" maxlength="60"></label>
+        <label for="ynm">Patient's name<input id="ynm" autocomplete="off" value="Emma Clarke" maxlength="60"></label>
       </div>
       <label class="tick" for="yvoice"><input type="checkbox" id="yvoice" checked>Read the AI's side out loud</label>
       <button class="go" id="ygo" type="button">Answer the call</button>
@@ -801,18 +801,18 @@ if (location.hash === "#plan") location.replace("plan.html");
       const s = p.script;
       p.result = {stock: s.stock, qty: s.qty, expected: s.expected, order: s.order, hold: null, transcript: []};
       if (!s.say) { set("bad", "No answer", "Rang out, nobody picked up."); done++; return; }
-      const ask = `Hello, this is an automated AI assistant calling on behalf of a patient. I'm just checking stock. Do you have ${med} in stock today?`;
+      const ask = `Hi there! I'm an AI assistant, ringing for a patient. Just a quick one: have you got any ${med} in stock today?`;
       p.result.transcript.push(["PhoneRound", ask]);
-      set("talking", "Talking", `<q>Hello, this is an automated AI assistant… do you have ${esc(med)} in stock today?</q>`);
+      set("talking", "Talking", `<q>Hi there! I'm an AI assistant… have you got any ${esc(med)} in stock today?</q>`);
       await pace(1800);
       p.result.transcript.push(["Pharmacist", s.say]);
       set("talking", "Listening", `Pharmacist: <q>${esc(s.say)}</q>`);
       await pace(1500);
       if (s.stock === "yes" && s.hold && !holder) {
         holder = p;
-        const hq = `Thank you. Could you hold it for a patient called ${name}? They have a prescription and can come in today. How long could you hold it for?`;
+        const hq = `Oh, brilliant, thanks. Could you pop it aside for ${name}? They've got a prescription and can come in today. How long could you keep it for?`;
         p.result.transcript.push(["PhoneRound", hq]);
-        set("talking", "Asking to hold", `<q>Could you hold it for ${esc(name)}?</q>`);
+        set("talking", "Asking to hold", `<q>Could you pop it aside for ${esc(name)}?</q>`);
         await pace(1600);
         const ans = s.hold.replace("{later}", holdLater);
         p.result.transcript.push(["Pharmacist", ans]);
@@ -820,7 +820,7 @@ if (location.hash === "#plan") location.replace("plan.html");
         set("good", "Held for you", `Pharmacist: <q>${esc(ans)}</q>`);
         if (s.deliver) {
           const area = esc(district);
-          p.result.transcript.push(["PhoneRound", `Thank you! One more thing: do you deliver? Could you deliver it to the ${district} area?`]);
+          p.result.transcript.push(["PhoneRound", `That's great, thank you. And do you deliver at all? It'd be to the ${district} area.`]);
           await pace(1300);
           set("talking", "Asking about delivery", `<q>Do you deliver to ${area}?</q>`);
           await pace(1500);
@@ -828,7 +828,7 @@ if (location.hash === "#plan") location.replace("plan.html");
           p.result.deliver = s.when || false;
           set("good", s.when ? "Held + delivery" : "Held for you", `Pharmacist: <q>${esc(s.deliver)}</q>`);
           if (s.courier) {
-            p.result.transcript.push(["PhoneRound", "No problem. If a courier came to collect it for them, could you hand it over?"]);
+            p.result.transcript.push(["PhoneRound", "No worries. If they sent a courier to pick it up, would you be happy to hand it over?"]);
             await pace(1500);
             set("talking", "Asking about a courier", `<q>Could you hand it to a courier?</q>`);
             await pace(1500);
@@ -914,13 +914,21 @@ if (location.hash === "#plan") location.replace("plan.html");
   let call = null, rec = null, lastCall = "";
   if (!canSpeak) { $("yvoice").checked = false; $("yvoice").disabled = true; }
   $("yvoice").addEventListener("change", () => { if (canSpeak && !$("yvoice").checked) speechSynthesis.cancel(); });
+  // Browsers start with their oldest voice. Use the most natural British one this device has.
+  if (canSpeak) speechSynthesis.getVoices();
+  const bestVoice = () => {
+    const score = v => (/natural|neural|premium|enhanced|siri/i.test(v.name) ? 8 : 0) + (/google uk english female/i.test(v.name) ? 6 : /martha|serena|kate|stephanie|sonia|libby/i.test(v.name) ? 4 : /arthur|google/i.test(v.name) ? 3 : 0);
+    return speechSynthesis.getVoices().filter(v => /^en[-_]GB/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0];
+  };
   const add = (who, text) => {
     const d = document.createElement("div");
     d.className = who; d.textContent = text; talk.append(d); talk.scrollTop = talk.scrollHeight;
     call.lines.push((who === "ai" ? "PhoneRound: " : "Pharmacist: ") + text);
     if (who === "ai" && canSpeak && $("yvoice").checked) {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; speechSynthesis.speak(u);
+      const u = new SpeechSynthesisUtterance(text.replace(/(\d)\s*mcg\b/gi, "$1 micrograms").replace(/(\d)\s*mg\b/gi, "$1 milligrams"));
+      const v = bestVoice(); u.lang = v ? v.lang : "en-GB"; if (v) u.voice = v;
+      speechSynthesis.speak(u);
     }
   };
   const ideas = list => {
@@ -928,12 +936,12 @@ if (location.hash === "#plan") location.replace("plan.html");
     $("yideas").querySelectorAll("button").forEach(b => b.addEventListener("click", () => answer(b.textContent)));
   };
   ygo.addEventListener("click", () => {
-    const med = $("ymed").value.trim() || "Elvanse 30mg", name = $("ynm").value.trim() || "Sam Patel";
+    const med = $("ymed").value.trim() || "Elvanse 30mg", name = $("ynm").value.trim() || "Emma Clarke";
     if (rec) rec.abort();
     call = {med, name, stage: "stock", tries: 0, lines: [], stock: null, hold: null};
     talk.textContent = ""; talk.hidden = false; yform.hidden = false; ygot.hidden = true; $("yerr").textContent = ""; ysay.value = "";
     ygo.textContent = "Start the call again";
-    add("ai", `Hello, this is an automated AI assistant calling on behalf of a patient. I'm just checking stock. Do you have ${med} in stock today?`);
+    add("ai", `Hi there! I'm an AI assistant, ringing for a patient. Just a quick one: have you got any ${med} in stock today?`);
     ideas(["Yes, we've got 12 left", "We've only got 10, more on Thursday", "Sorry, none, but I can order it in"]);
     ysay.focus({preventScroll: true});
   });
@@ -944,31 +952,31 @@ if (location.hash === "#plan") location.replace("plan.html");
     $("yerr").textContent = ""; ysay.value = ""; add("me", text);
     if (call.stage === "stock") {
       const r = readStock(text);
-      if (r.stock === "unknown" && call.tries++ < 1) { add("ai", `Sorry, I didn't catch that. Do you have ${call.med} in stock?`); return; }
+      if (r.stock === "unknown" && call.tries++ < 1) { add("ai", `Sorry, I missed that. Have you got any ${call.med} in stock?`); return; }
       call.stock = r;
       if (r.stock !== "yes") return finish();
       call.stage = "hold"; call.tries = 0;
-      add("ai", `Thank you. Could you hold it for a patient called ${call.name}? They have a prescription and can come in today. How long could you hold it for?`);
+      add("ai", `Oh, brilliant, thanks. Could you pop it aside for ${call.name}? They've got a prescription and can come in today. How long could you keep it for?`);
       ideas(["Yes, until 6pm", "No problem, until we close", "Sorry, we can't hold medicines"]);
     } else if (call.stage === "hold") {
       const h = readHold(text);
-      if (h.agreed === null && call.tries++ < 1) { add("ai", "Sorry, I didn't catch that. Could you hold it for them?"); return; }
+      if (h.agreed === null && call.tries++ < 1) { add("ai", "Sorry, I missed that. Could you keep it for them?"); return; }
       call.hold = h;
       if (!h.agreed) return finish();
       call.stage = "deliver"; call.tries = 0;
-      add("ai", "Thank you! One more thing: do you deliver? Could you deliver it to them?");
+      add("ai", "That's great, thank you. And do you deliver at all?");
       ideas(["Yes, we can deliver this afternoon", "Yes, tomorrow morning", "Sorry, we don't deliver"]);
     } else if (call.stage === "deliver") {
       const d = readDeliver(text);
-      if (d.yes === null && call.tries++ < 1) { add("ai", "Sorry, I didn't catch that. Do you deliver?"); return; }
+      if (d.yes === null && call.tries++ < 1) { add("ai", "Sorry, I missed that. Do you deliver?"); return; }
       call.deliver = d;
       if (d.yes !== false) return finish();
       call.stage = "courier"; call.tries = 0;
-      add("ai", "No problem. If a courier came to collect it for them, could you hand it over?");
+      add("ai", "No worries. If they sent a courier to pick it up, would you be happy to hand it over?");
       ideas(["Yes, that's fine", "Yes, if they have the patient's details", "Sorry, they need to come in person"]);
     } else {
       const c = readCourier(text);
-      if (c === null && call.tries++ < 1) { add("ai", "Sorry, I didn't catch that. Could a courier collect it, yes or no?"); return; }
+      if (c === null && call.tries++ < 1) { add("ai", "Sorry, I missed that. Could a courier collect it, yes or no?"); return; }
       call.courier = c; finish();
     }
   }
@@ -986,7 +994,7 @@ if (location.hash === "#plan") location.replace("plan.html");
   }
   function finish() {
     call.stage = "done"; yform.hidden = true; if (rec) rec.abort();
-    add("ai", "That's really helpful, thank you. Goodbye.");
+    add("ai", "That's really helpful. Thanks so much, bye!");
     const r = call.stock, h = call.hold;
     const rows = [["In stock", {yes: "Yes", no: "No", partial: "Some, not the full amount", unknown: "Not sure"}[r.stock]]];
     if (r.qty) rows.push(["Amount", r.qty]);

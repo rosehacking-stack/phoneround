@@ -51,28 +51,28 @@ def tidy_time(text: Optional[str]) -> Optional[str]:
 def intro_and_question(req: MedicineRequest) -> str:
     qty = f", about {req.quantity}" if req.quantity else ""
     return (
-        "Hello! I'm an AI assistant, calling for a patient with a quick stock check. "
-        f"Do you have {spoken(req.medicine_text)}{qty} in stock today?"
+        "Hi there! I'm an AI assistant, ringing for a patient. Just a quick one: "
+        f"have you got any {spoken(req.medicine_text)}{qty} in stock today?"
     )
 
 
 def hold_question(req: MedicineRequest) -> str:
     who = req.patient_name or "the patient"
     return (
-        f"Brilliant, thank you. Could you put it aside for {who}? "
-        "They have a prescription and can collect it today. How long could you hold it for?"
+        f"Oh, brilliant, thanks. Could you pop it aside for {who}? "
+        "They've got a prescription and can come in today. How long could you keep it for?"
     )
 
 
 def delivery_question(req: MedicineRequest) -> str:
     area = (req.postcode or "").split()[0].upper() if req.postcode else ""
-    where = f" to the {spoken(area)} area" if area else ""
-    return f"Thank you! One more thing: do you deliver? Could you deliver it{where}?"
+    where = f" It'd be to the {spoken(area)} area." if area else ""
+    return f"That's great, thank you. And do you deliver at all?{where}"
 
 
 def courier_question(req: MedicineRequest) -> str:
     """Asked only when the pharmacy doesn't deliver."""
-    return "No problem. If a courier came to collect it for them, could you hand it over?"
+    return "No worries. If they sent a courier to pick it up, would you be happy to hand it over?"
 
 
 STILL_LOOKING = re.compile(
@@ -86,20 +86,20 @@ def closing(result: CallResult) -> str:
         until = f" until {result.hold_until}" if result.hold_until else ""
         if result.delivers:
             when = f" {result.delivery_when}" if result.delivery_when else ""
-            return f"Perfect, so that's on hold{until}, and you can deliver it{when}. I'll let them know. Thank you, goodbye!"
+            return f"Perfect, so it's on hold{until}, and you can deliver it{when}. I'll let them know. Thanks so much, bye!"
         if result.courier_ok:
-            return f"Perfect, so that's on hold{until}, and a courier can collect it. I'll let them know. Thank you, goodbye!"
+            return f"Perfect, so it's on hold{until}, and a courier can collect it. I'll let them know. Thanks so much, bye!"
         if result.delivers is False:
-            return f"Perfect, so that's on hold{until} for them to collect. I'll let them know. Thank you, goodbye!"
-        return f"Perfect, so that's on hold{until}. I'll let them know. Thank you for your help, goodbye!"
+            return f"Perfect, so it's on hold{until} for them to collect. I'll let them know. Thanks so much, bye!"
+        return f"Perfect, so it's on hold{until}. I'll let them know. Thanks for your help, bye!"
     if result.hold_agreed is False:
-        return "No problem, I'll tell them to come in soon. Thank you for your help, goodbye!"
+        return "No worries, I'll tell them to come in soon. Thanks for your help, bye!"
     if result.in_stock == "no" and result.expected:
         day = ("on " if result.expected.lower().endswith("day") else "") + result.expected
-        return f"Okay, I'll let them know you're expecting more {day}. Thank you for your help, goodbye!"
+        return f"Okay, I'll let them know you've got more coming in {day}. Thanks for your help, bye!"
     if result.in_stock == "no" and result.can_order:
-        return "Okay, I'll let them know you can order it in. Thank you for your help, goodbye!"
-    return "Okay, I'll let them know. Thank you for your help, goodbye!"
+        return "Okay, I'll let them know you can order it in. Thanks for your help, bye!"
+    return "Okay, I'll let them know. Thanks for your help, bye!"
 
 
 # ---------------------------------------------------------------------------

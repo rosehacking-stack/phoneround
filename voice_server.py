@@ -121,12 +121,12 @@ async def silence(call_id: str, request: Request):
     session.attempts += 1
     vr = VoiceResponse()
     if session.attempts > 1:
-        vr.say("Sorry, I can't hear anything. I'll try another time. Goodbye.", **VOICE)
+        vr.say("Sorry, I can't hear you. I'll try again another time. Bye!", **VOICE)
         vr.hangup()
         session.result.notes = "No spoken answer"
         session.finish("completed")
     else:
-        _listen(vr, f"Sorry, I didn't catch that. Do you have {spoken(session.request.medicine_text)} in stock?",
+        _listen(vr, f"Sorry, I missed that. Have you got any {spoken(session.request.medicine_text)} in stock?",
                 f"{config.PUBLIC_BASE_URL}/voice/{call_id}/stock", f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence")
     return _twiml(vr)
 
@@ -141,7 +141,7 @@ async def stock(call_id: str, request: Request):
         session.asked_again = True
         looking = bool(STILL_LOOKING.search(said))  # "let me have a look": give them time
         q = ("Of course, take your time." if looking else
-             f"Sorry, I didn't quite catch that. Do you have {spoken(session.request.medicine_text)} in stock?")
+             f"Sorry, I didn't quite get that. Have you got any {spoken(session.request.medicine_text)} in stock?")
         session.result.transcript.append(f"Agent: {q}")
         _listen(vr, q, f"{config.PUBLIC_BASE_URL}/voice/{call_id}/stock",
                 f"{config.PUBLIC_BASE_URL}/voice/{call_id}/silence", wait=30 if looking else 10)
@@ -184,9 +184,9 @@ async def delivery(call_id: str, request: Request):
     if session.result.delivers is None and not session.asked_delivery_again:
         session.asked_delivery_again = True
         area = (session.request.postcode or "").split()[0].upper()
-        where = f"They live in the {spoken(area)} area. " if area else ""
+        where = f"They're in the {spoken(area)} area. " if area else ""
         asking = said and re.search(r"\b(where|address|postcode|which area|how far)\b", said, re.I)
-        lead = "No rush. " if said and STILL_LOOKING.search(said) else "" if asking or not said else "Sorry, I didn't catch that. "
+        lead = "No rush. " if said and STILL_LOOKING.search(said) else "" if asking or not said else "Sorry, I missed that. "
         q = f"{lead}{where}Do you deliver there, yes or no?"
         session.result.transcript.append(f"Agent: {q}")
         url = f"{config.PUBLIC_BASE_URL}/voice/{call_id}/delivery"
@@ -213,7 +213,7 @@ async def courier(call_id: str, request: Request):
     vr = VoiceResponse()
     if session.result.courier_ok is None and not session.asked_courier_again:
         session.asked_courier_again = True
-        lead = "No rush. " if said and STILL_LOOKING.search(said) else "Sorry, I didn't catch that. " if said else ""
+        lead = "No rush. " if said and STILL_LOOKING.search(said) else "Sorry, I missed that. " if said else ""
         q = f"{lead}Could a courier collect it for them, yes or no?"
         session.result.transcript.append(f"Agent: {q}")
         url = f"{config.PUBLIC_BASE_URL}/voice/{call_id}/courier"
