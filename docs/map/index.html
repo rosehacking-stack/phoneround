@@ -21,6 +21,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 button,.btn{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [aria-pressed=true]{background:var(--ink);color:#fff}
+.src{margin:0 0 16px;font-size:18px;max-width:60ch}
 .pick{display:flex;flex-wrap:wrap;gap:10px 12px}.skin{display:flex}.skin button:first-child{border-radius:999px 0 0 999px;border-right:0}.skin button:last-child{border-radius:0 999px 999px 0}
 h1{font-size:clamp(32px,6vw,54px);line-height:1.02;letter-spacing:-.025em;margin:0}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:22px 0 14px}
@@ -52,8 +53,8 @@ table{border-collapse:collapse;background:#fff;border:2px solid var(--ink);margi
     <div class="skin" role="group" aria-label="Type of medicine"><button data-skin="adhd">ADHD</button><button data-skin="hrt">HRT</button></div>
   </header>
   <div class="top"><h1 id="t"></h1><b class="eg">Example data</b></div>
+  <p class="src">Later, PhoneRound's calls will fill this in. Each time a pharmacy tells us what it has, the map updates.</p>
   <div class="pick">
-    <div class="skin" role="group" aria-label="City"><button data-city="london">London</button><button data-city="sf">San Francisco</button></div>
     <div id="meds" role="group" aria-label="Medicine"></div>
   </div>
   <div class="lay">
@@ -75,9 +76,7 @@ table{border-collapse:collapse;background:#fff;border:2px solid var(--ink);margi
   const $ = id => document.getElementById(id);
   const CITY = {
     london: {name: "London", reach: 5.5, meds: {adhd: ["Elvanse 30mg", "Concerta 36mg", "Elvanse 50mg"], hrt: ["Evorel 50 patches", "Estradot 50 patches", "Oestrogel", "Utrogestan 100mg"]},
-      at: "Hackney", areas: {Enfield:[51.652,-.081],Harrow:[51.580,-.334],Barnet:[51.625,-.200],Haringey:[51.590,-.110],"Waltham Forest":[51.594,-.013],Hillingdon:[51.535,-.450],Ealing:[51.513,-.305],Brent:[51.556,-.268],Camden:[51.543,-.150],Islington:[51.546,-.103],Hackney:[51.549,-.060],Redbridge:[51.577,.070],Havering:[51.565,.200],Hounslow:[51.468,-.361],"Hammersmith and Fulham":[51.492,-.224],"Kensington and Chelsea":[51.499,-.190],Westminster:[51.510,-.150],"City of London":[51.515,-.092],"Tower Hamlets":[51.515,-.035],Newham:[51.528,.035],"Barking and Dagenham":[51.545,.130],Richmond:[51.450,-.310],Wandsworth:[51.452,-.190],Lambeth:[51.457,-.117],Southwark:[51.473,-.073],Lewisham:[51.445,-.021],Greenwich:[51.475,.045],Bexley:[51.459,.138],Kingston:[51.400,-.290],Merton:[51.410,-.198],Croydon:[51.366,-.088],Bromley:[51.390,.030],Sutton:[51.361,-.192]}},
-    sf: {name: "San Francisco", reach: 1.5, meds: {adhd: ["Vyvanse 30mg", "Concerta 36mg", "Adderall XR 20mg"], hrt: ["Estradiol patch 0.05mg", "Estrogel", "Prometrium 100mg"]},
-      at: "Mission", areas: {Marina:[37.802,-122.437],"North Beach":[37.801,-122.409],"Financial District":[37.794,-122.399],Presidio:[37.798,-122.466],"Pacific Heights":[37.792,-122.435],"Nob Hill":[37.793,-122.416],Tenderloin:[37.784,-122.414],"South of Market":[37.778,-122.405],"Western Addition":[37.781,-122.432],"Inner Richmond":[37.780,-122.465],"Outer Richmond":[37.778,-122.493],"Haight-Ashbury":[37.769,-122.447],Castro:[37.761,-122.435],Mission:[37.760,-122.415],"Potrero Hill":[37.760,-122.399],Dogpatch:[37.760,-122.389],"Inner Sunset":[37.761,-122.467],"Outer Sunset":[37.755,-122.495],"Noe Valley":[37.750,-122.433],"Bernal Heights":[37.741,-122.416],Parkside:[37.741,-122.489],"West Portal":[37.740,-122.466],"Glen Park":[37.734,-122.434],"Bayview":[37.731,-122.390],Excelsior:[37.723,-122.428],Ingleside:[37.722,-122.457],"Lake Merced":[37.722,-122.482],"Visitacion Valley":[37.714,-122.410]}}
+      at: "Hackney", areas: {Enfield:[51.652,-.081],Harrow:[51.580,-.334],Barnet:[51.625,-.200],Haringey:[51.590,-.110],"Waltham Forest":[51.594,-.013],Hillingdon:[51.535,-.450],Ealing:[51.513,-.305],Brent:[51.556,-.268],Camden:[51.543,-.150],Islington:[51.546,-.103],Hackney:[51.549,-.060],Redbridge:[51.577,.070],Havering:[51.565,.200],Hounslow:[51.468,-.361],"Hammersmith and Fulham":[51.492,-.224],"Kensington and Chelsea":[51.499,-.190],Westminster:[51.510,-.150],"City of London":[51.515,-.092],"Tower Hamlets":[51.515,-.035],Newham:[51.528,.035],"Barking and Dagenham":[51.545,.130],Richmond:[51.450,-.310],Wandsworth:[51.452,-.190],Lambeth:[51.457,-.117],Southwark:[51.473,-.073],Lewisham:[51.445,-.021],Greenwich:[51.475,.045],Bexley:[51.459,.138],Kingston:[51.400,-.290],Merton:[51.410,-.198],Croydon:[51.366,-.088],Bromley:[51.390,.030],Sutton:[51.361,-.192]}}
   };
   const RAMP = {adhd: ["#eef4fd", "#b5cff5", "#7faaea", "#2f66c4", "#173b7a"], hrt: ["#fff1f4", "#f7b8c9", "#ec7f9f", "#bf3562", "#7a1538"]};
   const seed = s => [...s].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
@@ -86,8 +85,9 @@ table{border-collapse:collapse;background:#fff;border:2px solid var(--ink);margi
     const h = seed(med), a = (h % 628) / 100, b = (h % 71) / 10, n = (seed(area + med) % 100) / 100 - .5, [lat, lng] = c.areas[area], k = 6 / c.reach;
     return Math.max(0, Math.min(10, Math.round(4.8 + 5.6 * Math.sin(lng * 26 * k + a) * Math.cos(lat * 42 * k + b) + 2.8 * n)));
   };
-  let skin, city, med, at, map, heat, pin;
-  const read = () => { skin = /hrt/i.test(location.hash) ? "hrt" : "adhd"; city = /sf/i.test(location.hash) ? "sf" : "london"; fresh(); };
+  const city = "london";
+  let skin, med, at, map, heat, pin;
+  const read = () => { skin = /hrt/i.test(location.hash) ? "hrt" : "adhd"; fresh(); };
   const fresh = () => { med = CITY[city].meds[skin][0]; at = CITY[city].at; };
 
   const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
@@ -132,18 +132,15 @@ table{border-collapse:collapse;background:#fff;border:2px solid var(--ink);margi
     const c = CITY[city], v = value(c, med, at);
     document.body.className = skin; $("t").textContent = (skin === "hrt" ? "HRT" : "ADHD meds") + " in " + c.name; document.title = $("t").textContent + " | PhoneRound";
     document.querySelectorAll("[data-skin]").forEach(b => b.setAttribute("aria-pressed", b.dataset.skin === skin));
-    document.querySelectorAll("[data-city]").forEach(b => b.setAttribute("aria-pressed", b.dataset.city === city));
     $("meds").replaceChildren(...c.meds[skin].map(m => { const b = document.createElement("button"); b.textContent = m; b.setAttribute("aria-pressed", m === med);
       b.onclick = () => { med = m; draw(); [...$("meds").children].find(x => x.textContent === m).focus(); }; return b; }));
     $("where").textContent = at; $("num").textContent = v + "/10"; $("what").textContent = "pharmacies have " + med;
-    $("go").textContent = city === "sf" ? "Join the waitlist" : "Ring round for me";
-    $("go").href = city === "sf" ? "../#join" : "../?med=" + encodeURIComponent(med) + "#app";
+    $("go").href = "../?med=" + encodeURIComponent(med) + "#app";
     $("rows").replaceChildren(...Object.keys(c.areas).map(n => [n, value(c, med, n)]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(r => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${r[0]}</td><td>${r[1]}/10</td>`; return tr; }));
     drawMap(move);
   }
-  const go = () => { history.replaceState(null, "", "#" + skin + (city === "sf" ? "-sf" : "")); fresh(); draw(true); };
+  const go = () => { history.replaceState(null, "", "#" + skin); fresh(); draw(true); };
   document.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { skin = b.dataset.skin; go(); });
-  document.querySelectorAll("[data-city]").forEach(b => b.onclick = () => { city = b.dataset.city; go(); });
   addEventListener("hashchange", () => { read(); draw(true); });
   read(); draw(true);
 }

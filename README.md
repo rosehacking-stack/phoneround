@@ -125,7 +125,7 @@ until they agree to take part: that needs a setting switched on deliberately.
 | `voice_server.py` | What the AI says and hears during a real call (Twilio webhooks) |
 | `llm.py` | ASI:One model for understanding, with simple fallbacks |
 | `try_local.py` | Test everything in the terminal without uAgents |
-| `docs/map/` | Stock heat map of London and San Francisco, with an ADHD look and an HRT look. Example data for now; the plan is to fill it from recent calls |
+| `docs/map/` | Stock heat map of London, with an ADHD look and an HRT look. Example data for now. The plan: every call that finds out what a pharmacy has updates the map, with no patient details |
 | `make_voice.py` → `docs/voice/` | Records the website's lines in a natural voice with Kokoro, a free open-source voice model |
 | `build_hosted.py` → `hosted/` | Builds the single-file Agentverse-hosted version (deploy with `avctl hosting deploy`) |
 | `data/demo_pharmacies.json` | Fictional Hackney pharmacies, open 24/7 so the demo works any time (Ofcom drama phone numbers) |
