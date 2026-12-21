@@ -59,7 +59,8 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 
 ## Business plan
 
-Free for patients and pharmacies. Clinics and apps pay per search. This is a plan: there
+Free for patients and pharmacies. Clinics get 20 free searches a month, then pay per
+search. Sponsors could cover free patient searches, and apps could pay later. This is a plan: there
 are no customers or partners yet.
 
 - **First use case:** HRT and ADHD medication.

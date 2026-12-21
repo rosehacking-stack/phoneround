@@ -286,19 +286,75 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   .rlist li{grid-template-columns:34px minmax(0,1fr)}
   .rlist .act{grid-column:2;grid-row:auto}
 }
+.money-flow{display:grid;grid-template-columns:minmax(0,1.15fr) 64px minmax(0,1fr) 64px minmax(0,1fr);align-items:center;margin-top:28px;border:2px solid var(--line);border-radius:12px;padding:clamp(16px,2vw,26px);background:color-mix(in srgb,var(--green) 9%,var(--bg))}
+.mcol{display:grid;gap:12px}
+.mcol h3{font-size:18px;margin:0}
+.mbox{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:grid;gap:3px}
+.mbox b{font-size:20px;line-height:1.2}
+.mbox span{font-size:15px;line-height:1.35}
+.mbox em{justify-self:start;font-style:normal;font-weight:800;font-size:13px;border:2px solid var(--line);border-radius:99px;padding:1px 10px;margin-bottom:3px}
+.mbox.main{background:var(--pink);color:var(--pinkInk)}
+.mbox.main em{background:var(--greenInk);color:var(--bg)}
+.mbox.us{background:#007a4f;color:#fff;text-align:center;padding:24px 14px}
+.mbox.us b{font-size:24px}
+.mcost{text-align:center;font-size:15px;line-height:1.35}
+.marrow{display:grid;justify-items:center;font-size:17px}
+.marrow b{color:var(--greenInk);font-size:18px}
+.marrow::after{content:"\2192";font-size:36px;font-weight:800;line-height:1}
+.istep{display:grid;gap:8px}
+.istep label{font-weight:700}
+.istep select{font:inherit;min-height:48px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+.istep .go{margin-top:8px;padding:0 24px}
+.cols p{font-size:17px;max-width:36em}
+@media(max-width:900px){.money-flow{grid-template-columns:minmax(0,1fr);gap:10px}.marrow{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px}.marrow::after{content:"\2193";font-size:28px}}
 </style>
 </head>
 <body>
 <nav class="band" style="padding-block:0">
   <div class="wrap">
     <a class="logo" href="./"><i></i>PhoneRound</a>
-    <div class="links"><a href="./">Back to PhoneRound</a></div>
+    <div class="links"><a href="#interest">Get involved</a><a href="./">Back to PhoneRound</a></div>
   </div>
 </nav>
 <section class="plan band" id="plan">
   <div class="wrap">
-    <h2>Free for patients. Clinics and apps pay.</h2>
-    <p class="sub">When a patient can't find their medicine, they ring their clinic. Someone there has to sort it out. We'd do it for them and charge per search. Later, a sponsor could cover searches for patients, and extras like delivery could be paid.</p>
+    <h2>Free for patients. Clinics pay per search.</h2>
+    <p class="sub">When a patient can't find their medicine, they ring their clinic, and someone there has to sort it out. We'd do that for the clinic.</p>
+
+    <div class="money-flow" role="group" aria-label="Money flow: clinics, sponsors and apps pay PhoneRound. Patients and pharmacies pay nothing.">
+      <div class="mcol">
+        <h3>Who pays</h3>
+        <div class="mbox main"><em>First</em><b>Clinics</b><span>First 20 searches a month free, then £1 to £2 each</span></div>
+        <div class="mbox"><em>Next</em><b>Sponsors</b><span>A monthly fee that covers free searches for patients</span></div>
+        <div class="mbox"><em>Later</em><b>Pharmacy apps</b><span>Pay per search for a "find it nearby" button</span></div>
+      </div>
+      <div class="marrow"><b>£</b></div>
+      <div class="mcol mid">
+        <div class="mbox us"><b>PhoneRound</b><span>Calls 5 pharmacies and gets one to hold it</span></div>
+        <div class="mcost"><b>About 30p</b> in phone calls per search, plus the AI</div>
+      </div>
+      <div class="marrow free"><b>Free</b></div>
+      <div class="mcol">
+        <h3>Who pays nothing</h3>
+        <div class="mbox"><em>£0</em><b>Patients</b><span>Find their medicine without ringing round</span></div>
+        <div class="mbox"><em>£0</em><b>Pharmacies</b><span>Get a customer who's ready to collect</span></div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h3>Why not charge patients?</h3>
+        <p>They're often already stressed and short of medication, and the ones who most need it may not be able to pay. Clinics save staff time, so they have a reason to pay.</p>
+      </div>
+      <div>
+        <h3>Money we won't take</h3>
+        <ul class="why">
+          <li><b>Fees from pharmacies for sending patients</b> NHS pharmacies <a href="https://cpe.org.uk/quality-and-regulations/other-regulatory-and-terms-of-service-requirments/inducements/">can't reward people for recommending them</a>.</li>
+          <li><b>Adverts for prescription medicines</b> <a href="https://www.gov.uk/government/publications/blue-guide-advertising-and-promoting-medicines">They can't be advertised to the public</a> in the UK.</li>
+          <li><b>Anything that changes the results</b> A sponsor can't move a pharmacy up the list.</li>
+        </ul>
+      </div>
+    </div>
 
     <div class="case">
       <h3>We'd start with HRT and ADHD medication</h3>
@@ -310,14 +366,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <h3 class="ph">What one search is worth</h3>
     <dl class="facts money">
       <div><dt>£5</dt><dd><b>What it could cost a clinic now.</b> For example, 20 minutes of a receptionist ringing round, at £15 an hour.</dd></div>
-      <div><dt>£1 to £2</dt><dd><b>What we'd charge.</b> We'll test this in the pilot. Pharmacies and patients pay nothing.</dd></div>
+      <div><dt>£1 to £2</dt><dd><b>What we'd charge a clinic.</b> After 20 free searches a month. We'll test this in the pilot.</dd></div>
       <div><dt>About 30p</dt><dd><b>What the calls cost us.</b> Five two-minute calls with speech recognition, at <a href="https://www.twilio.com/en-us/voice/pricing/gb">Twilio's list prices</a>. The AI and its voice are extra.</dd></div>
     </dl>
 
     <h3 class="ph">How we'd launch</h3>
     <ol class="stages">
       <li><span class="when">Month 1</span><h4>Prove it works</h4><p>One menopause or ADHD clinic and 10 London pharmacies that agree to take our calls. Free for everyone.</p><p class="goal"><b>Move on when</b> 7 in 10 pharmacies that pick up give a clear answer.</p></li>
-      <li><span class="when">Months 2 to 3</span><h4>Get someone to pay</h4><p>Show the clinic the time it saved and start charging per search. Use that result to sign up four more.</p><p class="goal"><b>Move on when</b> 3 clinics are paying and still using it weekly.</p></li>
+      <li><span class="when">Months 2 to 3</span><h4>Get someone to pay</h4><p>Show the clinic the time it saved and start charging after the first 20 free searches a month. Use that result to sign up four more.</p><p class="goal"><b>Move on when</b> 3 clinics are paying and still using it weekly.</p></li>
       <li><span class="when">Months 4 to 6</span><h4>Plug into an app</h4><p>Add a "find it nearby" button to one pharmacy or prescription app. Then add other shortages.</p><p class="goal"><b>Move on when</b> most searches come from the app, not from us.</p></li>
     </ol>
 
@@ -349,6 +405,52 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
+<section class="join band" id="interest">
+  <div class="wrap">
+    <div>
+      <h2>Want to try it or sponsor it?</h2>
+      <p>We're looking for our first clinic, pharmacies happy to take our calls, and sponsors to keep it free for patients.</p>
+      <p>There's no commitment. I'll get in touch for a chat.</p>
+      <p><b>Rose, GP and founder</b></p>
+    </div>
+    <form class="panel" id="iform" novalidate>
+      <div id="istep" class="istep">
+        <label for="itype">I'm from a</label>
+        <select id="itype" name="type"><option>Clinic or GP practice</option><option>Pharmacy</option><option>Charity or patient group</option><option>Company that could sponsor</option></select>
+        <label for="iorg">Organisation</label>
+        <input id="iorg" name="organisation" autocomplete="organization" maxlength="100">
+        <label for="iemail">Email</label>
+        <input id="iemail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <p class="err" id="ierr" role="alert"></p>
+        <button class="go" type="submit" id="igo">I'm interested</button>
+      </div>
+      <div id="idone" role="status" hidden><h3>Thank you!</h3><p>I'll be in touch soon.</p></div>
+      <p class="note">We'll only use this to contact you about PhoneRound.</p>
+    </form>
+  </div>
+</section>
+
 <footer class="band"><div class="wrap"><span>PhoneRound · Fetch.ai London hackathon · December 2026</span></div></footer>
+<script>
+{
+  const $ = id => document.getElementById(id), f = $("iform");
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("iemail").value.trim())) return void ($("ierr").textContent = "Please add a valid email.");
+    if (!$("iorg").value.trim()) return void ($("ierr").textContent = "Please add your organisation.");
+    $("ierr").textContent = ""; $("igo").disabled = true; $("igo").textContent = "Sending…";
+    const data = new FormData(f); data.append("_subject", "PhoneRound: clinic, pharmacy or sponsor interest");
+    try {
+      const r = await fetch("https://formspree.io/f/xdezwzao", {method: "POST", body: data, headers: {Accept: "application/json"}});
+      if (!r.ok) throw new Error(r.status);
+      $("istep").hidden = true; $("idone").hidden = false;
+    } catch (err) {
+      $("ierr").textContent = "Sorry, that didn't send. Please try again.";
+      $("igo").disabled = false; $("igo").textContent = "I'm interested";
+    }
+  });
+}
+</script>
 </body>
 </html>
