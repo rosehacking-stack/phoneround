@@ -662,6 +662,7 @@ import httpx
 
 
 log = logging.getLogger("phoneround.finder")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines would put postcodes in the log
 
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -947,14 +948,14 @@ class CallSession:
         self.result.expected = data.get("expected")
         self.result.can_order = data.get("can_order")
         self.result.notes = data.get("notes") or ""
-        log.info("Heard %r -> in stock: %s", said, self.result.in_stock)
+        log.info("Answer understood -> in stock: %s", self.result.in_stock)  # never log what was said
 
     def record_hold_answer(self, said: str) -> None:
         self.result.transcript.append(f"Pharmacist: {said}")
         data = llm.parse_hold_answer(said)
         self.result.hold_agreed = data.get("hold_agreed")
         self.result.hold_until = tidy_time(data.get("hold_until"))
-        log.info("Heard %r -> hold: %s until %s", said, self.result.hold_agreed, self.result.hold_until)
+        log.info("Answer understood -> hold: %s", self.result.hold_agreed)
 
     def record_delivery_answer(self, said: str) -> None:
         self.result.transcript.append(f"Pharmacist: {said}")
@@ -962,7 +963,7 @@ class CallSession:
         self.result.delivers = data.get("delivers")
         self.result.delivery_when = data.get("delivery_when")
         self.result.courier_ok = data.get("courier_ok")
-        log.info("Heard %r -> delivers: %s %s", said, self.result.delivers, self.result.delivery_when or "")
+        log.info("Answer understood -> delivers: %s", self.result.delivers)
 
     def wants_courier(self) -> bool:
         return self.result.delivers is False and self.result.courier_ok is None
@@ -970,7 +971,7 @@ class CallSession:
     def record_courier_answer(self, said: str) -> None:
         self.result.transcript.append(f"Pharmacist: {said}")
         self.result.courier_ok = llm.parse_courier_answer(said)
-        log.info("Heard %r -> courier: %s", said, self.result.courier_ok)
+        log.info("Answer understood -> courier: %s", self.result.courier_ok)
 
     def finish(self, status: str = "completed") -> None:
         if not self.done.is_set():
@@ -1076,7 +1077,7 @@ async def _twilio_call(session: CallSession, index: int) -> CallResult:
 
     call = await asyncio.to_thread(place)
     session.call_sid = call.sid
-    log.info("Calling %s (%s) as Twilio call %s", session.result.pharmacy.name, to_number, call.sid)
+    log.info("Calling %s (number ending %s)", session.result.pharmacy.name, to_number[-2:])
 
     waited = 0.0
     while not session.done.is_set() and waited < config.CALL_TIMEOUT_SECONDS + 30:

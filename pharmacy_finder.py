@@ -21,6 +21,7 @@ import config
 from models import Pharmacy, local_tz
 
 log = logging.getLogger("phoneround.finder")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines would put postcodes in the log
 
 DEMO_FILE = Path(__file__).parent / "data" / "demo_pharmacies.json"
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]

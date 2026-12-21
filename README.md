@@ -237,6 +237,42 @@ pharmacies. It never shows a simulated answer against a real pharmacy's name.
 
 </details>
 
+## Privacy and data protection
+
+A medicine search says something about someone's health, so PhoneRound is built to need very
+little and keep almost nothing.
+
+| Data | Why we need it | Who handles it | How long we keep it |
+|---|---|---|---|
+| **Medicine** | To ask the pharmacy | Twilio, the ASI:One model, the pharmacist | Website searches: deleted 10 minutes after they finish |
+| **Postcode** | To find pharmacies nearby | postcodes.io. The pharmacist never hears it | Same |
+| **Name** (any name works in the demo) | Only to hold the medicine | Twilio, and one pharmacist at a time, only if they have stock | Same |
+| **What the pharmacist says** | To understand the answer | Twilio turns it into text, the ASI:One model reads it | Same |
+| **Waitlist email** | To tell you when it launches | Formspree, then our inbox | Until you ask us to delete it |
+
+**In the code today**
+
+- **No recordings.** PhoneRound never asks Twilio to record a call.
+- **No patient database.** Website searches live in memory, then get deleted (`web_api.py`).
+- **Private details stay out of the call logs.** No names, postcodes or spoken words, and only the last two digits of a number.
+- **No tracking.** The website has no adverts, analytics or accounts.
+- **Encrypted on the way.** The website, call server and outside services talk over HTTPS. The phone call itself is an ordinary call.
+- **Calls are protected.** Each has a long random ID. Twilio's signature is checked when it's there. If it's missing, the
+  request must match a call we placed (`voice_server.py`).
+- **Secret keys stay out of GitHub.** They live in a private `.env` file.
+
+**Worth knowing:** Twilio keeps its own log of each call, such as the number and time. If you ask through ASI:One, your
+message also passes through ASI:One and Agentverse. If you speak in the browser demo, your browser may use its own speech service.
+
+**Before real patients use it**, we still need to:
+
+- do a data protection impact assessment and register with the ICO
+- agree data processing terms with Twilio, ASI:One and our other suppliers
+- publish a privacy notice, ask for clear consent, and make deletion easy to request
+- meet the NHS standards (DTAC and the Data Security and Protection Toolkit) before working with NHS services
+
+Until then, please use a made-up name in the demo.
+
 ## Ethics and limits
 
 - The AI **says it's an AI** at the start of every call.

@@ -33,6 +33,7 @@ POSTCODE = re.compile(r"^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$", re.I)
 TEXT = re.compile(r"^[\w .,'%()/+-]{2,60}$")
 
 JOBS: dict[str, dict] = {}
+FORGET_AFTER_SECONDS = 600  # a finished search (medicine, postcode, name, answers) is then deleted
 _state = {"running": None, "last_start": 0.0, "day": None, "count": 0}
 
 
@@ -95,6 +96,9 @@ async def start_call(body: CallIn):
             job["report"] = f"Sorry, something went wrong: {exc}"
         finally:
             job["done"] = True
+            if _state["running"] == job_id:
+                _state["running"] = None
+            asyncio.get_running_loop().call_later(FORGET_AFTER_SECONDS, JOBS.pop, job_id, None)
 
     asyncio.get_running_loop().create_task(go())
     return {"job": job_id}
