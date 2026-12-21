@@ -9,6 +9,27 @@
 Built by a GP who sees patients ring pharmacy after pharmacy during the HRT and ADHD
 medication shortages.
 
+## Judges: try it in a minute
+
+No sign-up, no install.
+
+1. **[Be the pharmacist](https://rosehacking-stack.github.io/phoneround/#you).** Click "Answer the call". PhoneRound talks to you, and you
+   speak or type back. Say you're out of stock, or that you don't deliver.
+2. **[Find a medicine](https://rosehacking-stack.github.io/phoneround/#app).** Search Evorel 50 near N1 7DG and watch five practice calls happen at once.
+3. **[Hear a real call](https://rosehacking-stack.github.io/phoneround/demo.mp4#t=71).** It rings Rose's phone and gets the medicine held.
+
+Prefer chat? Ask the [ASI:One agent](https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile): *"Find Elvanse 30mg near E8 1DY, my name is Emma Clarke"*.
+Agent address: `agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk`
+
+## Users so far
+
+- **Jaden, our first user.** He has ADHD, and it took him a month to find his medication. We showed
+  him PhoneRound and [filmed what he thought](https://rosehacking-stack.github.io/phoneround/#patient).
+- **Hackathon testers.** Other people at the hackathon tried it and sent feedback, and we've shipped
+  fixes from it all week.
+- **Waitlist.** [Open now](https://rosehacking-stack.github.io/phoneround/#join) for patients. Clinics can [get in touch](https://rosehacking-stack.github.io/phoneround/plan.html#interest) too.
+  No paying customers yet.
+
 ## What works today
 
 | | | How we know |
@@ -29,15 +50,6 @@ In the video the call is real. The app screen beside it was filmed separately an
 ## Who does what
 
 ![User flow: the patient asks, PhoneRound finds and rings five pharmacies, one holds the medicine, and the patient collects it or gets it delivered](docs/user-flow.svg)
-
-## Try it
-
-Ask the [website](https://rosehacking-stack.github.io/phoneround/) or the [agent](https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile):
-*"Find Elvanse 30mg near E8 1DY, my name is Emma Clarke"* (any UK postcode works).
-
-Agent address: `agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk`
-
-To make it ring your own phone, follow the set-up steps below.
 
 ## Why phone calls?
 
