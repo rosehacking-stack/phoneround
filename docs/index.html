@@ -158,7 +158,7 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .video ol{color:#b9c9c0;margin:14px 0 0;padding-left:20px;display:grid;gap:6px}
 .video video{width:100%;border-radius:12px;border:2px solid #2a2a2a;background:#000;display:block}
 .you{background:var(--pink);color:var(--pinkInk);border-bottom:2px solid var(--line)}
-.you .wrap,.test .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.you .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
 .qr{display:flex;align-items:center;gap:16px;margin-top:20px;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;max-width:430px}
 .qr img{width:min(180px,40%);height:auto;border-radius:6px}.qr span{display:grid;gap:4px}.qr b{font-size:20px;line-height:1.2}.qr small{font-size:15px;color:var(--soft)}
 .you .txt p{margin-top:12px;font-size:17px;max-width:34em}
@@ -177,8 +177,6 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .got dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:8px 0 0}
 .got dt{font-weight:700}.got dd{margin:0;overflow-wrap:anywhere}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}.tick input{width:22px;min-height:22px;accent-color:#00754b}
-.test{border-bottom:2px solid var(--line)}
-.test .wrap{grid-template-columns:minmax(0,1fr)}
 .ideas{margin:0;padding-left:22px;display:grid;gap:12px}.ideas li::marker{font-weight:800}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 /* results band */
@@ -259,7 +257,7 @@ footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.patient .wrap,.join .wrap,.split,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
+  .hero,.patient .wrap,.join .wrap,.split,.video .wrap,.you .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
@@ -451,14 +449,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band" id="who" style="border-top:2px solid var(--line)">
-  <div class="wrap">
-    <h2>Who does what</h2>
-    <picture><source media="(max-width:700px)" srcset="user-flow-phone.svg?v=2"><img src="user-flow.svg?v=2" alt="Who uses PhoneRound. A patient asks for a medicine. PhoneRound rings five pharmacies. A pharmacist has it and puts it aside. A courier can drop it round, or the patient collects it. The patient has their medicine." style="display:block;width:100%;height:auto;margin-top:20px"></picture>
-  </div>
-</section>
 
-<section class="you band" id="you">
+<section class="you band" id="you" style="border-block:2px solid var(--line)">
   <div class="wrap">
     <div class="txt">
       <h2>Take the call yourself</h2>
@@ -485,24 +477,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="test band" id="test">
-  <div class="wrap">
-    <div>
-      <h2>Testing PhoneRound?</h2>
-      <p class="sub">Five minutes is plenty. Tell us what confused you, what broke, and whether you'd use it.</p>
-      <div class="btnrow">
-        <a class="alt" id="fblink" href="https://github.com/rosehacking-stack/phoneround/issues/new" target="_blank" rel="noopener">Send feedback on GitHub</a>
-        <button class="alt" type="button" id="fbcopy">Copy a feedback form</button>
-      </div>
-      <p class="note" id="fbmsg" role="status" style="margin-top:10px">GitHub feedback is public and needs an account. No account? Copy the form and send it to whoever gave you this link. Please leave out real health details.</p>
-    </div>
-  </div>
-</section>
-
 <footer class="band">
   <div class="wrap">
     <span>PhoneRound · Fetch.ai London hackathon · December 2026</span>
-    <span>Checks stock only. Not medical advice. <a href="plan.html">Business plan</a> · <a href="https://github.com/rosehacking-stack/phoneround#under-the-hood">How it's built</a> · <a href="https://github.com/rosehacking-stack/phoneround#privacy-and-data-protection">Privacy</a> · <a href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">ASI:One agent</a></span>
+    <span>Checks stock only. Not medical advice. <a class="fb" href="https://github.com/rosehacking-stack/phoneround/issues/new" target="_blank" rel="noopener">Send feedback</a> · <a href="plan.html">Business plan</a> · <a href="https://github.com/rosehacking-stack/phoneround#under-the-hood">How it's built</a> · <a href="https://github.com/rosehacking-stack/phoneround#privacy-and-data-protection">Privacy</a> · <a href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">ASI:One agent</a></span>
   </div>
 </footer>
 
@@ -927,7 +905,7 @@ if (location.hash === "#plan") location.replace("plan.html");
     const d = call.deliver;
     if (d) rows.push(["Delivery", d.yes === null ? "Not sure" : d.yes ? `Yes${d.when ? `, ${d.when}` : ""}` : "They don't deliver"]);
     if (call.courier !== undefined) rows.push(["Courier can collect", call.courier === null ? "Not sure" : call.courier ? "Yes" : "No"]);
-    ygot.innerHTML = `<h3>What PhoneRound understood</h3><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p style="margin-top:10px">Wrong? That's useful. <a href="#test">Tell us</a>.</p>`;
+    ygot.innerHTML = `<h3>What PhoneRound understood</h3><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><p style="margin-top:10px">Wrong? That's useful. <a class="fb" href="https://github.com/rosehacking-stack/phoneround/issues/new" target="_blank" rel="noopener">Tell us</a>.</p>`;
     ygot.hidden = false;
     lastCall = call.lines.join("\n") + "\n\nUnderstood as:\n" + rows.map(x => x.join(": ")).join("\n");
   }
@@ -948,13 +926,11 @@ if (location.hash === "#plan") location.replace("plan.html");
   }
 
   // ---- feedback ----
-  const report = () => `What I tried:\n\nWhat happened:\n\nWhat I expected:\n\nWould I use it? (yes / no, why):\n\nDevice: ${innerWidth}px wide, ${navigator.userAgent}` + (lastCall ? `\n\nMy last test call:\n${lastCall}` : "");
-  $("fblink").addEventListener("click", () => {
-    $("fblink").href = "https://github.com/rosehacking-stack/phoneround/issues/new?title=" + encodeURIComponent("Tester feedback") + "&body=" + encodeURIComponent(report());
-  });
-  $("fbcopy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(report()); $("fbmsg").textContent = "Copied. Paste it into a message, fill it in and send it to whoever gave you this link."; }
-    catch (e) { $("fbmsg").textContent = "Copying didn't work in this browser. Please send your notes to whoever gave you this link."; }
+  const report = () => "(This page is public, so please leave out real names and health details.)\n\nWhat happened:\n\nWhat I expected:\n\nWould I use it? (yes / no, why):\n\n"
+    + `Device: ${innerWidth}px wide, ${navigator.userAgent}` + (lastCall ? `\n\nMy last test call:\n${lastCall.split(call.name).join("[name]")}` : "");
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a.fb");
+    if (a) a.href = "https://github.com/rosehacking-stack/phoneround/issues/new?title=" + encodeURIComponent("Tester feedback") + "&body=" + encodeURIComponent(report());
   });
 }
 
