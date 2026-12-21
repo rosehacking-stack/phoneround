@@ -133,14 +133,6 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .bygp{margin:8px 0 0;font-size:15px;font-weight:600}
 .bygp a{color:inherit}
 .patient video{width:100%;border-radius:12px;border:2px solid var(--line);background:#000;display:block}
-.fixes{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
-.fixes li{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:10px 20px;align-items:start;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
-.fixes time{font-weight:800;font-size:14px}
-.fixes p{margin:0}
-.fixes .ask{color:var(--soft)}
-.fixes .fix{font-weight:700}
-.fixes .fix::before{content:"Fixed: ";color:var(--green)}
-@media (max-width:700px){.fixes li{grid-template-columns:1fr}}
 .join{border-bottom:2px solid var(--line);background:var(--pink);color:var(--pinkInk)}
 .join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);align-items:start}
 .join .wrap>div>p{margin-top:12px;font-size:17px;max-width:30em}
@@ -312,7 +304,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <a href="#join">Join waitlist</a>
       <a href="#real">Real call</a>
       <a href="#how">How it works</a>
-      <a href="#fixed">You asked</a>
       <a href="#plan">Business plan</a>
       <a class="code" href="https://github.com/rosehacking-stack/phoneround">Code</a>
     </div>
@@ -477,21 +468,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <circle cx="32" cy="80" r="8" fill="var(--card)" stroke="currentColor" stroke-width="3"/><circle cx="94" cy="80" r="8" fill="var(--card)" stroke="currentColor" stroke-width="3"/>
 <path d="M118 84V56l17-14 17 14v28z" fill="#ffd6e0" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="130" y="66" width="10" height="18" fill="currentColor" opacity=".7"/></svg><b>Delivery?</b>
         <span class="pills"><span class="pill good"><i class="dot"></i>They deliver</span><span class="pill"><i class="dot"></i>You collect</span></span></li>
-    </ol>
-  </div>
-</section>
-
-<section class="band" id="fixed">
-  <div class="wrap">
-    <h2>You asked, we fixed</h2>
-    <p class="lead">What people told us after trying PhoneRound, and what we changed.</p>
-    <ol class="fixes">
-      <li><time>19 Dec</time><p class="ask">A tester wasn't sure what was real and which postcode to try.</p><p class="fix">A clear demo notice at the top, and example UK postcodes to tap.</p></li>
-      <li><time>19 Dec</time><p class="ask">A tester asked what was simulated and what was connected.</p><p class="fix">One status line saying what's simulated, what's tested and what isn't connected yet.</p></li>
-      <li><time>19 Dec</time><p class="ask">A tester's search near SW1A didn't show proper pharmacies.</p><p class="fix">Real open pharmacies from NHS data, including holiday opening hours.</p></li>
-      <li><time>20 Dec</time><p class="ask">A tester couldn't get it to work and found the real call video too late.</p><p class="fix">The search always works, even with an unusual postcode, and the real call video moved up.</p></li>
-      <li><time>20 Dec</time><p class="ask">A tester couldn't find the start button without scrolling.</p><p class="fix">A Start calling button you can see straight away, and numbered steps on the form.</p></li>
-      <li><time>20 Dec</time><p class="ask">Jaden, who has ADHD, said it took him a month to find his medication.</p><p class="fix">We now focus on HRT and ADHD medication, where shortages are worst.</p></li>
     </ol>
   </div>
 </section>
