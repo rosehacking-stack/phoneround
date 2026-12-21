@@ -228,9 +228,6 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
 .split>div{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .split>div+div{border-left:2px solid var(--line)}
-.stack-list{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px}
-.stack-list li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding-bottom:14px;border-bottom:1px solid #2a2a2a}
-.stack-list li:last-child{border-bottom:0}
 .dark{background:#0b0b0b;color:#f2f7f4}
 .dark span{color:#b9c9c0}
 .promise{display:grid;gap:14px;margin-top:20px}
@@ -257,17 +254,13 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .when{font-weight:700;color:var(--greenInk)}
 .goal{margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);font-size:15px}
 .fine{margin-top:24px;font-size:14px;color:var(--soft);max-width:60em}
-.agent{background:var(--green);color:#fff}
-.agent .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
-.agent p{font-size:18px;margin-top:10px;max-width:38em}
-.agent .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid #fff;background:#fff;color:#0b0b0b}
 .btn.ghost{background:transparent;color:#fff}
 footer{border-top:2px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--soft)}
 
 @media(max-width:900px){
-  .hero,.patient .wrap,.join .wrap,.split,.agent .wrap,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
+  .hero,.patient .wrap,.join .wrap,.split,.video .wrap,.you .wrap,.test .wrap,.cols,.facts,.case,.stages{grid-template-columns:minmax(0,1fr)}
   .art{border-left:0;border-top:2px solid var(--line)}
   .split>div+div{border-left:0;border-top:2px solid var(--line)}
   .steps{grid-template-columns:minmax(0,1fr)}
@@ -277,7 +270,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   .step:last-child{border-bottom:0}
   .stages li{border-right:0;border-bottom:2px solid var(--line)}
   .stages li:last-child{border-bottom:0}
-  .agent .btns{justify-content:flex-start}
 }
 @media(max-width:700px){
   .whys{grid-template-columns:minmax(0,1fr);gap:12px}
@@ -290,7 +282,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   nav .links a{padding:10px 0}
   nav .links .code{display:none}
   .row{grid-template-columns:minmax(0,1fr)}
-  .stack-list li{grid-template-columns:minmax(0,1fr);gap:2px}
   .screen{height:560px}
   .map{height:270px}
   .rlist li{grid-template-columns:34px minmax(0,1fr)}
@@ -487,32 +478,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="split" id="inside">
-  <div class="dark">
-    <h2>Under the hood</h2>
-    <ul class="stack-list" id="stack"></ul>
-  </div>
-  <div>
+<section class="band" id="inside" style="border-block:2px solid var(--line)">
+  <div class="wrap">
     <h2>Built to be responsible</h2>
     <div class="promise">
-      <div><span><b>It says it's an AI.</b> Every call opens by saying it's an automated assistant calling for a patient.</span></div>
+      <div><span><b>It says it's an AI.</b> Every call opens by saying it's an AI assistant ringing for a patient.</span></div>
       <div><span><b>It shares the minimum.</b> The medicine, and a name only when asking for a hold.</span></div>
       <div><span><b>It asks one pharmacy to hold it.</b> Holding stock at five pharmacies would be unfair to other patients.</span></div>
       <div><span><b>It gives no medical advice.</b> It checks stock. Questions about alternatives go to your prescriber.</span></div>
       <div><span><b>It never rings real pharmacies by accident.</b> Real calls only go to numbers set up for testing unless that's deliberately switched on.</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="agent band">
-  <div class="wrap">
-    <div>
-      <h2>Also an AI agent in ASI:One</h2>
-      <p>PhoneRound runs on Fetch.ai's Agentverse and speaks the Chat Protocol, so you can ask for it in plain English inside ASI:One. It can place real calls through Twilio, which we've tested with our own phones. It can also find real pharmacies that are open now, using the NHS's test service. It won't ring them until they agree to take part.</p>
-    </div>
-    <div class="btns">
-      <a class="btn" href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">The agent</a>
-      <a class="btn ghost" href="https://github.com/rosehacking-stack/phoneround">The code</a>
     </div>
   </div>
 </section>
@@ -534,7 +508,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <footer class="band">
   <div class="wrap">
     <span>PhoneRound · Fetch.ai London hackathon · December 2026</span>
-    <span>Checks stock only. Not medical advice. <a href="plan.html">Business plan</a></span>
+    <span>Checks stock only. Not medical advice. <a href="plan.html">Business plan</a> · <a href="https://github.com/rosehacking-stack/phoneround#under-the-hood">How it's built</a> · <a href="https://agentverse.ai/agents/details/agent1qwwq4ywmnwwnzyn6a8yrq4z4338mragmrsqe4jpl2pdvguaj4aw8wg3u4kk/profile">ASI:One agent</a></span>
   </div>
 </footer>
 
@@ -555,15 +529,6 @@ if (location.hash === "#plan") location.replace("plan.html");
     ["Holds one for you", "The first pharmacy that has it is asked to hold it under your name, and whether it can deliver. You get a ranked list of who said what."],
   ];
   if ($("steps")) $("steps").innerHTML = steps.map(([t, d], i) => `<div class="step"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p></div>`).join("");
-  const stack = [
-    ["ASI:One", "Where people meet the agent. It speaks the Chat Protocol, so ASI:One can find and call it."],
-    ["Agentverse", "Hosts the agent 24/7 with a public profile and example prompts."],
-    ["uAgents", "Fetch.ai's framework: the agent's identity, messages and handlers."],
-    ["ASI:One model", "Understands requests and the pharmacist's spoken answers."],
-    ["Twilio voice", "Places the real calls and turns speech into text (full version)."],
-    ["NHS data", "Real pharmacy names, phone numbers and opening hours, including bank holidays. Tested, not used in this demo."],
-  ];
-  $("stack").innerHTML = stack.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("");
 
   // ---- demo data: fictional pharmacies, positions relative to a centre ----
   const CENTRE = [51.545, -0.062];

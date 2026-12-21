@@ -43,6 +43,20 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
                                   ▼ 6. ranked results + live progress back in the chat
 ```
 
+## Under the hood
+
+| Part | What it does |
+|---|---|
+| **ASI:One** | Where people meet the agent. It speaks the Agent Chat Protocol, so you can ask for it in plain English |
+| **Agentverse** | Hosts the agent 24/7 with a public profile and example prompts |
+| **uAgents** | Fetch.ai's framework: the agent's identity, messages and handlers |
+| **ASI:One model** (`asi1`) | Understands requests and the pharmacist's spoken answers |
+| **Twilio voice** | Places the real calls, speaks with a natural British voice, and turns speech into text |
+| **NHS data** | Real pharmacy names, phone numbers and opening hours, including bank holidays. Tested, not used in the public demo |
+
+Real calls have been tested with our own phones. PhoneRound won't ring real pharmacies
+until they agree to take part: that needs a setting switched on deliberately.
+
 ## Files
 
 | File | What it does |
