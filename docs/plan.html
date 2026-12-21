@@ -346,6 +346,17 @@ figcaption h3{margin:0;font-size:22px}figcaption p{margin:2px 0 14px;color:var(-
 .tw{overflow-x:auto}.how table{border-collapse:collapse;font-variant-numeric:tabular-nums}.how th,.how td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
 @media(max-width:900px){.charts,.charts.one{grid-template-columns:minmax(0,1fr)}.kpis,.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.kpis{gap:10px}.kpis div{padding:12px}.kpis dt{font-size:27px}}
+.loop{margin-top:14px;border:2px solid var(--line);border-radius:12px;padding:20px;background:color-mix(in srgb,var(--green) 9%,var(--bg))}
+.loop ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px}
+.loop li{position:relative;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:14px;display:grid;gap:3px;align-content:start}
+.loop li+li::before{content:"\2192";position:absolute;left:-32px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:800;line-height:1}
+.loop svg{width:100%;height:auto;max-height:90px;margin-bottom:6px}
+.loop b{font-size:19px;line-height:1.2}.loop li span{font-size:15px;line-height:1.35}
+.loop p{margin:16px 0 0;text-align:center;font-weight:700;font-size:17px}.loop p span{color:var(--greenInk);font-size:24px;line-height:1;vertical-align:-3px}
+.grow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.grow div{border:2px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--pink);color:var(--pinkInk);display:grid;gap:4px;align-content:start}
+.grow b{font-size:20px;line-height:1.2}.grow span{font-size:16px;line-height:1.35}
+@media(max-width:900px){.grow{grid-template-columns:minmax(0,1fr)}.loop ol{grid-template-columns:minmax(0,1fr);gap:32px}.loop li{grid-template-columns:110px minmax(0,1fr);column-gap:14px;align-items:center}.loop svg{grid-row:1/3;margin:0}.loop b{align-self:end}.loop li span{align-self:start}.loop li+li::before{content:"\2193";left:50%;top:-30px;transform:translateX(-50%)}}
 /*end*/
 </style>
 </head>
@@ -410,10 +421,21 @@ figcaption h3{margin:0;font-size:22px}figcaption p{margin:2px 0 14px;color:var(-
     </div>
     <p class="fine">These are targets, not results. We don't have paying customers yet.</p>
 
+    <h3 class="ph">How it grows</h3>
+    <p class="sub">Every call makes the next one cheaper.</p>
+    <div class="loop"><ol><li><svg viewBox="0 0 160 80" aria-hidden="true"><rect x="28" y="24" width="104" height="32" rx="16" fill="var(--card)" stroke="currentColor" stroke-width="3"/><circle cx="48" cy="38" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M52.500 42.500l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M68 40h46" stroke="#00a86b" stroke-width="6" stroke-linecap="round"/></svg><b>More searches</b><span>Each one asks pharmacies what they have</span></li><li><svg viewBox="0 0 160 80" aria-hidden="true"><rect x="14" y="8" width="132" height="64" rx="10" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M14 46h132M60 8v64M108 8v64" stroke="currentColor" stroke-width="2" opacity=".2"/><g transform="translate(38 34)"><path d="M0-16c-8 0-13 6-13 12 0 10 13 21 13 21S13 6 13-4c0-6-5-12-13-12z" fill="#00a86b" stroke="currentColor" stroke-width="2.5"/><path d="M-5-4H5M0-9V1" stroke="#fff" stroke-width="3"/></g><g transform="translate(84 50)"><path d="M0-16c-8 0-13 6-13 12 0 10 13 21 13 21S13 6 13-4c0-6-5-12-13-12z" fill="#e5484d" stroke="currentColor" stroke-width="2.5"/><path d="M-5-4H5M0-9V1" stroke="#fff" stroke-width="3"/></g><g transform="translate(124 34)"><path d="M0-16c-8 0-13 6-13 12 0 10 13 21 13 21S13 6 13-4c0-6-5-12-13-12z" fill="#00a86b" stroke="currentColor" stroke-width="2.5"/><path d="M-5-4H5M0-9V1" stroke="#fff" stroke-width="3"/></g></svg><b>A live stock map</b><span>Recent answers, kept up to date</span></li><li><svg viewBox="0 0 160 80" aria-hidden="true"><g transform="translate(36 40)" opacity="1"><circle r="15" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/><path d="M-5-5c1-1 2-1 3 0l2 3c.5 1 0 2-1 2.5 1 2 2.5 3.5 4.5 4.5.5-1 1.5-1.5 2.5-1l3 2c1 1 1 2 0 3-2 2-5 2-8 0s-6-5-8-8-2-6 0-8z" fill="currentColor"/></g><g transform="translate(80 40)" opacity="0.25"><circle r="15" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/><path d="M-5-5c1-1 2-1 3 0l2 3c.5 1 0 2-1 2.5 1 2 2.5 3.5 4.5 4.5.5-1 1.5-1.5 2.5-1l3 2c1 1 1 2 0 3-2 2-5 2-8 0s-6-5-8-8-2-6 0-8z" fill="currentColor"/></g><g transform="translate(124 40)" opacity="0.25"><circle r="15" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/><path d="M-5-5c1-1 2-1 3 0l2 3c.5 1 0 2-1 2.5 1 2 2.5 3.5 4.5 4.5.5-1 1.5-1.5 2.5-1l3 2c1 1 1 2 0 3-2 2-5 2-8 0s-6-5-8-8-2-6 0-8z" fill="currentColor"/></g></svg><b>Fewer calls</b><span>Only one, to check and hold it</span></li><li><svg viewBox="0 0 160 80" aria-hidden="true"><circle cx="58" cy="40" r="25" fill="#00a86b" stroke="currentColor" stroke-width="3"/><text x="58" y="49" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">£</text><path d="M108 18v40M94 45l14 15 14-15" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Cheaper to run</b><span>From 50p to about 25p a search</span></li></ol><p><span aria-hidden="true">↺</span> Cheaper searches bring in more clinics, and round it goes again</p></div>
+    <div class="grow">
+      <div><b>Sell to groups</b><span>One deal with a clinic chain or a group of GP practices could bring in 20 or more sites.</span></div>
+      <div><b>Go inside apps</b><span>A "find it nearby" button in the pharmacy apps people already use.</span></div>
+      <div><b>Sell shortage alerts</b><span>"Evorel 50 is running low in North London." Stock only, never patient details.</span></div>
+    </div>
+    <p class="fine">This is where we'd like to take it. We haven't built the stock map yet, and the 25p is our estimate.</p>
+
     <details class="how"><summary>How we worked this out</summary>
       <ul>
         <li><b>£5:</b> 20 minutes of a receptionist's time at £15 an hour. Our estimate.</li>
         <li><b>50p:</b> about 30p for five two-minute calls at <a href="https://www.twilio.com/en-us/voice/pricing/gb">Twilio's list prices</a>, plus our guess of 20p for the AI and its voice. It doesn't include wages or other fixed costs.</li>
+        <li><b>25p with the stock map:</b> if about half the answers came from recent calls, a search would cost roughly half as much. Our estimate, and not counted in the income targets.</li>
         <li><b>£120 a month per clinic:</b> we assume 100 searches a month. 20 are free and 80 cost £1.50. The pilot will test this.</li>
         <li><b>£3,500:</b> 50 clinics paying £120, minus £50 each to run.</li>
         <li><b>£8.8 million:</b> 6,126 practices paying £120 a month for a year. That's the most it could be, not a forecast.</li>
@@ -423,7 +445,7 @@ figcaption h3{margin:0;font-size:22px}figcaption p{margin:2px 0 14px;color:var(-
     </details>
     <details class="how"><summary>Risks, and money we won't take</summary>
       <ul>
-        <li><b>Pharmacies don't want AI calls:</b> only ones that agree get called.</li>
+        <li><b>Pharmacies don't want AI calls:</b> only ones that agree get called, and the stock map means fewer calls. We'd ask before sharing their stock.</li>
         <li><b>A wrong answer:</b> we ask the pharmacy to hold it before anyone travels.</li>
         <li><b>Fees from pharmacies for sending patients:</b> no. NHS pharmacies <a href="https://cpe.org.uk/quality-and-regulations/other-regulatory-and-terms-of-service-requirments/inducements/">can't reward people for recommending them</a>.</li>
         <li><b>Adverts for prescription medicines:</b> no. <a href="https://www.gov.uk/government/publications/blue-guide-advertising-and-promoting-medicines">They can't be advertised to the public</a>.</li>

@@ -71,6 +71,7 @@ are no customers or partners yet.
 - **Month 3:** 3 paying clinics.
 - **Month 6:** 10 paying clinics and GP practices.
 - **Month 12:** 50 paying, about £6,000 a month. Then pharmacy apps and more medicines.
+- **Later:** a live stock map built from recent calls, so each search needs fewer of them.
 
 Targets, risks and sources are on the [website](https://rosehacking-stack.github.io/phoneround/plan.html).
 
