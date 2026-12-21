@@ -324,7 +324,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     </form>
     <div class="whatslive">
       <p id="livenote" hidden><span class="simtag live">Live</span> The nearest pharmacy is a real phone call to our test phone. The other 4 are simulated.</p>
-      <p id="demonote"><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real"><b>Watch a real call (2 min)</b></a></p>
+      <p id="demonote"><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real"><b>Watch the demo video (3 min)</b></a></p>
       <details>
         <summary>What works for real?</summary>
         <p>The phone calls do. So far they only ring our own phones. Finding real pharmacies from NHS data works in testing too. Next we need pharmacies who are happy to take the calls.</p>
@@ -403,17 +403,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="video band" id="real">
   <div class="wrap">
     <div>
-      <h2>Watch a real call</h2>
-      <p>The demo above simulates the pharmacists. This recording is the full version: PhoneRound in ASI:One placing a real phone call through Twilio.</p>
+      <h2>Watch the demo</h2>
+      <p>The problem in pictures, then the website, then a real phone call through Twilio.</p>
       <ol>
-        <li>The request is sent in ASI:One</li>
-        <li>PhoneRound rings the phone and says it's an AI assistant</li>
-        <li>It understands the spoken answer and asks for a hold</li>
-        <li>The result comes back in the chat</li>
+        <li>Why patients need it (0:00)</li>
+        <li>The website ringing 5 pharmacies at once (0:21)</li>
+        <li>A real call: it rings my phone, I play the pharmacist, it asks for a hold (0:41)</li>
       </ol>
       <button type="button" class="btn" id="skip" style="margin-top:18px;font:inherit;font-weight:700;cursor:pointer">Skip to the call</button>
     </div>
-    <video id="callvid" controls preload="metadata" playsinline poster="real-call.jpg" src="real-call.mp4?v=2" aria-label="Screen recording of a real PhoneRound call"></video>
+    <video id="callvid" controls preload="metadata" playsinline poster="demo.jpg" src="demo.mp4" aria-label="PhoneRound demo: the problem, the website, then a real call"></video>
   </div>
 </section>
 
@@ -1069,7 +1068,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 document.getElementById("skip").addEventListener("click", () => {
   const v = document.getElementById("callvid");
-  const go = () => { v.currentTime = 76; v.play(); };
+  const go = () => { v.currentTime = 117; v.play(); };
   v.readyState >= 1 ? go() : (v.addEventListener("loadedmetadata", go, { once: true }), v.load());
   v.scrollIntoView({ block: "center" });
 });
