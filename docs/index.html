@@ -139,11 +139,6 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .join .count{font-weight:800;font-size:20px}
 .join form{gap:16px}
 .join #jstep1{display:grid;gap:8px}
-.paycard{margin-top:20px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px;max-width:30em}
-.paycard h3{margin:0;font-size:20px}
-.paycard p{margin:0}
-.paycard .go{display:block;padding:14px 18px;line-height:1.35;text-align:center;text-decoration:none;margin:0}
-.paycard small{color:var(--soft)}
 .join #jstep1>label{font-weight:700}
 .jrow{display:flex;gap:10px;flex-wrap:wrap}
 .jrow input{flex:1 1 220px;min-width:0}
@@ -381,14 +376,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div>
       <h2>Want PhoneRound for real?</h2>
-      <p>Join the waitlist and we'll tell you when it's calling pharmacies near you. We're starting with HRT and ADHD medication.</p>
+      <p>It's free. Join the waitlist and we'll tell you when it's calling pharmacies near you. We're starting with HRT and ADHD medication.</p>
       <p class="count" id="joincount" data-count="0">Be one of the first to join.</p>
-      <div class="paycard" id="paycard" hidden>
-        <h3>Need it today?</h3>
-        <p>We'll ring round the pharmacies near you and tell you who has it. <b id="payprice">50p</b> a search.</p>
-        <a class="go" id="paybtn" href="#" target="_blank" rel="noopener">Pay <span class="pp">50p</span> and we'll ring round for you</a>
-        <small>After you pay, we'll contact you to ask what you need and your postcode. If nobody has it, we'll refund you.</small>
-      </div>
     </div>
     <form class="panel" id="jform" novalidate>
       <div id="jstep1">
@@ -475,7 +464,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="plan band" id="plan">
   <div class="wrap">
     <h2>Free for patients. Clinics and apps pay.</h2>
-    <p class="sub">When a patient can't find their medicine, they ring their clinic. Someone there has to sort it out. We'd do it for them and charge per search.</p>
+    <p class="sub">When a patient can't find their medicine, they ring their clinic. Someone there has to sort it out. We'd do it for them and charge per search. Later, a sponsor could cover searches for patients, and extras like delivery could be paid.</p>
 
     <div class="case">
       <h3>We'd start with HRT and ADHD medication</h3>
@@ -1002,13 +991,6 @@ document.getElementById("skip").addEventListener("click", () => {
   const WAITLIST = "https://formspree.io/f/xdezwzao";
   const jc = $("joincount"), jn = +jc.dataset.count;
   if (jn > 0) jc.textContent = `${jn} ${jn === 1 ? "person has" : "people have"} joined so far.`;
-  // Paid ring-round: shown only once a payment link is set
-  const PAY_LINK = "", PAY_PRICE = "50p";
-  if (/^https:\/\//.test(PAY_LINK)) {
-    $("paybtn").href = PAY_LINK;
-    $("payprice").textContent = PAY_PRICE; document.querySelectorAll(".pp").forEach(e => e.textContent = PAY_PRICE);
-    $("paycard").hidden = false;
-  }
   const jf = $("jform");
   jf.addEventListener("submit", async e => {
     e.preventDefault();
