@@ -125,7 +125,7 @@ until they agree to take part: that needs a setting switched on deliberately.
 | `voice_server.py` | What the AI says and hears during a real call (Twilio webhooks) |
 | `llm.py` | ASI:One model for understanding, with simple fallbacks |
 | `try_local.py` | Test everything in the terminal without uAgents |
-| `docs/map/` | Stock heat map with an ADHD look and an HRT look. Example data for now; the plan is to fill it from recent calls |
+| `docs/map/` | Stock heat map of London and San Francisco, with an ADHD look and an HRT look. Example data for now; the plan is to fill it from recent calls |
 | `make_voice.py` → `docs/voice/` | Records the website's lines in a natural voice with Kokoro, a free open-source voice model |
 | `build_hosted.py` → `hosted/` | Builds the single-file Agentverse-hosted version (deploy with `avctl hosting deploy`) |
 | `data/demo_pharmacies.json` | Fictional Hackney pharmacies, open 24/7 so the demo works any time (Ofcom drama phone numbers) |
@@ -281,7 +281,7 @@ little and keep almost nothing.
 - **No recordings.** PhoneRound never asks Twilio to record a call.
 - **No patient database.** Website searches live in memory, then get deleted (`web_api.py`).
 - **Private details stay out of the call logs.** No names, postcodes or spoken words, and only the last two digits of a number.
-- **No tracking.** The website has no adverts, analytics or accounts.
+- **No tracking.** The website has no adverts, analytics or accounts. The stock map loads its street map from OpenStreetMap.
 - **Encrypted on the way.** The website, call server and outside services talk over HTTPS. The phone call itself is an ordinary call.
 - **Calls are protected.** Each has a long random ID. Twilio's signature is checked when it's there. If it's missing, the
   request must match a call we placed (`voice_server.py`).
