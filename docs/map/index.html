@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneRound stock map</title>
+<meta name="description" content="A heat map of where ADHD and HRT medicines are in stock. Example data for now.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0b0b;--bg:#dce9fc;--c0:#eef4fd;--c1:#b5cff5;--c2:#7faaea;--c3:#2f66c4;--c4:#173b7a}
+.hrt{--bg:#ffdbe4;--c0:#fff1f4;--c1:#f7b8c9;--c2:#ec7f9f;--c3:#bf3562;--c4:#7a1538}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.4 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .25s}
+main{max-width:966px;margin:0 auto;padding:20px 18px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;color:inherit;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:8px;background:#00a86b;border:2px solid var(--ink);display:grid;place-items:center}
+.logo i::after{content:"";width:45%;height:45%;background:#fff;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
+button,.btn{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.skin{display:flex}.skin button:first-child{border-radius:999px 0 0 999px;border-right:0}.skin button:last-child{border-radius:0 999px 999px 0}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.02;letter-spacing:-.025em;margin:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:22px 0 14px}
+#meds{display:flex;flex-wrap:wrap;gap:8px}
+.lay{display:grid;grid-template-columns:minmax(0,600px) 290px;gap:40px;align-items:center;margin-top:20px}
+#grid{max-width:600px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+#grid button{aspect-ratio:1;min-height:0;padding:0;border-radius:10px;border-width:2px;display:grid;place-content:center;text-align:center;font-size:clamp(11px,1.7vw,16px);line-height:1.15;transition:background .25s}
+#grid button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.s0{background:var(--c0)!important}.s1{background:var(--c1)!important}.s2{background:var(--c2)!important}.s3{background:var(--c3)!important}.s4{background:var(--c4)!important}
+#grid .s0,#grid .s1,#grid .s2{color:var(--ink)}#grid .s3,#grid .s4{color:#fff}
+.key{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:16px;flex-wrap:wrap}
+.key span{display:flex}.key i{width:26px;height:16px;border:2px solid var(--ink);margin-left:-2px}
+.eg{font-weight:700;font-size:14px;background:#fff;border:2px dashed var(--ink);border-radius:999px;padding:3px 12px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:20px}
+.card h2{font-size:22px;line-height:1.1;margin:0}
+.big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;margin:14px 0 4px}
+.card p{margin:0}
+.btn{display:flex;align-items:center;justify-content:center;background:#00754b;color:#fff;text-decoration:none;font-weight:800;min-height:52px;margin-top:18px}
+details{margin-top:22px;font-size:15px}summary{cursor:pointer;font-weight:700;width:max-content;min-height:32px}
+table{border-collapse:collapse;background:#fff;border:2px solid var(--ink);margin-top:8px}th,td{text-align:left;padding:6px 14px;border-bottom:1px solid #0002}td:last-child{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.lay{grid-template-columns:1fr;gap:18px}.card{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center}.card .big{grid-column:2;grid-row:1/3;margin:0;font-size:42px}.btn{grid-column:1/-1;margin-top:14px}#grid{gap:3px}#grid button{border-radius:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="logo" href="../"><i></i>PhoneRound</a>
+    <div class="skin" role="group" aria-label="Type of medicine"><button data-skin="adhd">ADHD</button><button data-skin="hrt">HRT</button></div>
+  </header>
+  <div class="top"><h1 id="t"></h1><b class="eg">Example data</b></div>
+  <div id="meds" role="group" aria-label="Medicine"></div>
+  <div class="lay">
+    <div>
+      <div id="grid" role="group" aria-label="Map of London boroughs"></div>
+      <div class="key">Hard to find <span aria-hidden="true"><i class="s0"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></span> In stock</div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2 id="where"></h2><div class="big" id="num"></div><p id="what"></p>
+      <a class="btn" id="go">Ring round for me</a>
+    </div>
+  </div>
+  <details><summary>See it as a list</summary><table><thead><tr><th>Borough</th><th>In stock (example)</th></tr></thead><tbody id="rows"></tbody></table></details>
+</main>
+<script>
+{
+  // EXAMPLE DATA. Nobody publishes live pharmacy stock. The plan is to fill this from PhoneRound's own recent calls.
+  const $ = id => document.getElementById(id);
+  const SKINS = {
+    adhd: {title: "ADHD meds in London", meds: ["Elvanse 30mg", "Concerta 36mg", "Elvanse 50mg"]},
+    hrt: {title: "HRT in London", meds: ["Evorel 50 patches", "Estradot 50 patches", "Oestrogel", "Utrogestan 100mg"]}
+  };
+  const MAP = [
+    ". . . . Enf . . .", ". . Hrw Brn Hgy Wth . .", "Hdn Elg Brt Cmd Isl Hck Rdb Hvr", "Hns Hms Kns Wst Cty Tow Nwm Bar",
+    ". Rch Wns Lam Swr Lsh Grn Bxl", ". . Kng Mrt Crd Brm . .", ". . . Stn . . . ."];
+  const NAMES = {Enf:"Enfield",Hrw:"Harrow",Brn:"Barnet",Hgy:"Haringey",Wth:"Waltham Forest",Hdn:"Hillingdon",Elg:"Ealing",Brt:"Brent",Cmd:"Camden",Isl:"Islington",Hck:"Hackney",Rdb:"Redbridge",Hvr:"Havering",Hns:"Hounslow",Hms:"Hammersmith and Fulham",Kns:"Kensington and Chelsea",Wst:"Westminster",Cty:"City of London",Tow:"Tower Hamlets",Nwm:"Newham",Bar:"Barking and Dagenham",Rch:"Richmond",Wns:"Wandsworth",Lam:"Lambeth",Swr:"Southwark",Lsh:"Lewisham",Grn:"Greenwich",Bxl:"Bexley",Kng:"Kingston",Mrt:"Merton",Crd:"Croydon",Brm:"Bromley",Stn:"Sutton"};
+  const cells = MAP.flatMap((r, y) => r.split(" ").map((k, x) => ({k, x, y}))).filter(c => c.k !== ".");
+  const seed = s => [...s].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+  // Out of 10 pharmacies. Neighbouring boroughs get similar numbers, so it reads like a real map.
+  const value = (med, c) => {
+    const h = seed(med), a = (h % 628) / 100, b = (h % 71) / 10, n = (seed(c.k + med) % 100) / 100 - .5;
+    return Math.max(0, Math.min(10, Math.round(4.6 + 3.6 * Math.sin(c.x * .75 + a) * Math.cos(c.y * .7 + b) + 2.6 * n)));
+  };
+  let skin = /hrt/i.test(location.hash) ? "hrt" : "adhd", med = SKINS[skin].meds[0], at = "Hck";
+
+  const tiles = {};
+  for (const c of cells) {
+    const b = document.createElement("button");
+    b.style.gridColumn = c.x + 1; b.style.gridRow = c.y + 1;
+    b.onclick = () => { at = c.k; draw(); };
+    tiles[c.k] = b; $("grid").append(b);
+  }
+  function draw() {
+    const s = SKINS[skin];
+    document.body.className = skin; $("t").textContent = s.title; document.title = s.title + " | PhoneRound";
+    document.querySelectorAll("[data-skin]").forEach(b => b.setAttribute("aria-pressed", b.dataset.skin === skin));
+    $("meds").replaceChildren(...s.meds.map(m => { const b = document.createElement("button"); b.textContent = m; b.setAttribute("aria-pressed", m === med);
+      b.onclick = () => { med = m; draw(); [...$("meds").children].find(x => x.textContent === m).focus(); }; return b; }));
+    for (const c of cells) {
+      const v = value(med, c), b = tiles[c.k];
+      b.className = "s" + Math.min(4, Math.floor(v / 2)); b.textContent = c.k; b.setAttribute("aria-pressed", c.k === at);
+      b.setAttribute("aria-label", `${NAMES[c.k]}: ${v} in 10 pharmacies, example`); b.title = `${NAMES[c.k]}: ${v} in 10`;
+    }
+    $("where").textContent = NAMES[at]; $("num").textContent = value(med, cells.find(c => c.k === at)) + "/10"; $("what").textContent = "pharmacies have " + med;
+    $("go").href = "../?med=" + encodeURIComponent(med) + "#app";
+    $("rows").replaceChildren(...cells.map(c => [NAMES[c.k], value(med, c)]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(r => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${r[0]}</td><td>${r[1]}/10</td>`; return tr; }));
+  }
+  const wear = s => { skin = s; med = SKINS[s].meds[0]; draw(); };
+  document.querySelectorAll("[data-skin]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.skin); wear(b.dataset.skin); });
+  addEventListener("hashchange", () => wear(/hrt/i.test(location.hash) ? "hrt" : "adhd"));
+  draw();
+}
+</script>
+</body>
+</html>
