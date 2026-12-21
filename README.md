@@ -75,6 +75,8 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
 
 ## Under the hood
 
+![PhoneRound system diagram: the website and ASI:One reach one Python engine, which understands, finds, calls, holds and reports, using the ASI:One model, pharmacy data, a voice server and Twilio.](docs/architecture.svg)
+
 | Part | What it does |
 |---|---|
 | **ASI:One** | Where people meet the agent. It speaks the Agent Chat Protocol, so you can ask for it in plain English |
