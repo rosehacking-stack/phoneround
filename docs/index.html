@@ -385,8 +385,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <p class="count" id="joincount" data-count="0">Be one of the first to join.</p>
       <div class="paycard" id="paycard" hidden>
         <h3>Need it today?</h3>
-        <p>We'll ring round the pharmacies near you and tell you who has it. <b id="payprice">£1</b> a search.</p>
-        <a class="go" id="paybtn" href="#" target="_blank" rel="noopener">Pay <span class="pp">£1</span> and we'll ring round for you</a>
+        <p>We'll ring round the pharmacies near you and tell you who has it. <b id="payprice">50p</b> a search.</p>
+        <a class="go" id="paybtn" href="#" target="_blank" rel="noopener">Pay <span class="pp">50p</span> and we'll ring round for you</a>
         <small>After you pay, we'll contact you to ask what you need and your postcode. If nobody has it, we'll refund you.</small>
       </div>
     </div>
@@ -1003,7 +1003,7 @@ document.getElementById("skip").addEventListener("click", () => {
   const jc = $("joincount"), jn = +jc.dataset.count;
   if (jn > 0) jc.textContent = `${jn} ${jn === 1 ? "person has" : "people have"} joined so far.`;
   // Paid ring-round: shown only once a payment link is set
-  const PAY_LINK = "", PAY_PRICE = "£1";
+  const PAY_LINK = "", PAY_PRICE = "50p";
   if (/^https:\/\//.test(PAY_LINK)) {
     $("paybtn").href = PAY_LINK;
     $("payprice").textContent = PAY_PRICE; document.querySelectorAll(".pp").forEach(e => e.textContent = PAY_PRICE);
