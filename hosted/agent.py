@@ -558,12 +558,18 @@ def parse_hold_answer(said: str) -> dict[str, Any]:
 
 def parse_delivery_answer(said: str) -> dict[str, Any]:
     """Simple rules are enough here: we only need yes/no and when."""
-    s = said.lower()
+    s = said.lower().replace("\u2019", "'")
+    # Friendly phrases that contain "no"/"not" but don't mean no
+    s = re.sub(r"\b(no problem|not a problem|no worries|no bother|no charge|no extra (cost|charge)|not far|no trouble)\b", " ", s)
     delivers = None
-    if re.search(r"\b(yes|yeah|yep|sure|of course|we do|we can|can do|no problem|that's fine|happy to)\b", s):
+    if re.search(r"\b(yes|yeah|yep|yup|sure|of course|certainly|absolutely|we do|we can|can do|that's fine|happy to|"
+                 r"we deliver|can deliver|could deliver|will deliver|do deliveries|delivery service|driver|courier)\b", s):
         delivers = True
-    if re.search(r"\b(no|not|don't|dont|can't|cannot|won't|only collection|collection only|only do collection|just collection|have to collect|need to collect)\b", s) \
-            and not re.search(r"\bno problem\b", s):
+    flat_no = re.search(r"^\W*(no|nope|nah|sorry)\b", s)
+    no_delivery = re.search(r"\b(don't|dont|do not|can't|cant|cannot|won't|wont|unable to|not able to|doesn't|don't do)\b[^.?!]*\b(deliver|delivery|deliveries)"
+                            r"|\bno (delivery|deliveries)\b|\bnot deliver|\bonly (do )?collection|collection only|just collection"
+                            r"|\b(have|need|has|needs) to (collect|come in|come and|pick)|\bcollect(ion)? only\b", s)
+    if no_delivery or (flat_no and delivers is None):
         delivers = False
     when = re.search(r"(this (?:morning|afternoon|evening)|today|tonight|tomorrow(?: morning| afternoon)?|"
                      r"by \d{1,2}(?::\d{2})?\s?(?:am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday)", s)
@@ -893,6 +899,7 @@ class CallSession:
     call_sid: str = ""  # Twilio's id for the call, once placed
     attempts: int = 0
     asked_again: bool = False  # we only repeat an unclear question once
+    asked_delivery_again: bool = False
     done: threading.Event = field(default_factory=threading.Event)
 
     def wants_hold(self) -> bool:
@@ -1221,7 +1228,7 @@ def real_pharmacy_list(req: MedicineRequest, pharmacies: list[Pharmacy]) -> str:
             "_Status: lookup only. Calls to real pharmacies are switched off until they agree to take part._")
 
 
-async def run(req: MedicineRequest, say: Say) -> str:
+async def run(req: MedicineRequest, say: Say, on_call=None) -> str:
     """Do the whole job. `say` posts progress messages back to the user."""
     try:
         pharmacies = await find_pharmacies(req.postcode)
@@ -1240,6 +1247,8 @@ async def run(req: MedicineRequest, say: Say) -> str:
               f"\n\n{status_line()}")
 
     async def progress(r: CallResult) -> None:
+        if on_call:
+            on_call(r)
         await say(describe(r))
 
     results = await caller.call_pharmacies(req, pharmacies, on_result=progress)

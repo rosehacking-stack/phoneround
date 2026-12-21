@@ -124,6 +124,7 @@ class CallSession:
     call_sid: str = ""  # Twilio's id for the call, once placed
     attempts: int = 0
     asked_again: bool = False  # we only repeat an unclear question once
+    asked_delivery_again: bool = False
     done: threading.Event = field(default_factory=threading.Event)
 
     def wants_hold(self) -> bool:

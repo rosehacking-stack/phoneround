@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import threading
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -96,7 +97,7 @@ def _listen(vr: VoiceResponse, say: str, action: str, silence: str, wait: int = 
                language="en-GB", timeout=wait, action_on_empty_result=False,
                hints="yes, no, in stock, out of stock, only, we've got, not the full amount, "
                      "Thursday, tomorrow, order it in, hold it, until, 6pm, end of the day, "
-                     "we deliver, we don't deliver, collect, this afternoon")
+                     "we deliver, we don't deliver, collect, collection only, this afternoon, delivery, courier")
     g.say(say, **VOICE)
     vr.append(g)
     # Reached only if the pharmacist said nothing
@@ -179,6 +180,18 @@ async def delivery(call_id: str, request: Request):
     if said:
         await _in_time(session.record_delivery_answer, said)
     vr = VoiceResponse()
+    # Unclear, still checking, or asking where to: ask once more, simply
+    if session.result.delivers is None and not session.asked_delivery_again:
+        session.asked_delivery_again = True
+        area = (session.request.postcode or "").split()[0].upper()
+        where = f"They live in the {spoken(area)} area. " if area else ""
+        asking = said and re.search(r"\b(where|address|postcode|which area|how far)\b", said, re.I)
+        lead = "No rush. " if said and STILL_LOOKING.search(said) else "" if asking or not said else "Sorry, I didn't catch that. "
+        q = f"{lead}{where}Do you deliver there, yes or no?"
+        session.result.transcript.append(f"Agent: {q}")
+        url = f"{config.PUBLIC_BASE_URL}/voice/{call_id}/delivery"
+        _listen(vr, q, url, url)
+        return _twiml(vr)
     vr.say(closing(session.result), **VOICE)
     vr.hangup()
     session.finish("completed")
