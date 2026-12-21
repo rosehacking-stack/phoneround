@@ -143,7 +143,7 @@ def real_pharmacy_list(req: MedicineRequest, pharmacies: list[Pharmacy]) -> str:
             "_Status: lookup only. Calls to real pharmacies are switched off until they agree to take part._")
 
 
-async def run(req: MedicineRequest, say: Say) -> str:
+async def run(req: MedicineRequest, say: Say, on_call=None) -> str:
     """Do the whole job. `say` posts progress messages back to the user."""
     try:
         pharmacies = await find_pharmacies(req.postcode)
@@ -162,6 +162,8 @@ async def run(req: MedicineRequest, say: Say) -> str:
               f"\n\n{status_line()}")
 
     async def progress(r: CallResult) -> None:
+        if on_call:
+            on_call(r)
         await say(describe(r))
 
     results = await caller.call_pharmacies(req, pharmacies, on_result=progress)

@@ -115,6 +115,7 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .pin.below em{position:absolute;top:calc(100% + 3px)}
 .pin.good{z-index:2}.pin.good i{background:var(--green);width:40px;height:40px}.pin.good em{background:var(--green);color:#fff}
 @media (prefers-reduced-motion:no-preference){.pin.ringing i{animation:bob 1s ease-in-out infinite}@keyframes bob{50%{transform:rotate(-45deg) translate(2px,-2px)}}}
+.simtag.live{background:#e5484d;color:#fff;border-color:#e5484d}
 .ticker{font-size:13px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:9px 12px;line-height:1.35;flex:none}
 .ticker q{quotes:"\201C" "\201D"}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -322,7 +323,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <p class="err" id="err" role="alert"></p>
     </form>
     <div class="whatslive">
-      <p><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real"><b>Watch a real call (2 min)</b></a></p>
+      <p id="livenote" hidden><span class="simtag live">Live</span> The nearest pharmacy is a real phone call to our test phone. The other 4 are simulated.</p>
+      <p id="demonote"><span class="simtag">Demo</span> These calls and pharmacies are made up. <a href="#real"><b>Watch a real call (2 min)</b></a></p>
       <details>
         <summary>What works for real?</summary>
         <p>The phone calls do. So far they only ring our own phones. Finding real pharmacies from NHS data works in testing too. Next we need pharmacies who are happy to take the calls.</p>
@@ -717,8 +719,95 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     if (missing.length) return void ($("err").textContent = "Please add " + missing.join(" and ") + ".");
     $("err").textContent = "";
     running = true; $("go").disabled = true; $("go").textContent = "Phoning round…";
-    try { await run(med, pc, name); } finally { running = false; $("go").disabled = false; $("go").textContent = "Start again"; }
+    try { await (LIVE ? runLive(med, pc, name) : run(med, pc, name)); } finally { running = false; $("go").disabled = false; $("go").textContent = "Start again"; }
   });
+
+  // ---- private live mode: ?live=https://<tunnel> makes the nearest call a real phone call ----
+  const LIVE = (() => {
+    const q = new URLSearchParams(location.search).get("live");
+    if (q && /^(https:\/\/[\w.-]+|http:\/\/(127\.0\.0\.1|localhost):\d+)$/.test(q)) sessionStorage.setItem("prLive", q);
+    if (q === "off") sessionStorage.removeItem("prLive");
+    return sessionStorage.getItem("prLive");
+  })();
+  if (LIVE) { $("livenote").hidden = false; $("demonote").hidden = true; }
+
+  function liveState(c) {
+    if (!c.final) return c.talking ? ["talking", c.real ? "Talking" : "Talking"] : ["ringing", "Ringing"];
+    if (c.status === "no-answer" || c.status === "busy") return ["none", "No answer"];
+    if (c.status !== "completed") return ["none", "Didn't connect"];
+    if (c.in_stock === "yes" || c.in_stock === "partial") {
+      if (c.hold) return ["good", c.delivers ? "Held + delivery" : "Held for you"];
+      return c.in_stock === "yes" ? ["good", "In stock"] : ["part", c.quantity ? `Only ${c.quantity}` : "Only some"];
+    }
+    if (c.in_stock === "no") return ["bad", c.expected ? `Due ${c.expected}` : c.can_order ? "Can order it" : "Out of stock"];
+    return ["none", "Not sure"];
+  }
+  const clean = n => n.replace(/\s*\(demo\)$/i, "");
+
+  async function runLive(med, pc, name) {
+    const screen = $("screen");
+    $("results").hidden = true;
+    screen.innerHTML = `<div class="head">PhoneRound <small id="clock">Starting</small></div>
+      <div class="status">Finding pharmacies open now near <b>${esc(pc)}</b>…</div>`;
+    if (innerWidth <= 900) screen.scrollIntoView({behavior: "smooth", block: "center"});
+    const fail = msg => screen.insertAdjacentHTML("beforeend", `<div class="status">${esc(msg)}</div>`);
+    let job;
+    try {
+      const r = await fetch(`${LIVE}/api/call`, {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({medicine: med, postcode: pc, name})});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return fail(d.detail || "Live calling isn't available right now.");
+      job = d.job;
+    } catch { return fail("Can't reach the call server. Is it running?"); }
+
+    const slots = [[50, 30], [22, 31], [80, 46], [62, 88], [18, 74]];
+    const t0 = Date.now(); let built = false, d; const heard = {};
+    const tick = setInterval(() => { const c = $("clock"); if (c) c.textContent = `Calling · ${Math.round((Date.now() - t0) / 1000)}s`; }, 500);
+    try {
+      for (;;) {
+        await wait(800);
+        try { d = await (await fetch(`${LIVE}/api/call/${job}`)).json(); } catch { continue; }
+        const calls = d.calls || [];
+        if (!built && (calls.length >= 5 || (d.done && calls.length))) {
+          built = true;
+          screen.querySelector(".status").remove();
+          screen.insertAdjacentHTML("beforeend", `<div class="status">Calling the <b>${calls.length} nearest open pharmacies</b> for <b>${esc(med)}</b> at once.</div>
+            <div class="map">${MAPBG}<span class="here" title="You"></span>${calls.map((c, i) => `<span class="pin ringing" id="pin${i}" style="left:${slots[i % 5][0]}%;top:${slots[i % 5][1]}%" title="${esc(clean(c.name))}"><em>Ringing</em><i><span>${i + 1}</span></i></span>`).join("")}</div>
+            <div class="ticker" id="ticker">Ringing ${calls.length} pharmacies…</div>`);
+        }
+        if (built) {
+          calls.forEach((c, i) => {
+            const pin = $("pin" + i); if (!pin) return;
+            const [cls, label] = liveState(c);
+            pin.className = "pin " + cls; pin.querySelector("em").textContent = label;
+          });
+          untangle(screen.querySelector(".map"));
+          // Show whichever call has just said something new, the real call first
+          const fresh = calls.filter(c => c.said.length && JSON.stringify(c.said) !== heard[c.name]);
+          fresh.forEach(c => heard[c.name] = JSON.stringify(c.said));
+          const show = fresh.find(c => c.real) || fresh[fresh.length - 1];
+          if (show) {
+            const line = show.said[show.said.length - 1];
+            $("ticker").innerHTML = `<b>${calls.indexOf(show) + 1}. ${esc(clean(show.name))}${show.real ? " (real call)" : ""}:</b> ${esc(line.who)}: <q>${esc(line.text)}</q>`;
+          }
+        }
+        if (d.done) break;
+      }
+    } finally { clearInterval(tick); }
+    $("clock").textContent = `Done in ${Math.round((Date.now() - t0) / 1000)}s`;
+    const calls = d.calls || [];
+    const held = calls.find(c => c.hold), has = calls.find(c => c.in_stock === "yes" || c.in_stock === "partial");
+    const tag = `<span class="simtag live">Live: 1 real call</span>`;
+    if (held) {
+      const del = held.delivers ? ` They can deliver it${held.delivery_when ? " " + esc(held.delivery_when) : ""}.` : held.delivers === false ? " They don't deliver, so collect it." : "";
+      screen.insertAdjacentHTML("beforeend", `<div class="found">${tag}<b>Found it at ${esc(clean(held.name))}</b>They're holding it under ${esc(name)}${held.hold_until ? ` until ${esc(held.hold_until)}` : ""}.${del} ${held.miles} mi away.</div>`);
+    } else if (has) {
+      screen.insertAdjacentHTML("beforeend", `<div class="found">${tag}<b>In stock at ${esc(clean(has.name))}</b>It isn't on hold, so go soon. ${has.miles} mi away.</div>`);
+    } else {
+      screen.insertAdjacentHTML("beforeend", `<div class="found">${tag}<b>Nobody has it right now</b>Some may be able to order it in.</div>`);
+    }
+    screen.scrollTop = screen.scrollHeight;
+  }
 
   async function run(med, pc, name) {
     const screen = $("screen");

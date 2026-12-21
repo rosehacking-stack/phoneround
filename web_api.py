@@ -23,6 +23,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 import config
+import caller
 import workflow
 from models import MedicineRequest
 
@@ -78,7 +79,7 @@ async def start_call(body: CallIn):
         raise HTTPException(429, "Today's live calls are used up. Try the simulated demo or watch the recording.")
 
     job_id = secrets.token_urlsafe(16)
-    job = {"messages": [], "done": False, "report": None}
+    job = {"messages": [], "done": False, "report": None, "finals": {}}
     JOBS[job_id] = job
     _state.update(running=job_id, last_start=time.time(), count=_state["count"] + 1)
 
@@ -88,7 +89,8 @@ async def start_call(body: CallIn):
     async def go() -> None:
         try:
             req = MedicineRequest(medicine=med, postcode=pc, patient_name=name)
-            job["report"] = await workflow.run(req, say)
+            job["req"] = req
+            job["report"] = await workflow.run(req, say, on_call=lambda r: job["finals"].__setitem__(r.pharmacy.name, r))
         except Exception as exc:  # keep the website informed whatever happens
             job["report"] = f"Sorry, something went wrong: {exc}"
         finally:
@@ -98,9 +100,30 @@ async def start_call(body: CallIn):
     return {"job": job_id}
 
 
+def _view(r, final: bool) -> dict:
+    """What the website's map needs to know about one call."""
+    said = [line.split(": ", 1) for line in r.transcript[-2:]]
+    return {
+        "name": r.pharmacy.name, "miles": r.pharmacy.distance_miles, "final": final,
+        "status": r.status, "in_stock": r.in_stock, "quantity": r.quantity, "expected": r.expected,
+        "can_order": r.can_order, "hold": r.hold_agreed, "hold_until": r.hold_until,
+        "delivers": r.delivers, "delivery_when": r.delivery_when, "talking": bool(r.transcript),
+        "said": [{"who": "PhoneRound" if w == "Agent" else w, "text": t} for w, t in said if t],
+    }
+
+
 @router.get("/call/{job_id}")
 async def poll(job_id: str):
     job = JOBS.get(job_id)
     if job is None:
         raise HTTPException(404, "Unknown job")
-    return job
+    req = job.get("req")
+    calls = {n: _view(r, True) for n, r in job["finals"].items()}
+    for s in list(caller.SESSIONS.values()):
+        if req is not None and s.request is req and s.result.pharmacy.name not in calls:
+            calls[s.result.pharmacy.name] = _view(s.result, False)
+    ordered = sorted(calls.values(), key=lambda c: c["miles"])
+    real = len(config.DEMO_CALL_NUMBERS) if config.CALL_MODE == "twilio" else 0
+    for i, c in enumerate(ordered):
+        c["real"] = i < real
+    return {"messages": job["messages"], "done": job["done"], "report": job["report"], "calls": ordered}
