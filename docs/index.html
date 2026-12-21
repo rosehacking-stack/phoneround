@@ -370,7 +370,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <p>I'm Rose, a GP. Every day at work I see patients who can't get their medicine because their pharmacy has run out, so they spend hours ringing round. I've had to do it myself too. PhoneRound does the ringing round for you.</p>
       </div>
     </div>
-    <video controls preload="none" playsinline poster="patient.jpg?v=2" src="patient.mp4" aria-label="Interview with Jaden, who has ADHD, about finding his medication"></video>
+    <video controls preload="none" playsinline poster="patient.jpg?v=2" src="patient.mp4?v=2" aria-label="Interview with Jaden, who has ADHD, about finding his medication"></video>
   </div>
 </section>
 
@@ -404,15 +404,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div>
       <h2>Watch the demo</h2>
-      <p>The problem in pictures, then the website, then a real phone call through Twilio.</p>
+      <p>I explain the problem, then PhoneRound makes a real call to my phone. I filmed the app screen separately and matched it to the call.</p>
       <ol>
-        <li>Why patients need it (0:00)</li>
-        <li>The website ringing 5 pharmacies at once (0:21)</li>
-        <li>A real call: it rings my phone, I play the pharmacist, it asks for a hold (0:41)</li>
+        <li>The problem, and last week's HRT news (0:00)</li>
+        <li>How PhoneRound works (0:47)</li>
+        <li>The demo: it rings my phone, I play the pharmacist, it asks for a hold (1:11)</li>
       </ol>
       <button type="button" class="btn" id="skip" style="margin-top:18px;font:inherit;font-weight:700;cursor:pointer">Skip to the call</button>
     </div>
-    <video id="callvid" controls preload="metadata" playsinline poster="demo.jpg" src="demo.mp4" aria-label="PhoneRound demo: the problem, the website, then a real call"></video>
+    <video id="callvid" controls preload="metadata" playsinline poster="demo.jpg?v=2" src="demo.mp4?v=2" aria-label="PhoneRound demo: the problem, how it works, then a real call"></video>
   </div>
 </section>
 
@@ -1068,7 +1068,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 document.getElementById("skip").addEventListener("click", () => {
   const v = document.getElementById("callvid");
-  const go = () => { v.currentTime = 117; v.play(); };
+  const go = () => { v.currentTime = 86; v.play(); };
   v.readyState >= 1 ? go() : (v.addEventListener("loadedmetadata", go, { once: true }), v.load());
   v.scrollIntoView({ block: "center" });
 });
