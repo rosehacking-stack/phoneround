@@ -51,7 +51,7 @@ In the video the call is real. The app screen beside it was filmed separately an
 
 ## Who does what
 
-![User flow: the patient asks, PhoneRound finds and rings five pharmacies, one holds the medicine, and the patient collects it or gets it delivered](docs/user-flow.svg)
+![A patient asks for a medicine. PhoneRound rings five pharmacies. A pharmacist has it and puts it aside. A courier drops it round, or the patient collects it.](docs/user-flow.svg)
 
 ## Why phone calls?
 
