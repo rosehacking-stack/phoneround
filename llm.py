@@ -150,9 +150,34 @@ def parse_delivery_answer(said: str) -> dict[str, Any]:
                             r"|\b(have|need|has|needs) to (collect|come in|come and|pick)|\bcollect(ion)? only\b", s)
     if no_delivery or (flat_no and delivers is None):
         delivers = False
+    # "No, but you can send a courier" answers our next question too
+    offered = bool(re.search(r"\b(send|use|book|get|arrange|with)\b[^.?!]*\bcourier", s))
+    refused = bool(_REFUSES_COURIER.search(s))
+    if flat_no and (offered or refused):
+        delivers = False
     when = re.search(r"(this (?:morning|afternoon|evening)|today|tonight|tomorrow(?: morning| afternoon)?|"
                      r"by \d{1,2}(?::\d{2})?\s?(?:am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday)", s)
-    return {"delivers": delivers, "delivery_when": when.group(1) if (when and delivers) else None}
+    return {"delivers": delivers, "delivery_when": when.group(1) if (when and delivers) else None,
+            "courier_ok": None if delivers is not False else False if refused and "courier" in s else True if offered else None}
+
+
+_REFUSES_COURIER = re.compile(
+    r"\b(don't|dont|do not|can't|cant|cannot|won't|wont|unable to|not able to|not allowed to)\b(?:(?!\bbut\b)[^.?!,])*\b(courier|hand|give|release|allow|do that)"
+    r"|\b(in person|themselves|patient only|only the patient)\b|\bno couriers?\b")
+
+
+def parse_courier_answer(said: str) -> Optional[bool]:
+    """Would the pharmacy hand the medicine to a courier? True, False or None (unclear)."""
+    s = said.lower().replace("\u2019", "'")
+    s = re.sub(r"\b(no problem|not a problem|no worries|no bother|no trouble|don't mind|don't see why not|can't see why not)\b", " yes ", s)
+    if _REFUSES_COURIER.search(s) or re.search(r"^\W*(no|nope|nah|sorry|afraid not|i'm afraid)\b", s):
+        return False
+    if re.search(r"\b(yes|yeah|yep|yup|sure|ok|okay|of course|certainly|absolutely|fine|we can|we could|can do|happy to|"
+                 r"as long as|if they (have|bring|show))\b", s):
+        return True
+    if re.search(r"\b(no|not|can't|cannot|won't|don't)\b", s):
+        return False
+    return None
 
 
 _DAYS = r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week)"

@@ -411,6 +411,7 @@ class CallResult:
     hold_until: Optional[str] = None
     delivers: Optional[bool] = None    # can they deliver it to the patient?
     delivery_when: Optional[str] = None  # e.g. "this afternoon", "tomorrow"
+    courier_ok: Optional[bool] = None  # if they don't deliver: would they hand it to a courier?
     notes: str = ""
     transcript: list[str] = field(default_factory=list)
 
@@ -571,9 +572,34 @@ def parse_delivery_answer(said: str) -> dict[str, Any]:
                             r"|\b(have|need|has|needs) to (collect|come in|come and|pick)|\bcollect(ion)? only\b", s)
     if no_delivery or (flat_no and delivers is None):
         delivers = False
+    # "No, but you can send a courier" answers our next question too
+    offered = bool(re.search(r"\b(send|use|book|get|arrange|with)\b[^.?!]*\bcourier", s))
+    refused = bool(_REFUSES_COURIER.search(s))
+    if flat_no and (offered or refused):
+        delivers = False
     when = re.search(r"(this (?:morning|afternoon|evening)|today|tonight|tomorrow(?: morning| afternoon)?|"
                      r"by \d{1,2}(?::\d{2})?\s?(?:am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday)", s)
-    return {"delivers": delivers, "delivery_when": when.group(1) if (when and delivers) else None}
+    return {"delivers": delivers, "delivery_when": when.group(1) if (when and delivers) else None,
+            "courier_ok": None if delivers is not False else False if refused and "courier" in s else True if offered else None}
+
+
+_REFUSES_COURIER = re.compile(
+    r"\b(don't|dont|do not|can't|cant|cannot|won't|wont|unable to|not able to|not allowed to)\b(?:(?!\bbut\b)[^.?!,])*\b(courier|hand|give|release|allow|do that)"
+    r"|\b(in person|themselves|patient only|only the patient)\b|\bno couriers?\b")
+
+
+def parse_courier_answer(said: str) -> Optional[bool]:
+    """Would the pharmacy hand the medicine to a courier? True, False or None (unclear)."""
+    s = said.lower().replace("\u2019", "'")
+    s = re.sub(r"\b(no problem|not a problem|no worries|no bother|no trouble|don't mind|don't see why not|can't see why not)\b", " yes ", s)
+    if _REFUSES_COURIER.search(s) or re.search(r"^\W*(no|nope|nah|sorry|afraid not|i'm afraid)\b", s):
+        return False
+    if re.search(r"\b(yes|yeah|yep|yup|sure|ok|okay|of course|certainly|absolutely|fine|we can|we could|can do|happy to|"
+                 r"as long as|if they (have|bring|show))\b", s):
+        return True
+    if re.search(r"\b(no|not|can't|cannot|won't|don't)\b", s):
+        return False
+    return None
 
 
 _DAYS = r"(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week)"
@@ -845,6 +871,11 @@ def delivery_question(req: MedicineRequest) -> str:
     return f"Thank you! One more thing: do you deliver? Could you deliver it{where}?"
 
 
+def courier_question(req: MedicineRequest) -> str:
+    """Asked only when the pharmacy doesn't deliver."""
+    return "No problem. If a courier came to collect it for them, could you hand it over?"
+
+
 STILL_LOOKING = re.compile(
     r"\b(let me|i'?ll (just )?(check|look|see)|one (sec|second|moment|minute)|just a (sec|second|moment|minute)|"
     r"hold on|hang on|bear with|two (secs|seconds|minutes)|give me a|checking|have a look)\b", re.I)
@@ -857,6 +888,8 @@ def closing(result: CallResult) -> str:
         if result.delivers:
             when = f" {result.delivery_when}" if result.delivery_when else ""
             return f"Perfect, so that's on hold{until}, and you can deliver it{when}. I'll let them know. Thank you, goodbye!"
+        if result.courier_ok:
+            return f"Perfect, so that's on hold{until}, and a courier can collect it. I'll let them know. Thank you, goodbye!"
         if result.delivers is False:
             return f"Perfect, so that's on hold{until} for them to collect. I'll let them know. Thank you, goodbye!"
         return f"Perfect, so that's on hold{until}. I'll let them know. Thank you for your help, goodbye!"
@@ -900,6 +933,7 @@ class CallSession:
     attempts: int = 0
     asked_again: bool = False  # we only repeat an unclear question once
     asked_delivery_again: bool = False
+    asked_courier_again: bool = False
     done: threading.Event = field(default_factory=threading.Event)
 
     def wants_hold(self) -> bool:
@@ -927,7 +961,16 @@ class CallSession:
         data = llm.parse_delivery_answer(said)
         self.result.delivers = data.get("delivers")
         self.result.delivery_when = data.get("delivery_when")
+        self.result.courier_ok = data.get("courier_ok")
         log.info("Heard %r -> delivers: %s %s", said, self.result.delivers, self.result.delivery_when or "")
+
+    def wants_courier(self) -> bool:
+        return self.result.delivers is False and self.result.courier_ok is None
+
+    def record_courier_answer(self, said: str) -> None:
+        self.result.transcript.append(f"Pharmacist: {said}")
+        self.result.courier_ok = llm.parse_courier_answer(said)
+        log.info("Heard %r -> courier: %s", said, self.result.courier_ok)
 
     def finish(self, status: str = "completed") -> None:
         if not self.done.is_set():
@@ -972,6 +1015,9 @@ async def _mock_call(session: CallSession) -> CallResult:
         if session.result.hold_agreed and delivery_reply:
             session.result.transcript.append(f"Agent: {delivery_question(session.request)}")
             session.record_delivery_answer(delivery_reply)
+            if session.wants_courier():
+                session.result.transcript.append(f"Agent: {courier_question(session.request)}")
+                session.record_courier_answer("Yes, that's fine, as long as they have the patient's details.")
     session.finish("completed")
     return session.result
 
@@ -1166,6 +1212,8 @@ def describe(r: CallResult) -> str:
             line += ", on hold for you" + (f" until {r.hold_until}" if r.hold_until else "")
             if r.delivers:
                 line += ", can deliver" + (f" {r.delivery_when}" if r.delivery_when else "")
+            elif r.courier_ok:
+                line += ", a courier can collect it"
         elif r.hold_agreed is False:
             line += ", can't hold it"
         return line + tail
@@ -1196,6 +1244,8 @@ def final_report(req: MedicineRequest, results: list[CallResult]) -> str:
         if best.delivers:
             top += "- **Delivery:** they can deliver it" + (f" {best.delivery_when}" if best.delivery_when else "") + \
                    ". Ring them to arrange it\n"
+        elif best.courier_ok:
+            top += "- **Delivery:** they don't deliver, but they'll hand it to a courier. PhoneRound can't book one yet, so ring them first to arrange it\n"
         elif best.delivers is False:
             top += "- **Delivery:** they don't deliver, so you'll need to collect\n"
         if best.quantity:

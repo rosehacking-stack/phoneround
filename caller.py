@@ -70,6 +70,11 @@ def delivery_question(req: MedicineRequest) -> str:
     return f"Thank you! One more thing: do you deliver? Could you deliver it{where}?"
 
 
+def courier_question(req: MedicineRequest) -> str:
+    """Asked only when the pharmacy doesn't deliver."""
+    return "No problem. If a courier came to collect it for them, could you hand it over?"
+
+
 STILL_LOOKING = re.compile(
     r"\b(let me|i'?ll (just )?(check|look|see)|one (sec|second|moment|minute)|just a (sec|second|moment|minute)|"
     r"hold on|hang on|bear with|two (secs|seconds|minutes)|give me a|checking|have a look)\b", re.I)
@@ -82,6 +87,8 @@ def closing(result: CallResult) -> str:
         if result.delivers:
             when = f" {result.delivery_when}" if result.delivery_when else ""
             return f"Perfect, so that's on hold{until}, and you can deliver it{when}. I'll let them know. Thank you, goodbye!"
+        if result.courier_ok:
+            return f"Perfect, so that's on hold{until}, and a courier can collect it. I'll let them know. Thank you, goodbye!"
         if result.delivers is False:
             return f"Perfect, so that's on hold{until} for them to collect. I'll let them know. Thank you, goodbye!"
         return f"Perfect, so that's on hold{until}. I'll let them know. Thank you for your help, goodbye!"
@@ -125,6 +132,7 @@ class CallSession:
     attempts: int = 0
     asked_again: bool = False  # we only repeat an unclear question once
     asked_delivery_again: bool = False
+    asked_courier_again: bool = False
     done: threading.Event = field(default_factory=threading.Event)
 
     def wants_hold(self) -> bool:
@@ -152,7 +160,16 @@ class CallSession:
         data = llm.parse_delivery_answer(said)
         self.result.delivers = data.get("delivers")
         self.result.delivery_when = data.get("delivery_when")
+        self.result.courier_ok = data.get("courier_ok")
         log.info("Heard %r -> delivers: %s %s", said, self.result.delivers, self.result.delivery_when or "")
+
+    def wants_courier(self) -> bool:
+        return self.result.delivers is False and self.result.courier_ok is None
+
+    def record_courier_answer(self, said: str) -> None:
+        self.result.transcript.append(f"Pharmacist: {said}")
+        self.result.courier_ok = llm.parse_courier_answer(said)
+        log.info("Heard %r -> courier: %s", said, self.result.courier_ok)
 
     def finish(self, status: str = "completed") -> None:
         if not self.done.is_set():
@@ -197,6 +214,9 @@ async def _mock_call(session: CallSession) -> CallResult:
         if session.result.hold_agreed and delivery_reply:
             session.result.transcript.append(f"Agent: {delivery_question(session.request)}")
             session.record_delivery_answer(delivery_reply)
+            if session.wants_courier():
+                session.result.transcript.append(f"Agent: {courier_question(session.request)}")
+                session.record_courier_answer("Yes, that's fine, as long as they have the patient's details.")
     session.finish("completed")
     return session.result
 

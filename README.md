@@ -39,7 +39,7 @@ You (ASI:One) ─Chat Protocol─▶ PhoneRound agent
                                   │ 2. postcode → nearest OPEN pharmacies (postcodes.io + NHS API)
                                   │ 3. phone 5 at once (Twilio voice + speech recognition)
                                   │ 4. understand each answer (ASI:One model)
-                                  │ 5. ask ONE pharmacy to hold it
+                                  │ 5. ask ONE pharmacy to hold it, and whether it delivers or a courier can collect
                                   ▼ 6. ranked results + live progress back in the chat
 ```
 
@@ -197,5 +197,5 @@ pharmacies. It never shows a simulated answer against a real pharmacy's name.
 - Split the finder and the caller into separate Agentverse agents, so other
   agents (like Sidekick) can reuse them.
 - Watch mode: "nobody has it, so I'll call again tomorrow at 9am".
-- Payment Protocol: pay for delivery from the pharmacy that has it.
+- Book and pay for the courier too. Today PhoneRound only asks if the pharmacy would hand it to one.
 - Dentist mode: the same caller, asking "are you taking NHS patients?"

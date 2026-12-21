@@ -107,7 +107,7 @@ def _view(r, final: bool) -> dict:
         "name": r.pharmacy.name, "miles": r.pharmacy.distance_miles, "final": final,
         "status": r.status, "in_stock": r.in_stock, "quantity": r.quantity, "expected": r.expected,
         "can_order": r.can_order, "hold": r.hold_agreed, "hold_until": r.hold_until,
-        "delivers": r.delivers, "delivery_when": r.delivery_when, "talking": bool(r.transcript),
+        "delivers": r.delivers, "delivery_when": r.delivery_when, "courier": r.courier_ok, "talking": bool(r.transcript),
         "said": [{"who": "PhoneRound" if w == "Agent" else w, "text": t} for w, t in said if t],
     }
 

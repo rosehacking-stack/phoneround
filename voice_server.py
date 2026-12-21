@@ -22,7 +22,7 @@ from twilio.request_validator import RequestValidator
 from twilio.twiml.voice_response import Gather, VoiceResponse
 
 import config
-from caller import (SESSIONS, STILL_LOOKING, CallSession, closing, delivery_question, hold_question,
+from caller import (SESSIONS, STILL_LOOKING, CallSession, closing, courier_question, delivery_question, hold_question,
                     intro_and_question, spoken)
 
 log = logging.getLogger("phoneround.voice")
@@ -190,6 +190,33 @@ async def delivery(call_id: str, request: Request):
         q = f"{lead}{where}Do you deliver there, yes or no?"
         session.result.transcript.append(f"Agent: {q}")
         url = f"{config.PUBLIC_BASE_URL}/voice/{call_id}/delivery"
+        _listen(vr, q, url, url)
+        return _twiml(vr)
+    if session.wants_courier():
+        q = courier_question(session.request)
+        session.result.transcript.append(f"Agent: {q}")
+        url = f"{config.PUBLIC_BASE_URL}/voice/{call_id}/courier"
+        _listen(vr, q, url, url)
+        return _twiml(vr)
+    vr.say(closing(session.result), **VOICE)
+    vr.hangup()
+    session.finish("completed")
+    return _twiml(vr)
+
+
+@app.post("/voice/{call_id}/courier")
+async def courier(call_id: str, request: Request):
+    session, form = await _session(request, call_id)
+    said = form.get("SpeechResult", "")
+    if said:
+        await _in_time(session.record_courier_answer, said)
+    vr = VoiceResponse()
+    if session.result.courier_ok is None and not session.asked_courier_again:
+        session.asked_courier_again = True
+        lead = "No rush. " if said and STILL_LOOKING.search(said) else "Sorry, I didn't catch that. " if said else ""
+        q = f"{lead}Could a courier collect it for them, yes or no?"
+        session.result.transcript.append(f"Agent: {q}")
+        url = f"{config.PUBLIC_BASE_URL}/voice/{call_id}/courier"
         _listen(vr, q, url, url)
         return _twiml(vr)
     vr.say(closing(session.result), **VOICE)
