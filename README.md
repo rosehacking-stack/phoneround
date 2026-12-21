@@ -70,7 +70,7 @@ are no customers or partners yet.
 - **Months 2 to 3:** start charging, and get to 3 paying clinics.
 - **Months 4 to 6:** add "find it nearby" to one pharmacy app, then more medicines.
 
-Targets, risks and sources are on the [website](https://rosehacking-stack.github.io/phoneround/#plan).
+Targets, risks and sources are on the [website](https://rosehacking-stack.github.io/phoneround/plan.html).
 
 ## Built for
 
