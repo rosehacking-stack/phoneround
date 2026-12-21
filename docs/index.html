@@ -127,6 +127,11 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .patient .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(20px,4vw,48px);align-items:center}
 .patient h2{margin-top:12px}
 .patient p{margin-top:12px;font-size:17px;color:var(--soft);max-width:30em}
+.founder{margin-top:20px;padding:16px 18px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
+.founder h3{margin:0;font-size:18px}
+.patient .founder p{margin-top:6px;color:var(--ink);font-size:16px}
+.bygp{margin:8px 0 0;font-size:15px;font-weight:600}
+.bygp a{color:inherit}
 .patient video{width:100%;border-radius:12px;border:2px solid var(--line);background:#000;display:block}
 .fixes{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
 .fixes li{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:10px 20px;align-items:start;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--card)}
@@ -318,6 +323,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="copy" id="app">
     <h1>Stop ringing round for your medicine.</h1>
     <p class="lead">Tell it what you need. It phones five open pharmacies at once and asks one to hold it for you.</p>
+    <p class="bygp"><a href="#founder">Made by a GP</a> who sees this problem every day.</p>
     <form id="f" novalidate>
       <div class="row">
         <label for="med"><span><i class="n">1</i>Medicine</span><input id="med" name="med" autocomplete="off" placeholder="e.g. Elvanse 30mg" value="Elvanse 30mg"></label>
@@ -371,6 +377,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <span class="simtag">Real patient</span>
       <h2>"It took me a month to find it."</h2>
       <p><b>Jaden</b> has ADHD. We met him by chance at a café in London and asked about getting his medication during the shortage.</p>
+      <div class="founder" id="founder">
+        <h3>Why I built it</h3>
+        <p>I'm Rose, a GP. Every day at work I see patients who can't get their medicine because their pharmacy has run out, so they spend hours ringing round. I've had to do it myself too. PhoneRound does the ringing round for you.</p>
+      </div>
     </div>
     <video controls preload="none" playsinline poster="patient.jpg?v=2" src="patient.mp4" aria-label="Interview with Jaden, who has ADHD, about finding his medication"></video>
   </div>
