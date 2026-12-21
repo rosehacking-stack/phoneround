@@ -455,9 +455,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <div class="wrap">
     <div class="txt">
       <h2>Take the call yourself</h2>
-      <p>You're the pharmacist. PhoneRound calls, asks its questions out loud, and you answer however you like. Then see what it understood.</p>
-      <p>Try to catch it out: have only half the amount, promise it for Thursday, or refuse to hold it.</p>
-      <p class="note" style="color:inherit">This happens in your browser, so no phone rings. It reads your answers with simple rules; the ASI:One agent uses an AI model. If you use the microphone, your browser may send the audio to its own speech service.</p>
+      <p>You're the pharmacist. Can you catch it out?</p>
     </div>
     <div class="panel">
       <div class="row">
@@ -470,6 +468,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <form id="yform" hidden style="border:0;padding:0;background:none">
         <label for="ysay">Your answer</label>
         <div class="say"><input id="ysay" autocomplete="off" maxlength="200" placeholder="Type what the pharmacist says"><button class="alt" type="submit">Say it</button><button class="alt" type="button" id="ymic" hidden>Speak</button></div>
+        <p class="note" id="ymicnote" hidden>If you tap Speak, your browser may send the audio to its own speech service.</p>
         <div class="examples" id="yideas"></div>
         <p class="err" id="yerr" role="alert"></p>
       </form>
@@ -975,7 +974,7 @@ if (location.hash === "#plan") location.replace("plan.html");
   }
   yform.addEventListener("submit", e => { e.preventDefault(); answer(ysay.value); });
   if (Rec) {
-    ymic.hidden = false;
+    ymic.hidden = false; $("ymicnote").hidden = false;
     ymic.addEventListener("click", () => {
       if (rec) { rec.stop(); return; }
       if (canSpeak) speechSynthesis.cancel();
