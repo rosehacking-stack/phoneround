@@ -505,7 +505,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </footer>
 
-<script src="listen.js"></script>
+<script src="voice/lines.js"></script>
+<script src="listen.js?v=2"></script>
 <script>
 if (location.hash === "#plan") location.replace("plan.html");
 {
@@ -842,14 +843,21 @@ if (location.hash === "#plan") location.replace("plan.html");
   const canSpeak = "speechSynthesis" in window;
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let call = null, rec = null, lastCall = "";
-  if (!canSpeak) { $("yvoice").checked = false; $("yvoice").disabled = true; }
-  $("yvoice").addEventListener("change", () => { if (canSpeak && !$("yvoice").checked) speechSynthesis.cancel(); });
+  $("yvoice").addEventListener("change", () => { if (!$("yvoice").checked) hush(); });
   const add = (who, text) => {
     const d = document.createElement("div");
     d.className = who; d.textContent = text; talk.append(d); talk.scrollTop = talk.scrollHeight;
     call.lines.push((who === "ai" ? "PhoneRound: " : "Pharmacist: ") + text);
-    if (who === "ai" && canSpeak && $("yvoice").checked) {
-      speechSynthesis.cancel();
+    if (who === "ai" && $("yvoice").checked) {
+      hush();
+      const line = ++said;
+      if (!playLine(text, ok => { if (!ok && line === said) device(text); })) device(text);
+    }
+  };
+  let said = 0;
+  const hush = () => { said++; stopLine(); if (canSpeak) speechSynthesis.cancel(); };
+  const device = text => {
+    if (canSpeak) {
       const u = new SpeechSynthesisUtterance(text.replace(/(\d)\s*mcg\b/gi, "$1 micrograms").replace(/(\d)\s*mg\b/gi, "$1 milligrams"));
       const v = bestVoice(); u.lang = v ? v.lang : "en-GB"; if (v) u.voice = v;
       speechSynthesis.speak(u);
@@ -876,11 +884,11 @@ if (location.hash === "#plan") location.replace("plan.html");
     $("yerr").textContent = ""; ysay.value = ""; add("me", text);
     if (call.stage === "stock") {
       const r = readStock(text);
-      if (r.stock === "unknown" && call.tries++ < 1) { add("ai", `Sorry, I missed that. Have you got any ${call.med} in stock?`); return; }
+      if (r.stock === "unknown" && call.tries++ < 1) { add("ai", "Sorry, I missed that. Have you got it in stock?"); return; }
       call.stock = r;
       if (r.stock !== "yes") return finish();
       call.stage = "hold"; call.tries = 0;
-      add("ai", `Oh, brilliant, thanks. Could you pop it aside for ${call.name}? They've got a prescription and can come in today. How long could you keep it for?`);
+      add("ai", `Oh, brilliant, thanks. Could you pop it aside for ${call.name.toLowerCase() === "emma clarke" ? call.name : "the patient"}? They've got a prescription and can come in today. How long could you keep it for?`);
       ideas(["Yes, until 6pm", "No problem, until we close", "Sorry, we can't hold medicines"]);
     } else if (call.stage === "hold") {
       const h = readHold(text);
@@ -925,9 +933,9 @@ if (location.hash === "#plan") location.replace("plan.html");
     ymic.hidden = false; $("ymicnote").hidden = false;
     ymic.addEventListener("click", () => {
       if (rec) { rec.stop(); return; }
-      if (canSpeak) speechSynthesis.cancel();
+      hush();
       const mine = call;
-      rec = new Rec(); rec.lang = "en-GB"; rec.interimResults = false;
+      rec = new Rec(); rec.lang = EAR; rec.interimResults = false;
       ymic.textContent = "Listening…"; $("yerr").textContent = "";
       rec.onresult = e => { if (call === mine) answer(e.results[0][0].transcript); };
       rec.onerror = e => { if (e.error !== "aborted") $("yerr").textContent = "The microphone didn't work. Please type your answer instead."; };

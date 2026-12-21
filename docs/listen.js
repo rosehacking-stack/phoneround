@@ -47,3 +47,21 @@ function readCourier(t) {
   if (/^\W*(no|nope|sorry|afraid)\b|\bin person\b|\b(can't|cannot|won't|don't|not)\b/.test(s)) return false;
   return /\b(yes|yeah|yep|sure|ok|okay|of course|fine|we can|can do|happy to|as long as|if they)\b/.test(s) ? true : null;
 }
+
+// Recorded lines (docs/voice/), so everyone hears the same natural voice on any device.
+// One player for every line: phones only let a page keep talking through a player the visitor's tap started.
+const linePlayer = new Audio();
+function playLine(text, done) {  // false = no recording, so use the device's own voice
+  const file = VOICE_LINES[text.toLowerCase()];
+  if (!file) return false;
+  let over = false;
+  const end = ok => { if (!over) { over = true; done(ok); } };
+  linePlayer.onended = () => end(true);
+  linePlayer.onerror = () => end(false);
+  linePlayer.src = "voice/" + file;
+  linePlayer.play().catch(e => { if (e.name !== "AbortError") end(false); });
+  return true;
+}
+const stopLine = () => { linePlayer.onended = linePlayer.onerror = null; linePlayer.pause(); };
+// Listen in the visitor's own kind of English (American, Irish, Indian...).
+const EAR = /^en-/i.test(navigator.language) ? navigator.language : "en-GB";

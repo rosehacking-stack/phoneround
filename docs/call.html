@@ -82,7 +82,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0}dt{f
     <button id="again">Ring me again</button>
   </section>
 </main>
-<script src="listen.js"></script>
+<script src="voice/lines.js"></script>
+<script src="listen.js?v=2"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -118,13 +119,18 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0}dt{f
     const mine = ++turn; stopMic(); bubble("ai", text); $("state").textContent = "PhoneRound is talking…";
     let went = false;
     const next = () => { if (went || mine !== turn) return; went = true; then(); };
-    if (!canSpeak) return setTimeout(next, 600);
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text), v = bestVoice();
-    u.lang = v ? v.lang : "en-GB"; if (v) u.voice = v;
-    u.onend = u.onerror = next; speak.last = u; speechSynthesis.speak(u);
-    setTimeout(next, 3000 + text.length * 95);  // some phones never say they've finished
+    hush();
+    const device = () => {
+      if (mine !== turn) return;
+      if (!canSpeak) return setTimeout(next, 600);
+      const u = new SpeechSynthesisUtterance(text), v = bestVoice();
+      u.lang = v ? v.lang : "en-GB"; if (v) u.voice = v;
+      u.onend = u.onerror = next; speak.last = u; speechSynthesis.speak(u);
+    };
+    if (!playLine(text, ok => ok ? next() : device())) device();
+    setTimeout(next, 4000 + text.length * 95);  // some phones never say they've finished
   }
+  const hush = () => { stopLine(); if (canSpeak) speechSynthesis.cancel(); };
   function stopMic() { if (rec) { const r = rec; rec = null; r.onend = r.onresult = r.onerror = null; try { r.abort(); } catch (e) {} } $("mic").classList.remove("on"); $("mic").textContent = "Tap to speak"; }
   function listen() {
     if (!call || call.stage === "done") return;
@@ -132,14 +138,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0}dt{f
     if (!Rec) return;
     stopMic(); $("mic").hidden = false;
     try {
-      rec = new Rec(); rec.lang = "en-GB"; rec.interimResults = false;
+      rec = new Rec(); rec.lang = EAR; rec.interimResults = false;
       rec.onresult = e => { const t = e.results[0][0].transcript; stopMic(); answer(t); };
       rec.onerror = e => { const err = e.error; stopMic(); $("state").textContent = err === "not-allowed" || err === "service-not-allowed" ? "No microphone. Type or tap an answer." : "Your turn. Tap to speak, or type."; };
       rec.onend = () => stopMic();
       rec.start(); $("mic").classList.add("on"); $("mic").textContent = "Listening…";
     } catch (e) { stopMic(); }
   }
-  $("mic").onclick = () => { if (rec) return stopMic(); if (canSpeak) speechSynthesis.cancel(); turn++; listen(); };
+  $("mic").onclick = () => { if (rec) return stopMic(); hush(); turn++; listen(); };
 
   function ask(text, list) {
     $("ideas").replaceChildren(...list.map(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => answer(t); return b; }));
@@ -159,9 +165,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0}dt{f
     const again = q => { ask("Sorry, I missed that. " + q, ["Yes", "No"]); };
     if (call.stage === "stock") {
       const r = readStock(text);
-      if (r.stock === "unknown" && call.tries++ < 1) return again(`Have you got any ${MED} in stock?`);
+      if (r.stock === "unknown" && call.tries++ < 1) return again("Have you got it in stock?");
       call.stock = r; call.tries = 0;
-      if (r.stock !== "yes" && r.stock !== "partial") return finish(r.expected ? `Okay, I'll let them know you've got more coming ${r.expected}. Thanks for your help, bye!` : "Okay, I'll let them know. Thanks for your help, bye!");
+      if (r.stock !== "yes" && r.stock !== "partial") return finish(r.expected ? "Okay, I'll let them know you've got more on the way. Thanks for your help, bye!" : "Okay, I'll let them know. Thanks for your help, bye!");
       call.stage = "hold";
       return ask(`Oh, brilliant, thanks. Could you pop it aside for ${NAME}? They've got a prescription and can come in today. How long could you keep it for?`, ["Yes, until 6pm", "Sorry, we can't hold it"]);
     }
@@ -189,7 +195,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0}dt{f
     const c = call; if (!c || c.stage === "done") return;
     c.stage = "done"; stopMic(); $("ideas").replaceChildren();
     const h = c.hold, d = c.deliver, r = c.stock, until = h && h.until ? ` until ${h.until}` : "";
-    if (bye === undefined) bye = `Perfect, so it's on hold${until}${d && d.yes ? `, and you can deliver it${d.when ? " " + d.when : ""}` : c.courier ? ", and a courier can collect it" : " for them to collect"}. I'll let them know. Thanks so much, bye!`;
+    if (bye === undefined) bye = `Perfect, so it's on hold${d && d.yes ? ", and you can deliver it" : c.courier ? ", and a courier can collect it" : " for them to collect"}. I'll let them know. Thanks so much, bye!`;
     const end = () => {
       const rows = [];
       if (r) {
@@ -206,7 +212,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0}dt{f
       $("dt").textContent = h && h.agreed ? "Found it, and it's on hold." : r && (r.stock === "yes" || r.stock === "partial") ? "Found it." : "Call ended.";
       show("done");
     };
-    if (bye) speak(bye, end); else { turn++; if (canSpeak) speechSynthesis.cancel(); end(); }
+    if (bye) speak(bye, end); else { turn++; hush(); end(); }
   }
 }
 </script>
