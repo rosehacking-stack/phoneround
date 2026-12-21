@@ -307,6 +307,46 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 .istep .go{margin-top:8px;padding:0 24px}
 .cols p{font-size:17px;max-width:36em}
 @media(max-width:900px){.money-flow{grid-template-columns:minmax(0,1fr);gap:10px}.marrow{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px}.marrow::after{content:"\2193";font-size:28px}}
+/*plan2*/
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0 0}
+.kpis div{border:2px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card)}
+.kpis dt{font-size:clamp(30px,3.5vw,44px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpis dd{margin:6px 0 0;font-size:16px;line-height:1.35}
+.kpis .hi{background:var(--pink);color:var(--pinkInk)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.charts.one{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.charts figure,.big{margin:0;border:2px solid var(--line);border-radius:12px;padding:20px;background:var(--card);display:flex;flex-direction:column}
+figcaption h3{margin:0;font-size:22px}figcaption p{margin:2px 0 14px;color:var(--soft);font-size:15px}
+.ch{width:100%;max-width:520px;height:auto;font:600 14px "Schibsted Grotesk",sans-serif}
+.ch text{fill:var(--soft)}.ch .vl{fill:var(--ink);font-weight:800;font-size:19px}
+.ch .gr{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1}
+.ch .ar{fill:var(--greenInk);opacity:.1}.ch .ln{fill:none;stroke:var(--greenInk);stroke-width:2.5;stroke-linejoin:round}
+.ch .dt{fill:var(--greenInk);stroke:var(--card);stroke-width:2}
+.hbs{display:grid;gap:16px}
+.hb span{font-size:15px}
+.hb div{display:flex;align-items:center;gap:10px;margin-top:4px}
+.hb i{height:24px;border-radius:0 4px 4px 0;background:var(--greenInk);flex:none}
+.hb i.mut{background:light-dark(#8b9a93,#6f8a7d)}
+.hb b{font-size:19px}
+.take{margin:auto 0 0;padding-top:16px;font-size:18px}
+.road{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.road li{border-top:6px solid var(--greenInk);padding-top:12px;display:grid;gap:2px;align-content:start}
+.road em{font-style:normal;font-size:15px;color:var(--soft);font-weight:600}
+.road b{font-size:26px;line-height:1.15}.road span{font-size:16px;line-height:1.35}
+.vcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;text-align:center;margin-top:auto}
+.vc{display:grid;justify-items:center;gap:6px}
+.vc i{width:24px;background:var(--greenInk);border-radius:4px 4px 0 0}
+.vc b{font-size:19px}
+.vc span{border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);margin-top:-6px;padding-top:8px;width:100%;font-size:15px;line-height:1.35;color:var(--soft)}
+.big{justify-content:center;gap:2px}.big b{font-size:28px;line-height:1.15}.big span{font-size:16px;line-height:1.35}
+.big hr{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent);margin:16px 0}
+.how{margin-top:14px;border-top:2px solid var(--line);padding-top:12px}
+.how summary{font-weight:700;font-size:18px;cursor:pointer;min-height:32px}
+.how li{margin:6px 0}.how ul{padding-left:20px;max-width:46em}
+.tw{overflow-x:auto}.how table{border-collapse:collapse;font-variant-numeric:tabular-nums}.how th,.how td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+@media(max-width:900px){.charts,.charts.one{grid-template-columns:minmax(0,1fr)}.kpis,.road{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.kpis{gap:10px}.kpis div{padding:12px}.kpis dt{font-size:27px}}
+/*end*/
 </style>
 </head>
 <body>
@@ -319,89 +359,77 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <section class="plan band" id="plan">
   <div class="wrap">
     <h2>Free for patients. Clinics pay per search.</h2>
-    <p class="sub">When a patient can't find their medicine, they ring their clinic, and someone there has to sort it out. We'd do that for the clinic.</p>
 
+    <dl class="kpis">
+      <div><dt>About £5</dt><dd>of staff time to ring round for one patient</dd></div>
+      <div class="hi"><dt>£1.50</dt><dd>for PhoneRound to do it</dd></div>
+      <div><dt>3.1 million</dt><dd>people on HRT in England</dd></div>
+      <div><dt>6,126</dt><dd>GP practices we could sell to</dd></div>
+    </dl>
+
+    <div class="charts">
+      <figure><figcaption><h3>More people need it</h3><p>People prescribed HRT in England, millions</p></figcaption><svg class="ch" viewBox="0 0 420 232" role="img" aria-label="People prescribed HRT in England rose from 2.3 million in 2022/23 to 3.1 million in 2025/26"><line x1="34" x2="396" y1="196" y2="196" class="gr"/><text x="26" y="201" text-anchor="end">0</text><line x1="34" x2="396" y1="148" y2="148" class="gr"/><text x="26" y="153" text-anchor="end">1</text><line x1="34" x2="396" y1="100" y2="100" class="gr"/><text x="26" y="105" text-anchor="end">2</text><line x1="34" x2="396" y1="52" y2="52" class="gr"/><text x="26" y="57" text-anchor="end">3</text><polygon points="46,196 46,85.6 158,71.2 270,61.6 382,47.2 382,196" class="ar"/><polyline points="46,85.6 158,71.2 270,61.6 382,47.2" class="ln"/><g class="pt" tabindex="0"><title>2022/23: 2.3 million people</title><circle cx="46" cy="85.6" r="18" fill="transparent"/><circle cx="46" cy="85.6" r="5.5" class="dt"/></g><text x="46" y="222" text-anchor="middle">2022/23</text><g class="pt" tabindex="0"><title>2023/24: 2.6 million people</title><circle cx="158" cy="71.2" r="18" fill="transparent"/><circle cx="158" cy="71.2" r="5.5" class="dt"/></g><text x="158" y="222" text-anchor="middle">2023/24</text><g class="pt" tabindex="0"><title>2024/25: 2.8 million people</title><circle cx="270" cy="61.6" r="18" fill="transparent"/><circle cx="270" cy="61.6" r="5.5" class="dt"/></g><text x="270" y="222" text-anchor="middle">2024/25</text><g class="pt" tabindex="0"><title>2025/26: 3.1 million people</title><circle cx="382" cy="47.2" r="18" fill="transparent"/><circle cx="382" cy="47.2" r="5.5" class="dt"/></g><text x="382" y="222" text-anchor="middle">2025/26</text><text x="46" y="71.60000000000001" text-anchor="start" class="vl">2.3m</text><text x="382" y="33.19999999999999" text-anchor="middle" class="vl">3.1m</text></svg></figure>
+      <figure><figcaption><h3>It saves clinics money</h3><p>Cost of one search</p></figcaption>
+        <div class="hbs"><div class="hb" title="Receptionist rings round: £5"><span>Receptionist rings round</span><div><i class="mut" style="width:82.0%"></i><b>£5</b></div></div><div class="hb" title="Clinic pays PhoneRound: £1.50"><span>Clinic pays PhoneRound</span><div><i class="" style="width:24.6%"></i><b>£1.50</b></div></div><div class="hb" title="Costs us to run: 50p"><span>Costs us to run</span><div><i class="mut" style="width:8.2%"></i><b>50p</b></div></div></div>
+        <p class="take">The clinic saves <b>£3.50</b>. We keep <b>£1</b>.</p></figure>
+    </div>
+
+    <h3 class="ph">Where the money comes from</h3>
     <div class="money-flow" role="group" aria-label="Money flow: clinics, sponsors and apps pay PhoneRound. Patients and pharmacies pay nothing.">
       <div class="mcol">
         <h3>Who pays</h3>
-        <div class="mbox main"><em>First</em><b>Clinics</b><span>First 20 searches a month free, then £1 to £2 each</span></div>
-        <div class="mbox"><em>Next</em><b>Sponsors</b><span>A monthly fee that covers free searches for patients</span></div>
-        <div class="mbox"><em>Later</em><b>Pharmacy apps</b><span>Pay per search for a "find it nearby" button</span></div>
+        <div class="mbox main"><em>First</em><b>Clinics</b><span>20 free searches a month, then £1.50 each</span></div>
+        <div class="mbox"><em>Next</em><b>Sponsors</b><span>Keep it free for patients</span></div>
+        <div class="mbox"><em>Later</em><b>Pharmacy apps</b><span>Pay per search</span></div>
       </div>
       <div class="marrow"><b>£</b></div>
       <div class="mcol mid">
-        <div class="mbox us"><b>PhoneRound</b><span>Calls 5 pharmacies and gets one to hold it</span></div>
-        <div class="mcost"><b>About 30p</b> in phone calls per search, plus the AI</div>
+        <div class="mbox us"><b>PhoneRound</b><span>Finds it and gets it held</span></div>
+        <div class="mcost"><b>About 50p</b> to run a search</div>
       </div>
       <div class="marrow free"><b>Free</b></div>
       <div class="mcol">
         <h3>Who pays nothing</h3>
-        <div class="mbox"><em>£0</em><b>Patients</b><span>Find their medicine without ringing round</span></div>
-        <div class="mbox"><em>£0</em><b>Pharmacies</b><span>Get a customer who's ready to collect</span></div>
+        <div class="mbox"><em>£0</em><b>Patients</b><span>Stop ringing round</span></div>
+        <div class="mbox"><em>£0</em><b>Pharmacies</b><span>Get a customer</span></div>
       </div>
     </div>
 
-    <div class="cols">
-      <div>
-        <h3>Why not charge patients?</h3>
-        <p>They're often already stressed and short of medication, and the ones who most need it may not be able to pay. Clinics save staff time, so they have a reason to pay.</p>
-      </div>
-      <div>
-        <h3>Money we won't take</h3>
-        <ul class="why">
-          <li><b>Fees from pharmacies for sending patients</b> NHS pharmacies <a href="https://cpe.org.uk/quality-and-regulations/other-regulatory-and-terms-of-service-requirments/inducements/">can't reward people for recommending them</a>.</li>
-          <li><b>Adverts for prescription medicines</b> <a href="https://www.gov.uk/government/publications/blue-guide-advertising-and-promoting-medicines">They can't be advertised to the public</a> in the UK.</li>
-          <li><b>Anything that changes the results</b> A sponsor can't move a pharmacy up the list.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="case">
-      <h3>We'd start with HRT and ADHD medication</h3>
-      <p><b>HRT:</b> around 2 million women aged 40 and over in England were prescribed it on the NHS last year. Estradot patches are now expected to be unavailable in the UK through 2027 and 2028, so women are switching and looking for who has stock.</p>
-      <p><b>ADHD medication:</b> 427,000 people in England were prescribed it in just three months this year, and the number keeps rising. Some brands are still hard to find, and <a href='./#patient'>Jaden</a> spent a month looking.</p>
-      <p><b>Our first customers are private menopause and ADHD clinics.</b> Their patients already pay for good service, a missing prescription comes straight back to their front desk, and a small clinic can say yes quickly.</p>
-    </div>
-
-    <h3 class="ph">What one search is worth</h3>
-    <dl class="facts money">
-      <div><dt>£5</dt><dd><b>What it could cost a clinic now.</b> For example, 20 minutes of a receptionist ringing round, at £15 an hour.</dd></div>
-      <div><dt>£1 to £2</dt><dd><b>What we'd charge a clinic.</b> After 20 free searches a month. We'll test this in the pilot.</dd></div>
-      <div><dt>About 30p</dt><dd><b>What the calls cost us.</b> Five two-minute calls with speech recognition, at <a href="https://www.twilio.com/en-us/voice/pricing/gb">Twilio's list prices</a>. The AI and its voice are extra.</dd></div>
-    </dl>
-
-    <h3 class="ph">How we'd launch</h3>
-    <ol class="stages">
-      <li><span class="when">Month 1</span><h4>Prove it works</h4><p>One menopause or ADHD clinic and 10 London pharmacies that agree to take our calls. Free for everyone.</p><p class="goal"><b>Move on when</b> 7 in 10 pharmacies that pick up give a clear answer.</p></li>
-      <li><span class="when">Months 2 to 3</span><h4>Get someone to pay</h4><p>Show the clinic the time it saved and start charging after the first 20 free searches a month. Use that result to sign up four more.</p><p class="goal"><b>Move on when</b> 3 clinics are paying and still using it weekly.</p></li>
-      <li><span class="when">Months 4 to 6</span><h4>Plug into an app</h4><p>Add a "find it nearby" button to one pharmacy or prescription app. Then add other shortages.</p><p class="goal"><b>Move on when</b> most searches come from the app, not from us.</p></li>
+    <h3 class="ph">How we get there</h3>
+    <ol class="road">
+      <li><em>Month 1</em><b>1 clinic</b><span>Free pilot with 10 pharmacies</span></li>
+      <li><em>Month 3</em><b>3 paying</b><span>Menopause and ADHD clinics</span></li>
+      <li><em>Month 6</em><b>10 paying</b><span>GP practices, through GPs I know</span></li>
+      <li><em>Month 12</em><b>50 paying</b><span>Pharmacy apps and more medicines</span></li>
     </ol>
 
-    <div class="cols">
-      <div>
-        <h3>How people hear about us</h3>
-        <ul class="why">
-          <li><b>Clinics</b> We contact them directly, starting with menopause and ADHD clinics.</li>
-          <li><b>Pharmacies</b> We visit in person. They get a customer who's ready to collect, and only one is asked to hold stock.</li>
-          <li><b>Patients</b> Their clinic sends them a link, and support groups for menopause and ADHD can share it. Later, they can ask and get results on WhatsApp.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>What could go wrong</h3>
-        <ul class="why">
-          <li><b>Pharmacies don't want AI calls</b> Only ones that agree get called, and they can stop at any time.</li>
-          <li><b>The answer is wrong</b> Patients can read what was said, and we ask the pharmacy to hold it before anyone travels.</li>
-          <li><b>Big chains show their own stock</b> Good. We'd use that and phone everyone else.</li>
-        </ul>
-      </div>
+    <div class="charts one">
+      <figure><figcaption><h3>What that would bring in</h3><p>Target income per month</p></figcaption>
+        <div class="vcs"><div class="vc" title="Month 3: 3 clinics pay £360 a month. About £210 is left after running costs."><b>£360</b><i style="height:10px"></i><span>Month 3<br>3 clinics</span></div><div class="vc" title="Month 6: 10 clinics pay £1,200 a month. About £700 is left after running costs."><b>£1,200</b><i style="height:34px"></i><span>Month 6<br>10 clinics</span></div><div class="vc" title="Month 9: 25 clinics pay £3,000 a month. About £1,750 is left after running costs."><b>£3,000</b><i style="height:85px"></i><span>Month 9<br>25 clinics</span></div><div class="vc" title="Month 12: 50 clinics pay £6,000 a month. About £3,500 is left after running costs."><b>£6,000</b><i style="height:170px"></i><span>Month 12<br>50 clinics</span></div></div></figure>
+      <div class="big"><b>£3,500 a month</b><span>left after running costs, with 50 clinics</span><hr><b>Under 1%</b><span>of England's GP practices is all that takes</span><hr><b>£8.8 million a year</b><span>if every GP practice used it</span></div>
     </div>
+    <p class="fine">These are targets, not results. We don't have paying customers yet.</p>
 
-    <dl class="facts">
-      <div><dt>2 million</dt><dd>women aged 40 and over in England got HRT on the NHS in 2025/26, up from 0.8 million five years before. <a href="https://www.nhsbsa.nhs.uk/index%2ephp/number-women-receiving-nhs-hrt-prescribing-england-more-doubles-202021-new-nhsbsa-data-shows">NHSBSA</a></dd></div>
-      <div><dt>88%</dt><dd>of pharmacy staff say patients are going back and forth to multiple pharmacies for advice or medicines. <a href="https://cpe.org.uk/wp-content/uploads/2026/07/Pressures-Survey-2026-National-Press-Release-July-2026.pdf">Community Pharmacy England</a></dd></div>
-      <div><dt>427,000</dt><dd>people in England were prescribed ADHD medication in the three months to September 2026. <a href="https://pharmaceutical-journal.com/article/news/number-of-patients-prescribed-adhd-medicines-rises-8-in-three-months-data-show">NHSBSA, via the Pharmaceutical Journal</a></dd></div>
-    </dl>
-    <p class="fine">This is a plan. We don't have customers or partners yet, and the targets are our own. Estradot: <a href="https://medicaldialogues.in/amp/news/industry/pharma/sandoz-warns-estradot-hrt-patches-to-remain-unavailable-in-uk-through-2028-amid-prolonged-shortage-185328">news report, 14 December 2026</a>.</p>
+    <details class="how"><summary>How we worked this out</summary>
+      <ul>
+        <li><b>£5:</b> 20 minutes of a receptionist's time at £15 an hour. Our estimate.</li>
+        <li><b>50p:</b> about 30p for five two-minute calls at <a href="https://www.twilio.com/en-us/voice/pricing/gb">Twilio's list prices</a>, plus our guess of 20p for the AI and its voice. It doesn't include wages or other fixed costs.</li>
+        <li><b>£120 a month per clinic:</b> we assume 100 searches a month. 20 are free and 80 cost £1.50. The pilot will test this.</li>
+        <li><b>£3,500:</b> 50 clinics paying £120, minus £50 each to run.</li>
+        <li><b>£8.8 million:</b> 6,126 practices paying £120 a month for a year. That's the most it could be, not a forecast.</li>
+      </ul>
+      <div class="tw"><table><thead><tr><th>Month</th><th>Paying clinics</th><th>Income</th><th>Running costs</th><th>Left over</th></tr></thead><tbody><tr><td>3</td><td>3</td><td>£360</td><td>£150</td><td>£210</td></tr><tr><td>6</td><td>10</td><td>£1,200</td><td>£500</td><td>£700</td></tr><tr><td>9</td><td>25</td><td>£3,000</td><td>£1,250</td><td>£1,750</td></tr><tr><td>12</td><td>50</td><td>£6,000</td><td>£2,500</td><td>£3,500</td></tr></tbody></table></div>
+      <p><b>Sources:</b> HRT patients from <a href="https://www.nhsbsa.nhs.uk/statistical-collections/hormone-replacement-therapy-england/hormone-replacement-therapy-england-april-2015-june-2025">NHSBSA</a> and <a href="https://www.thepharmacist.co.uk/clinical/womens-health-clinical/hrt-prescribing-rose-12-last-year-but-inequalities-persist/">The Pharmacist</a> (2022/23: 2.3m, 2023/24: 2.6m, 2024/25: 2.8m, 2025/26: 3.1m). GP practices from the <a href="https://www.bma.org.uk/advice-and-support/nhs-delivery-and-workforce/pressures/pressures-in-general-practice-data-analysis">BMA</a>, November 2026.</p>
+    </details>
+    <details class="how"><summary>Risks, and money we won't take</summary>
+      <ul>
+        <li><b>Pharmacies don't want AI calls:</b> only ones that agree get called.</li>
+        <li><b>A wrong answer:</b> we ask the pharmacy to hold it before anyone travels.</li>
+        <li><b>Fees from pharmacies for sending patients:</b> no. NHS pharmacies <a href="https://cpe.org.uk/quality-and-regulations/other-regulatory-and-terms-of-service-requirments/inducements/">can't reward people for recommending them</a>.</li>
+        <li><b>Adverts for prescription medicines:</b> no. <a href="https://www.gov.uk/government/publications/blue-guide-advertising-and-promoting-medicines">They can't be advertised to the public</a>.</li>
+        <li><b>Sponsors</b> can't change which pharmacy comes up first.</li>
+      </ul>
+    </details>
   </div>
 </section>
 

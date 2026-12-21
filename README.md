@@ -65,11 +65,12 @@ are no customers or partners yet.
 
 - **First use case:** HRT and ADHD medication.
 - **First customers:** private menopause and ADHD clinics.
-- **Price to test:** £1 to £2 a search. Five calls cost us about 30p at Twilio's list
-  prices, plus the AI and its voice.
+- **Price to test:** £1.50 a search. It costs us about 50p: 30p in calls at Twilio's list
+  prices and an estimated 20p for the AI and its voice.
 - **Month 1:** prove it works with one clinic and 10 pharmacies that agree to take calls.
-- **Months 2 to 3:** start charging, and get to 3 paying clinics.
-- **Months 4 to 6:** add "find it nearby" to one pharmacy app, then more medicines.
+- **Month 3:** 3 paying clinics.
+- **Month 6:** 10 paying clinics and GP practices.
+- **Month 12:** 50 paying, about £6,000 a month. Then pharmacy apps and more medicines.
 
 Targets, risks and sources are on the [website](https://rosehacking-stack.github.io/phoneround/plan.html).
 
