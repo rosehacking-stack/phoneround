@@ -159,6 +159,8 @@ label .n{font-style:normal;width:20px;height:20px;border-radius:50%;background:v
 .video video{width:100%;border-radius:12px;border:2px solid #2a2a2a;background:#000;display:block}
 .you{background:var(--pink);color:var(--pinkInk);border-bottom:2px solid var(--line)}
 .you .wrap,.test .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.qr{display:flex;align-items:center;gap:16px;margin-top:20px;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;max-width:430px}
+.qr img{width:min(180px,40%);height:auto;border-radius:6px}.qr span{display:grid;gap:4px}.qr b{font-size:20px;line-height:1.2}.qr small{font-size:15px;color:var(--soft)}
 .you .txt p{margin-top:12px;font-size:17px;max-width:34em}
 .panel{border:2px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;background:var(--card);color:var(--ink)}
 .panel[hidden],.panel [hidden]{display:none}
@@ -463,6 +465,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
     <div class="txt">
       <h2>Take the call yourself</h2>
       <p>You're the pharmacist. Can you catch it out?</p>
+      <a class="qr" href="call.html"><img src="qr-call.svg" alt="QR code that opens the call page on your phone" width="180" height="180"><span><b>Get the call on your phone</b><small>Scan it, or tap here. No number needed.</small></span></a>
     </div>
     <div class="panel">
       <div class="row">
@@ -518,6 +521,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </footer>
 
+<script src="listen.js"></script>
 <script>
 if (location.hash === "#plan") location.replace("plan.html");
 {
@@ -850,47 +854,12 @@ if (location.hash === "#plan") location.replace("plan.html");
   }
 
   // ---- take the call yourself ----
-  const WORDS = {two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fourteen:14,fifteen:15,twenty:20,thirty:30};
-  const norm = t => t.toLowerCase().replace(/[\u2018\u2019]/g, "'");
-  function readStock(said) {
-    const t = norm(said).replace(/\bno (problem|worries)\b/g, "").replace(/\bno more (until|till|before)\b/g, "more").replace(/\d+(\.\d+)?\s*(mg|mcg|ml|g|%)/g, "");
-    const o = {stock: "unknown", qty: null, expected: null, order: null};
-    const no = /\b(no|nope|none|nothing|out of (it|that|stock)|sold out|run out|ran out|(don't|do not|haven't|have not|hasn't|can't|cannot)\b.*\b(have|had|got|get|any|stock)|(don't|haven't)$|not in stock)\b/.test(t);
-    const yes = /\b(yes|yeah|yep|yup|we have|we've got|we do|i have|i've got|got (some|it|plenty|loads)|in stock|plenty)\b/.test(t);
-    const some = /\b(only|just|half|part of|some but)\b|not (the )?(full|enough|all)/.test(t) && /\b(got|have|has|left|half|\d+)\b/.test(t) && !/\b(none|out of stock|sold out)\b/.test(t);
-    if (some && !/^\s*(no|sorry,? no)\b(?!.*\b(only|just)\b.*\b(got|have|left|\d+)\b)/.test(t)) o.stock = "partial";
-    else if (no) o.stock = "no";
-    else if (yes) o.stock = "yes";
-    const day = /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week)\b/.exec(t);
-    if (day) o.expected = day[1] === "tomorrow" || day[1] === "next week" ? day[1] : day[1][0].toUpperCase() + day[1].slice(1);
-    if (o.stock === "yes" || o.stock === "partial") {
-      const n = /\b(\d{1,3})\b(?!\s*(am|pm|:|o'clock))/.exec(t), w = new RegExp("\\b(" + Object.keys(WORDS).join("|") + ")\\b").exec(t);
-      o.qty = n ? +n[1] : w ? WORDS[w[1]] : null;
-    }
-    if (/(can't|cannot|can not|couldn't|unable to) (order|get)/.test(t)) o.order = false;
-    else if (/\b(can|could|will|we'll|i'll|happy to)\b.{0,12}\border\b/.test(t)) o.order = true;
-    return o;
-  }
-  function readHold(said) {
-    const t = norm(said).replace(/\bno (problem|worries)\b/g, "yes");
-    const no = /\b(no|nope|can't|cannot|can not|won't|don't|unable|not able|not allowed)\b/.test(t);
-    const until = /\b(\d{1,2}(?:[:.]\d{2})?\s?(?:am|pm|o'clock)|end of (?:the )?day|closing(?: time)?|we close|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/.exec(t);
-    const yes = /\b(yes|yeah|yep|yup|sure|ok|okay|of course|certainly|will do|can do|i can|we can|i'll|we'll)\b/.test(t);
-    return {agreed: no ? false : yes || until ? true : null, until: no || !until ? null : until[1]};
-  }
-
   const talk = $("ytalk"), yform = $("yform"), ysay = $("ysay"), ygot = $("ygot"), ygo = $("ygo"), ymic = $("ymic");
   const canSpeak = "speechSynthesis" in window;
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let call = null, rec = null, lastCall = "";
   if (!canSpeak) { $("yvoice").checked = false; $("yvoice").disabled = true; }
   $("yvoice").addEventListener("change", () => { if (canSpeak && !$("yvoice").checked) speechSynthesis.cancel(); });
-  // Browsers start with their oldest voice. Use the most natural British one this device has.
-  if (canSpeak) speechSynthesis.getVoices();
-  const bestVoice = () => {
-    const score = v => (/natural|neural|premium|enhanced|siri/i.test(v.name) ? 8 : 0) + (/google uk english female/i.test(v.name) ? 6 : /martha|serena|kate|stephanie|sonia|libby/i.test(v.name) ? 4 : /arthur|google/i.test(v.name) ? 3 : 0);
-    return speechSynthesis.getVoices().filter(v => /^en[-_]GB/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0];
-  };
   const add = (who, text) => {
     const d = document.createElement("div");
     d.className = who; d.textContent = text; talk.append(d); talk.scrollTop = talk.scrollHeight;
@@ -950,18 +919,6 @@ if (location.hash === "#plan") location.replace("plan.html");
       if (c === null && call.tries++ < 1) { add("ai", "Sorry, I missed that. Could a courier collect it, yes or no?"); return; }
       call.courier = c; finish();
     }
-  }
-  function readDeliver(t) {
-    const s = t.toLowerCase();
-    let yes = /\b(yes|yeah|yep|sure|of course|we do|we can|can do|no problem|happy to)\b/.test(s) ? true : null;
-    if (/\b(no|not|don't|dont|can't|cannot|won't|collect\w*)\b/.test(s) && !/no problem/.test(s)) yes = false;
-    const w = s.match(/(this (?:morning|afternoon|evening)|today|tonight|tomorrow(?: morning| afternoon)?|by \d{1,2}(?::\d{2})?\s?(?:am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/);
-    return {yes, when: yes && w ? w[1] : null};
-  }
-  function readCourier(t) {
-    const s = t.toLowerCase().replace(/\u2019/g, "'").replace(/\b(no problem|not a problem|no worries|don't mind)\b/g, "yes");
-    if (/^\W*(no|nope|sorry|afraid)\b|\bin person\b|\b(can't|cannot|won't|don't|not)\b/.test(s)) return false;
-    return /\b(yes|yeah|yep|sure|ok|okay|of course|fine|we can|can do|happy to|as long as|if they)\b/.test(s) ? true : null;
   }
   function finish() {
     call.stage = "done"; yform.hidden = true; if (rec) rec.abort();

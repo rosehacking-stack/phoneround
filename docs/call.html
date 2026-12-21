@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhoneRound is calling</title>
+<meta name="description" content="Play the pharmacist: PhoneRound's AI rings you in your browser and asks if you have a medicine.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#00754b;--mint:#d5f0e3;--pink:#ffd6e0;--ink:#0b0b0b;--red:#c8323a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--pink);color:var(--ink);font:17px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;min-height:100dvh;margin:0 auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:inherit;text-decoration:none}
+.logo i,.face{background:#00a86b;display:grid;place-items:center;border:2px solid var(--ink)}
+.logo i{width:30px;height:30px;border-radius:8px}
+.logo i::after,.face::after{content:"";width:45%;height:45%;background:#fff;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
+section{flex:1;display:flex;flex-direction:column;gap:16px}
+.mid{justify-content:center}
+h1{font-size:38px;line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:26px;line-height:1.1;margin:0}
+p{margin:0}
+.note{font-size:14px}
+button,.btn{font:inherit;font-weight:800;min-height:54px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.go{background:var(--green);color:#fff}
+.end{background:var(--red);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#ring{text-align:center;align-items:center}
+.face{width:120px;height:120px;border-radius:50%;animation:p 1.2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 #00a86b80}100%{box-shadow:0 0 0 34px #00a86b00}}
+@media(prefers-reduced-motion:reduce){.face{animation:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:30px}
+#state{font-weight:700;min-height:26px}
+#log{flex:1;min-height:180px;max-height:46dvh;overflow:auto;display:flex;flex-direction:column;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px}
+.ai,.me{padding:9px 13px;border-radius:14px;max-width:88%}
+.ai{background:var(--mint);align-self:flex-start}.me{background:var(--green);color:#fff;align-self:flex-end}
+#ideas{display:flex;flex-wrap:wrap;gap:8px}
+#ideas button{min-height:44px;font-size:15px;font-weight:700;padding:0 14px}
+form{display:grid;grid-template-columns:1fr auto;gap:8px}
+input{font:inherit;min-height:50px;min-width:0;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+form button{min-height:50px}
+#mic.on{background:var(--ink);color:#fff}
+.card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0 0}dt{font-weight:700}dd{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="./"><i></i>PhoneRound</a>
+
+  <section id="start" class="mid">
+    <h1>Pick up. It's PhoneRound.</h1>
+    <p>You're the pharmacist. Our AI rings to ask if you have a medicine. Talk to it like you would on the phone.</p>
+    <button class="go" id="ringme">Ring me</button>
+    <p class="note">Turn your sound on. The call happens in this page, so it's free and we don't need your number. If you speak, your browser may send the audio to its own speech service.</p>
+  </section>
+
+  <section id="ring" class="mid" hidden>
+    <div class="face"></div>
+    <h1>PhoneRound</h1>
+    <p>is calling your pharmacy…</p>
+    <div class="two"><button class="end" id="no">Decline</button><button class="go" id="yes">Answer</button></div>
+  </section>
+
+  <section id="talk" hidden>
+    <p id="state" role="status"></p>
+    <div id="log" aria-live="polite"></div>
+    <button id="mic" hidden>Tap to speak</button>
+    <div id="ideas"></div>
+    <form id="f"><input id="say" aria-label="Your answer" placeholder="Or type your answer" maxlength="200" autocomplete="off"><button>Send</button></form>
+    <button class="end" id="hang">Hang up</button>
+  </section>
+
+  <section id="done" class="mid" hidden>
+    <h1 id="dt"></h1>
+    <div class="card"><h2>What it understood</h2><dl id="got"></dl></div>
+    <p>On a real search, the patient would see this straight away.</p>
+    <a class="btn go" href="./#join">Join the waitlist</a>
+    <a class="btn" href="demo.mp4#t=71">Watch a real phone call</a>
+    <button id="again">Ring me again</button>
+  </section>
+</main>
+<script src="listen.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const MED = "Evorel 50 patches", NAME = "Emma Clarke";
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canSpeak = "speechSynthesis" in window;
+  let call = null, rec = null, audio = null, ringer = null, turn = 0;
+  const show = id => { ["start", "ring", "talk", "done"].forEach(x => $(x).hidden = x !== id); scrollTo(0, 0); };
+
+  // UK ring: two short bursts, then a pause
+  function burst() {
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    if (!audio) return;
+    [0, .6].forEach(at => [400, 450].forEach(hz => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      o.frequency.value = hz; g.gain.setValueAtTime(.08, t); g.gain.setValueAtTime(0, t + .4);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .42);
+    }));
+  }
+  function stopRing() { clearInterval(ringer); if (navigator.vibrate) navigator.vibrate(0); }
+  function ringMe() {
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
+    stopRing(); show("ring"); burst(); ringer = setInterval(burst, 2600); $("yes").focus({preventScroll: true});
+  }
+  $("ringme").onclick = $("again").onclick = ringMe;
+  $("no").onclick = () => { stopRing(); show("start"); };
+
+  function bubble(who, text) {
+    const d = document.createElement("div"); d.className = who; d.textContent = text;
+    $("log").append(d); $("log").scrollTop = 1e6;
+  }
+  function speak(text, then) {
+    const mine = ++turn; stopMic(); bubble("ai", text); $("state").textContent = "PhoneRound is talking…";
+    let went = false;
+    const next = () => { if (went || mine !== turn) return; went = true; then(); };
+    if (!canSpeak) return setTimeout(next, 600);
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), v = bestVoice();
+    u.lang = v ? v.lang : "en-GB"; if (v) u.voice = v;
+    u.onend = u.onerror = next; speak.last = u; speechSynthesis.speak(u);
+    setTimeout(next, 3000 + text.length * 95);  // some phones never say they've finished
+  }
+  function stopMic() { if (rec) { const r = rec; rec = null; r.onend = r.onresult = r.onerror = null; try { r.abort(); } catch (e) {} } $("mic").classList.remove("on"); $("mic").textContent = "Tap to speak"; }
+  function listen() {
+    if (!call || call.stage === "done") return;
+    $("state").textContent = "Your turn";
+    if (!Rec) return;
+    stopMic(); $("mic").hidden = false;
+    try {
+      rec = new Rec(); rec.lang = "en-GB"; rec.interimResults = false;
+      rec.onresult = e => { const t = e.results[0][0].transcript; stopMic(); answer(t); };
+      rec.onerror = e => { const err = e.error; stopMic(); $("state").textContent = err === "not-allowed" || err === "service-not-allowed" ? "No microphone. Type or tap an answer." : "Your turn. Tap to speak, or type."; };
+      rec.onend = () => stopMic();
+      rec.start(); $("mic").classList.add("on"); $("mic").textContent = "Listening…";
+    } catch (e) { stopMic(); }
+  }
+  $("mic").onclick = () => { if (rec) return stopMic(); if (canSpeak) speechSynthesis.cancel(); turn++; listen(); };
+
+  function ask(text, list) {
+    $("ideas").replaceChildren(...list.map(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => answer(t); return b; }));
+    speak(text, listen);
+  }
+  $("yes").onclick = () => {
+    stopRing(); show("talk"); $("log").textContent = ""; $("say").value = "";
+    call = {stage: "stock", tries: 0};
+    ask(`Hi there! I'm an AI assistant, ringing for a patient. Just a quick one: have you got any ${MED} in stock today?`, ["Yes, we've got 3 left", "Sorry, none. More on Thursday"]);
+  };
+  $("f").onsubmit = e => { e.preventDefault(); const t = $("say").value.trim(); $("say").value = ""; if (t) answer(t); };
+  $("hang").onclick = () => finish("");
+
+  function answer(text) {
+    if (!call || call.stage === "done") return;
+    stopMic(); bubble("me", text);
+    const again = q => { ask("Sorry, I missed that. " + q, ["Yes", "No"]); };
+    if (call.stage === "stock") {
+      const r = readStock(text);
+      if (r.stock === "unknown" && call.tries++ < 1) return again(`Have you got any ${MED} in stock?`);
+      call.stock = r; call.tries = 0;
+      if (r.stock !== "yes" && r.stock !== "partial") return finish(r.expected ? `Okay, I'll let them know you've got more coming ${r.expected}. Thanks for your help, bye!` : "Okay, I'll let them know. Thanks for your help, bye!");
+      call.stage = "hold";
+      return ask(`Oh, brilliant, thanks. Could you pop it aside for ${NAME}? They've got a prescription and can come in today. How long could you keep it for?`, ["Yes, until 6pm", "Sorry, we can't hold it"]);
+    }
+    if (call.stage === "hold") {
+      const h = readHold(text);
+      if (h.agreed === null && call.tries++ < 1) return again("Could you keep it for them?");
+      call.hold = h; call.tries = 0;
+      if (!h.agreed) return finish("No worries, I'll tell them to come in soon. Thanks for your help, bye!");
+      call.stage = "deliver";
+      return ask("That's great, thank you. And do you deliver at all?", ["Yes, this afternoon", "Sorry, we don't deliver"]);
+    }
+    if (call.stage === "deliver") {
+      const d = readDeliver(text);
+      if (d.yes === null && call.tries++ < 1) return again("Do you deliver?");
+      call.deliver = d; call.tries = 0;
+      if (d.yes !== false) return finish();
+      call.stage = "courier";
+      return ask("No worries. If they sent a courier to pick it up, would you be happy to hand it over?", ["Yes, that's fine", "No, in person only"]);
+    }
+    const c = readCourier(text);
+    if (c === null && call.tries++ < 1) return again("Could a courier collect it, yes or no?");
+    call.courier = c; finish();
+  }
+  function finish(bye) {
+    const c = call; if (!c || c.stage === "done") return;
+    c.stage = "done"; stopMic(); $("ideas").replaceChildren();
+    const h = c.hold, d = c.deliver, r = c.stock, until = h && h.until ? ` until ${h.until}` : "";
+    if (bye === undefined) bye = `Perfect, so it's on hold${until}${d && d.yes ? `, and you can deliver it${d.when ? " " + d.when : ""}` : c.courier ? ", and a courier can collect it" : " for them to collect"}. I'll let them know. Thanks so much, bye!`;
+    const end = () => {
+      const rows = [];
+      if (r) {
+        rows.push(["In stock", {yes: "Yes", no: "No", partial: "Some", unknown: "Not sure"}[r.stock]]);
+        if (r.qty) rows.push(["Amount", r.qty]);
+        if (r.expected) rows.push(["More due", r.expected]);
+        if (r.order !== null) rows.push(["Can order it", r.order ? "Yes" : "No"]);
+      }
+      if (h) rows.push(["Holding it", h.agreed ? `Yes, for ${NAME}${until ? "," + until : ""}` : h.agreed === null ? "Not sure" : "No"]);
+      if (d) rows.push(["Delivery", d.yes ? `Yes${d.when ? ", " + d.when : ""}` : d.yes === null ? "Not sure" : "No"]);
+      if (c.courier !== undefined) rows.push(["Courier", c.courier ? "Can collect it" : c.courier === null ? "Not sure" : "No"]);
+      if (!rows.length) rows.push(["Answer", "You hung up before answering"]);
+      $("got").replaceChildren(...rows.flatMap(([k, v]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; return [a, b]; }));
+      $("dt").textContent = h && h.agreed ? "Found it, and it's on hold." : r && (r.stock === "yes" || r.stock === "partial") ? "Found it." : "Call ended.";
+      show("done");
+    };
+    if (bye) speak(bye, end); else { turn++; if (canSpeak) speechSynthesis.cancel(); end(); }
+  }
+}
+</script>
+</body>
+</html>

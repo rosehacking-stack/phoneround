@@ -13,8 +13,10 @@ medication shortages.
 
 No sign-up, no install.
 
-1. **[Be the pharmacist](https://rosehacking-stack.github.io/phoneround/#you).** Click "Answer the call". PhoneRound talks to you, and you
-   speak or type back. Say you're out of stock, or that you don't deliver.
+<a href="https://rosehacking-stack.github.io/phoneround/call.html"><img src="docs/qr-call.svg" alt="QR code: get the PhoneRound call on your phone" width="180"></a>
+
+1. **[Get the call on your phone](https://rosehacking-stack.github.io/phoneround/call.html).** Scan the code and tap "Ring me". You're the pharmacist:
+   PhoneRound talks, and you talk back. It happens in your browser, so we don't need your number.
 2. **[Find a medicine](https://rosehacking-stack.github.io/phoneround/#app).** Search Evorel 50 near N1 7DG and watch five practice calls happen at once.
 3. **[Hear a real call](https://rosehacking-stack.github.io/phoneround/demo.mp4#t=71).** It rings Rose's phone and gets the medicine held.
 
